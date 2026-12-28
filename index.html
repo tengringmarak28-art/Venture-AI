@@ -2,423 +2,626 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VentureOS — Free Study, AI Images & Business Workforce</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0e14" />
+  <title>VentureOS v2 — Local AI Study, Studio &amp; Business OS</title>
   <style>
     :root {
-      --bg: #080c14;
+      --bg: #0b0e14;
       --card: #111827;
       --card-2: #1a2333;
-      --border: #263248;
+      --border: #263244;
       --green: #10b981;
       --gold: #f59e0b;
       --blue: #3b82f6;
-      --text: #f9fafb;
+      --purple: #8b5cf6;
+      --text: #f3f4f6;
       --muted: #9ca3af;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
 
     header {
-      background: var(--card);
-      padding: 13px 16px;
+      background: rgba(17, 24, 39, 0.94);
+      backdrop-filter: blur(10px);
+      padding: 11px 14px;
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
-    header h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    header h1 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
     header h1 span { color: var(--green); }
+
+    .badge-ver {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(139, 92, 246, 0.18);
+      color: #c4b5fd;
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      font-weight: 700;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .cmd-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 16px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .pro-pill {
       background: rgba(245, 158, 11, 0.16);
       color: var(--gold);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      padding: 6px 12px;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 6px 11px;
       border-radius: 20px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       cursor: pointer;
+      white-space: nowrap;
     }
+
     .pro-pill.unlocked {
       background: rgba(16, 185, 129, 0.16);
       color: var(--green);
-      border-color: rgba(16, 185, 129, 0.45);
+      border-color: rgba(16, 185, 129, 0.4);
     }
 
-    main { flex: 1; overflow-y: auto; padding: 14px; max-width: 540px; width: 100%; margin: 0 auto; }
-    .tab-panel { display: none; flex-direction: column; gap: 13px; padding-bottom: 24px; }
+    main {
+      flex: 1;
+      padding: 14px;
+      max-width: 680px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      padding-bottom: 28px;
+    }
+
     .tab-panel.active { display: flex; }
 
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-    .card h2 { font-size: 15.5px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
-    .card p { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
-    .free-tag { font-size: 10px; background: rgba(16, 185, 129, 0.15); color: var(--green); padding: 3px 8px; border-radius: 12px; font-weight: 700; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
 
-    label { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+    .card h2 {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card p {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .tag {
+      font-size: 10px;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--green);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
     input, textarea, select {
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 11px 12px;
+      padding: 10px 12px;
       border-radius: 10px;
-      font-size: 14.5px;
+      font-size: 13.5px;
       width: 100%;
       outline: none;
     }
+
+    textarea { min-height: 92px; resize: vertical; }
     input:focus, textarea:focus, select:focus { border-color: var(--green); }
 
     button {
       background: var(--green);
       color: #042117;
       border: none;
-      padding: 12px;
+      padding: 11px 12px;
       border-radius: 10px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 800;
       cursor: pointer;
     }
+
     button.gold { background: var(--gold); color: #1f1300; }
     button.blue { background: var(--blue); color: #fff; }
-    button.secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    button.purple { background: var(--purple); color: #fff; }
+    button.secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
     button:active { opacity: 0.85; }
 
-    .row { display: flex; gap: 8px; }
-    .row > * { flex: 1; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 110px; }
 
     .output-box {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
-      font-size: 13.5px;
-      line-height: 1.5;
+      font-size: 12.5px;
+      line-height: 1.55;
       white-space: pre-wrap;
       color: #e5e7eb;
     }
+
+    .flashcard {
+      background: var(--card-2);
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .flashcard strong { color: #ddd6fe; font-size: 13px; }
+    .flashcard span { color: var(--muted); font-size: 12px; }
 
     .img-frame {
       background: var(--bg);
       border: 1px dashed var(--border);
       border-radius: 12px;
-      min-height: 180px;
+      min-height: 210px;
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
-      text-align: center;
       padding: 10px;
-    }
-    .img-frame img { width: 100%; border-radius: 8px; display: block; }
-
-    .gate-card {
-      border: 1px solid rgba(59, 130, 246, 0.45);
-      background: rgba(59, 130, 246, 0.08);
-      border-radius: 12px;
-      padding: 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
+      overflow: hidden;
     }
 
-    .check-item { display: flex; align-items: center; gap: 10px; font-size: 13px; padding: 9px; background: var(--bg); border-radius: 8px; border: 1px solid var(--border); }
-    .check-item input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--green); }
+    .img-frame canvas {
+      width: 100%;
+      max-width: 520px;
+      border-radius: 8px;
+      display: block;
+    }
 
-    .channel-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .kpi {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
-      font-size: 12.5px;
+      padding: 10px;
     }
-    .channel-status {
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 999px;
-      background: rgba(245, 158, 11, 0.14);
-      color: var(--gold);
-      white-space: nowrap;
+
+    .kpi small { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .kpi strong { display: block; font-size: 16px; margin-top: 3px; color: var(--green); }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 190px;
+      overflow-y: auto;
     }
-    .channel-status.ready {
-      background: rgba(16, 185, 129, 0.15);
-      color: var(--green);
+
+    .log-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .wallet-banner {
-      background: linear-gradient(135deg, #132a24 0%, #0f172a 100%);
-      border: 1px solid rgba(16, 185, 129, 0.38);
-      border-radius: 15px;
+      background: linear-gradient(135deg, #132a24 0%, #172133 100%);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 14px;
       padding: 15px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    .wallet-banner span { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
-    .wallet-banner h2 { font-size: 24px; font-weight: 800; color: var(--green); margin-top: 2px; }
+
+    .wallet-banner h2 { font-size: 23px; color: var(--green); }
     .sub-bal { text-align: right; }
-    .sub-bal strong { display: block; font-size: 16px; color: var(--gold); margin-top: 2px; }
+    .sub-bal strong { font-size: 16px; color: var(--gold); }
 
-    .switch-tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--card); padding: 4px; border-radius: 11px; border: 1px solid var(--border); }
-    .switch-tabs button { background: transparent; color: var(--muted); padding: 10px; border-radius: 8px; font-size: 13.5px; }
-    .switch-tabs button.active.dep { background: var(--green); color: #042117; }
-    .switch-tabs button.active.wit { background: var(--gold); color: #1f1300; }
-
-    .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
-    .chip { background: var(--card-2); border: 1px solid var(--border); color: var(--text); padding: 9px 4px; border-radius: 9px; font-size: 12.5px; font-weight: 700; text-align: center; cursor: pointer; }
-    .chip.selected { border-color: var(--green); background: rgba(16, 185, 129, 0.14); color: var(--green); }
-
-    .channels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
-    .chan { background: var(--card-2); border: 1px solid var(--border); color: var(--muted); padding: 9px 4px; border-radius: 9px; font-size: 12px; font-weight: 700; text-align: center; cursor: pointer; }
-    .chan.active { border-color: var(--gold); color: var(--gold); background: rgba(245, 158, 11, 0.12); }
-
-    .tx-list { display: flex; flex-direction: column; gap: 7px; max-height: 180px; overflow-y: auto; }
-    .tx-item { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; }
-    .tx-item .meta { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
-
-    #pro-modal {
-      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.84);
-      align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    .chips, .channels {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(82px, 1fr));
+      gap: 7px;
     }
+
+    .chip.selected { outline: 2px solid var(--green); }
+    .chan.active { outline: 2px solid var(--gold); }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .overlay.open { display: flex; }
+
     .modal-card {
-      background: var(--card); border: 1px solid var(--gold); border-radius: 16px;
-      padding: 18px; max-width: 400px; width: 100%; display: flex; flex-direction: column; gap: 11px;
-    }
-    .plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-    .plan-box {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 11px;
-      padding: 11px; text-align: center; cursor: pointer; position: relative;
-    }
-    .plan-box.best { border-color: var(--gold); background: rgba(245, 158, 11, 0.08); }
-    .save-badge {
-      position: absolute; top: -9px; right: 8px; background: var(--gold); color: #1f1300;
-      font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      max-width: 440px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    nav { background: var(--card); border-top: 1px solid var(--border); display: flex; padding: 7px 4px 11px; }
-    nav button {
-      flex: 1; background: transparent; color: var(--muted); font-size: 10.5px; font-weight: 700;
-      padding: 5px 2px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    nav {
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      padding: 6px;
+      gap: 4px;
+      position: sticky;
+      bottom: 0;
+      z-index: 20;
     }
-    nav button.active { color: var(--green); background: rgba(16, 185, 129, 0.09); }
-    nav span.icon { font-size: 17px; }
+
+    nav button {
+      flex: 1;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      padding: 7px 2px;
+      border-radius: 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    nav button.active {
+      color: var(--green);
+      background: rgba(16, 185, 129, 0.14);
+    }
   </style>
 </head>
 <body>
-
   <header>
-    <h1>Venture<span>OS</span></h1>
-    <button id="header-pro-btn" class="pro-pill" onclick="openProModal()">★ Start Business (₹100/mo)</button>
+    <div class="brand">
+      <h1>Venture<span>OS</span></h1>
+      <span class="badge-ver">v2 LOCAL-AI</span>
+    </div>
+    <div class="header-actions">
+      <button id="cmd-open-btn" type="button" class="cmd-btn">⌘K</button>
+      <button id="header-pro-btn" type="button" class="pro-pill">★ Pro</button>
+    </div>
   </header>
 
   <main>
-    <!-- TAB 1: FREE STUDY & FILE EXPORT -->
+    <!-- STUDY -->
     <section id="tab-study" class="tab-panel active">
       <div class="card">
-        <h2>Student Study Hub <span class="free-tag">100% FREE</span></h2>
-        <p>Learn business & school subjects, generate summaries, and export clean study files.</p>
-        <label>Quick Study Topic</label>
-        <select id="lesson-select" onchange="loadLesson()">
-          <option value="biz101">Business 101: How Profit & Margins Work</option>
-          <option value="sales">Marketing: Getting First 50 Buyers for ₹0</option>
-          <option value="exam">Exam Prep: Active Recall & Summary Rules</option>
-        </select>
-        <div id="lesson-box" class="output-box"></div>
-      </div>
-
-      <div class="card">
-        <h2>AI Study Helper & File Maker <span class="free-tag">FREE</span></h2>
-        <textarea id="study-input" rows="2" placeholder="Paste chapter notes or ask any homework/business question..."></textarea>
+        <h2>RAG Note Synthesizer <span class="tag">TF-IDF LOCAL</span></h2>
+        <p>Paste textbook chapters or articles. VentureOS ranks relevant passages, extracts key points, and builds flashcards offline.</p>
+        <label for="corpus-input">Knowledge Corpus / Notes</label>
+        <textarea id="corpus-input" placeholder="Paste study notes, economics chapters, or business playbooks..."></textarea>
+        <label for="study-query">Question or Topic Focus</label>
+        <input id="study-query" type="text" placeholder="e.g. gross margin, active recall, supply chain" />
         <div class="row">
-          <button onclick="askFreeTutor()">Ask AI Tutor</button>
-          <button class="secondary" onclick="downloadTxtFile()">Download .TXT File</button>
+          <button id="synthesize-btn" type="button">Synthesize &amp; Rank</button>
+          <button id="flashcards-btn" type="button" class="purple">Build Flashcards</button>
+          <button id="export-md-btn" type="button" class="secondary">Export .MD</button>
         </div>
         <div id="study-output" class="output-box" style="display:none;"></div>
+        <div id="flashcards-box" class="row"></div>
       </div>
     </section>
 
-    <!-- TAB 2: FREE AI IMAGE STUDIO -->
+    <!-- STUDIO -->
     <section id="tab-image" class="tab-panel">
       <div class="card">
-        <h2>AI Image Generator <span class="free-tag" id="img-quota-tag">5/5 Free Today</span></h2>
-        <p>Create social media graphics, product mockups, or study diagrams for free.</p>
-        <label>Describe Your Image</label>
-        <textarea id="img-prompt" rows="2" placeholder="e.g. Modern minimalist coffee shop logo on dark background"></textarea>
-        <button onclick="generateFreeImage()">Generate Free Image</button>
-        <div class="img-frame" id="img-frame">
-          <span style="font-size:12.5px; color:var(--muted);">Your generated image preview will appear here</span>
+        <h2>Multi-Layer Studio <span class="tag" id="studio-history-tag">0 undo</span></h2>
+        <p>Generate structured graphics with presets, grid guides, undo/redo, and file-level share support.</p>
+        <div class="row">
+          <div>
+            <label for="studio-preset">Preset</label>
+            <select id="studio-preset">
+              <option value="brand">Brand Launch Card</option>
+              <option value="diagram">Study Framework</option>
+              <option value="quote">Founder Quote</option>
+            </select>
+          </div>
+          <div>
+            <label for="studio-accent">Accent</label>
+            <select id="studio-accent">
+              <option value="#10b981">Emerald</option>
+              <option value="#f59e0b">Gold</option>
+              <option value="#3b82f6">Cobalt</option>
+              <option value="#8b5cf6">Violet</option>
+            </select>
+          </div>
         </div>
-        <div class="row" id="img-actions" style="display:none;">
-          <button class="secondary" onclick="downloadImage()">Save PNG</button>
-          <button class="blue" onclick="shareImage()">Share to App</button>
+        <label for="img-prompt">Headline / Concept</label>
+        <input id="img-prompt" type="text" placeholder="e.g. Shipping-container coffee bar in Williamnagar" />
+        <div class="row">
+          <button id="generate-img-btn" type="button">Render Layer</button>
+          <button id="undo-img-btn" type="button" class="secondary">Undo</button>
+          <button id="save-img-btn" type="button" class="blue">Save PNG</button>
+          <button id="share-img-btn" type="button" class="gold">Share File</button>
+        </div>
+        <div class="img-frame" id="img-frame">
+          <span style="font-size:12px; color:var(--muted);">Render a preset to inspect layers.</span>
         </div>
       </div>
     </section>
 
-    <!-- TAB 3: AI BUSINESS WORKFORCE & SOCIAL HANDOFF -->
+    <!-- BUSINESS -->
     <section id="tab-business" class="tab-panel">
       <div class="card">
-        <h2>AI Company Launcher <span style="font-size:10px; color:var(--gold); font-weight:800;">PRO PLAN</span></h2>
-        <p>AI employees build and run your business operations with your permission. You only handle paperwork, tax & sign-off.</p>
-        <label>Your Company / Business Idea</label>
-        <input id="biz-idea" type="text" placeholder="e.g. Social media templates, online tutoring" />
-        <button onclick="draftCompany()">Draft Company Blueprint</button>
-      </div>
-
-      <div id="permission-gate" class="gate-card" style="display:none;">
-        <span style="font-size:11px; color:#93c5fd; font-weight:800;">⚠️ FOUNDER PERMISSION GATE</span>
-        <div id="blueprint-box" class="output-box"></div>
-        <button class="blue" onclick="approveCompany()">✓ Grant Permission & Activate AI Employees</button>
-      </div>
-
-      <div class="card">
-        <h2>AI Employee Desk & Social Export</h2>
-        <select id="ai-worker">
-          <option value="builder">AI Product Builder (Creates Offer & Pricing)</option>
-          <option value="social">AI Social Media Manager (IG / FB / YouTube Pack)</option>
-          <option value="ops">AI Operations Assistant (Customer Replies)</option>
-        </select>
-        <button class="gold" onclick="runAIEmployee()">Run AI Employee Task</button>
-        <div id="worker-output" class="output-box" style="display:none;"></div>
-        <div class="row" id="social-actions" style="display:none;">
-          <button class="secondary" onclick="copyWorkerOutput()">Copy Text</button>
-          <button class="blue" onclick="shareWorkerOutput()">Share to Phone Apps</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>App & Social Publishing Status</h2>
-        <p>Static web apps cannot silently log into or auto-post to every phone app. Use direct share/copy now, and wire official OAuth APIs later via backend.</p>
-        <div class="channel-row">
-          <div><strong>Phone Share Sheet</strong><br><span style="color:var(--muted);">IG, FB, WhatsApp, Docs</span></div>
-          <span class="channel-status ready">Ready Now</span>
-        </div>
-        <div class="channel-row">
-          <div><strong>YouTube Data API v3</strong><br><span style="color:var(--muted);">Needs Google OAuth + quota</span></div>
-          <span class="channel-status">Backend Needed</span>
-        </div>
-        <div class="channel-row">
-          <div><strong>Instagram & Facebook</strong><br><span style="color:var(--muted);">Needs Meta App Review</span></div>
-          <span class="channel-status">Backend Needed</span>
-        </div>
-        <div class="channel-row">
-          <div><strong>Other Apps / Games</strong><br><span style="color:var(--muted);">No open auto-post API</span></div>
-          <span class="channel-status">Manual Only</span>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Founder Paperwork, Tax & Sign-Off</h2>
-        <div class="check-item"><input type="checkbox" id="c1" onchange="saveChecks()"> <span>Company Name & Legal Paperwork Checked</span></div>
-        <div class="check-item"><input type="checkbox" id="c2" onchange="saveChecks()"> <span>Tax / GST / PAN Compliance Reviewed</span></div>
-        <div class="check-item"><input type="checkbox" id="c3" onchange="saveChecks()"> <span>Founder Final Approval Signed</span></div>
+        <h2>Unit Economics &amp; Margin Engine <span class="tag">LIVE MODEL</span></h2>
         <div class="row">
-          <input id="founder-sig" type="text" placeholder="Full legal name to sign" />
-          <button class="secondary" onclick="signPaperwork()">Sign</button>
+          <div>
+            <label for="price-inp">Price (₹)</label>
+            <input id="price-inp" type="number" value="499" min="1" />
+          </div>
+          <div>
+            <label for="cogs-inp">COGS (₹)</label>
+            <input id="cogs-inp" type="number" value="120" min="0" />
+          </div>
+          <div>
+            <label for="fixed-inp">Fixed / mo (₹)</label>
+            <input id="fixed-inp" type="number" value="3000" min="0" />
+          </div>
         </div>
-        <div id="sig-output" class="output-box" style="display:none;"></div>
+        <div class="kpi-grid">
+          <div class="kpi"><small>Gross Margin</small><strong id="kpi-margin">0%</strong></div>
+          <div class="kpi"><small>Contribution</small><strong id="kpi-contrib">₹0</strong></div>
+          <div class="kpi"><small>Break-Even</small><strong id="kpi-be">0 units</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Agentic Task Queue &amp; Audit Log</h2>
+        <label for="biz-idea">Venture Name / Thesis</label>
+        <input id="biz-idea" type="text" placeholder="e.g. Digital exam packs & creator kits" />
+        <div class="row">
+          <button id="queue-agent-btn" type="button" class="gold">Run Agent Pipeline</button>
+          <button id="export-state-btn" type="button" class="secondary">Backup JSON</button>
+          <button id="import-state-btn" type="button" class="secondary">Restore JSON</button>
+          <input id="import-file-inp" type="file" accept="application/json" style="display:none;" />
+        </div>
+        <div id="audit-log" class="log-list"></div>
       </div>
     </section>
 
-    <!-- TAB 4: YONO / TEEN PATTI STYLE WALLET & PAYOUT -->
+    <!-- WALLET -->
     <section id="tab-wallet" class="tab-panel">
       <div class="wallet-banner">
         <div>
-          <span>Operating Capital</span>
+          <small style="color:var(--muted);">Operating Capital</small>
           <h2 id="cap-bal">₹0.00</h2>
         </div>
         <div class="sub-bal">
-          <span>Withdrawable Earnings</span>
+          <small style="color:var(--muted);">Withdrawable</small>
           <strong id="earn-bal">₹0.00</strong>
         </div>
       </div>
 
-      <div class="switch-tabs">
-        <button id="tab-dep-btn" class="active dep" onclick="switchCashier('deposit')">+ Deposit Capital</button>
-        <button id="tab-wit-btn" onclick="switchCashier('withdraw')">↗ Withdraw Payout</button>
-      </div>
-
-      <div id="cashier-deposit" class="card">
-        <label>1. Quick Select Amount</label>
-        <div class="chips">
-          <div class="chip selected" onclick="selectChip(100, this)">₹100</div>
-          <div class="chip" onclick="selectChip(500, this)">₹500</div>
-          <div class="chip" onclick="selectChip(1000, this)">₹1,000</div>
-          <div class="chip" onclick="selectChip(5000, this)">₹5,000</div>
-        </div>
-        <input id="dep-amt" type="number" value="100" min="10" placeholder="Custom deposit amount" />
-
-        <label>2. Deposit Method</label>
-        <div class="channels">
-          <div class="chan active" onclick="selectDepMethod('UPI / GPay', this)">UPI / GPay</div>
-          <div class="chan" onclick="selectDepMethod('Bank Transfer', this)">Bank Transfer</div>
-          <div class="chan" onclick="selectDepMethod('PayPal', this)">PayPal</div>
-        </div>
-        <button onclick="addCapitalDeposit()">Deposit Business Capital</button>
-      </div>
-
-      <div id="cashier-withdraw" class="card" style="display:none;">
-        <label>1. Payout Method</label>
-        <div class="channels">
-          <div class="chan active" onclick="selectWitMethod('UPI', this)">UPI ID</div>
-          <div class="chan" onclick="selectWitMethod('BANK', this)">Bank A/C</div>
-          <div class="chan" onclick="selectWitMethod('PAYPAL', this)">PayPal</div>
-        </div>
-        <label id="wit-dest-label">Your UPI ID</label>
-        <input id="wit-dest" type="text" placeholder="yourname@okaxis" />
-        <label>Withdraw Amount (Min ₹100)</label>
-        <input id="wit-amt" type="number" placeholder="Enter amount" />
-        <button class="gold" onclick="requestPayout()">Withdraw to Account</button>
-      </div>
-
       <div class="card">
-        <label>Wallet & Payout History</label>
-        <div id="tx-history" class="tx-list">
-          <div style="font-size:12px; color:var(--muted);">No transactions yet.</div>
+        <label>Quick Capital Allocation</label>
+        <div class="chips" id="chip-group">
+          <button type="button" class="chip secondary selected" data-amt="100">₹100</button>
+          <button type="button" class="chip secondary" data-amt="500">₹500</button>
+          <button type="button" class="chip secondary" data-amt="1000">₹1,000</button>
+          <button type="button" class="chip secondary" data-amt="5000">₹5,000</button>
         </div>
+        <input id="dep-amt" type="number" value="100" min="10" />
+        <div class="channels" id="dep-channels">
+          <button type="button" class="chan secondary active" data-method="UPI">UPI</button>
+          <button type="button" class="chan secondary" data-method="Bank">Bank</button>
+          <button type="button" class="chan secondary" data-method="Card">Card</button>
+        </div>
+        <div class="row">
+          <button id="deposit-btn" type="button">Record Capital</button>
+          <button id="withdraw-btn" type="button" class="gold">Log Payout (Min ₹100)</button>
+        </div>
+        <div id="tx-history" class="log-list"></div>
       </div>
     </section>
   </main>
 
-  <div id="pro-modal">
+  <!-- COMMAND PALETTE -->
+  <div id="cmd-modal" class="overlay">
     <div class="modal-card">
-      <h2 style="color:var(--gold); font-size:17px;">Unlock AI Business Workforce</h2>
-      <p style="font-size:12.5px; color:var(--muted);">Study tools & image creation stay 100% free. Upgrade to launch & run your business with AI employees:</p>
-      <div class="plan-grid">
-        <div class="plan-box" onclick="selectPlan('monthly')">
-          <div style="font-size:12px; color:var(--muted);">Monthly</div>
-          <div style="font-size:20px; font-weight:800; margin:4px 0;">₹100</div>
-          <div style="font-size:11px; color:var(--muted);">per month</div>
-        </div>
-        <div class="plan-box best" onclick="selectPlan('annual')">
-          <span class="save-badge">SAVE ₹400</span>
-          <div style="font-size:12px; color:var(--gold);">Annual</div>
-          <div style="font-size:20px; font-weight:800; color:var(--gold); margin:4px 0;">₹800</div>
-          <div style="font-size:11px; color:var(--muted);">₹67/mo billed yearly</div>
-        </div>
-      </div>
-      <button id="pay-now-btn" class="gold" onclick="window.open('https://razorpay.com', '_blank')">Pay ₹800/yr & Get Unlock Code</button>
-      <label>Have an Unlock Code?</label>
-      <input id="unlock-code" type="text" placeholder="Enter code (Test: BIZ100)" />
+      <h2>Command Palette</h2>
+      <input id="cmd-filter" type="text" placeholder="Type: study, studio, business, wallet, pro..." />
       <div class="row">
-        <button onclick="activateBusinessPro()">Activate</button>
-        <button class="secondary" onclick="closeProModal()">Close</button>
+        <button type="button" class="secondary" data-jump="study">Study</button>
+        <button type="button" class="secondary" data-jump="image">Studio</button>
+        <button type="button" class="secondary" data-jump="business">Business</button>
+        <button type="button" class="secondary" data-jump="wallet">Wallet</button>
+      </div>
+      <button id="cmd-close-btn" type="button" class="secondary">Close (Esc)</button>
+    </div>
+  </div>
+
+  <!-- PRO MODAL -->
+  <div id="pro-modal" class="overlay">
+    <div class="modal-card">
+      <h2 style="color:var(--gold);">Unlock VentureOS Pro</h2>
+      <p>Local study &amp; studio stay free. Enter <code>BIZ100</code> to test Pro flags locally.</p>
+      <input id="unlock-code" type="text" placeholder="Enter code (BIZ100)" />
+      <div class="row">
+        <button id="activate-pro-btn" type="button">Activate</button>
+        <button id="close-pro-btn" type="button" class="secondary">Close</button>
       </div>
     </div>
   </div>
 
   <nav>
-    <button class="active" onclick="switchTab('study', this)"><span class="icon">📚</span><span>Study</span></button>
-    <button onclick="switchTab('image', this)"><span class="icon">🎨</span><span>Images</span></button>
-    <button onclick="switchTab('business', this)"><span class="icon">🤖</span><span>Business</span></button>
-    <button onclick="switchTab('wallet', this)"><span class="icon">💳</span><span>Wallet</span></button>
+    <button id="nav-study" type="button" class="active" data-tab="study">📚<span>Study</span></button>
+    <button id="nav-image" type="button" data-tab="image">🎨<span>Studio</span></button>
+    <button id="nav-business" type="button" data-tab="business">💼<span>Business</span></button>
+    <button id="nav-wallet" type="button" data-tab="wallet">💳<span>Wallet</span></button>
   </nav>
 
   <script>
-    const lessons = {
-      biz101: "PROFIT FORMULA:\n• Revenue - Expenses = Net Profit.\n• Start with digital services or templates where cost is near ₹0 so every sale builds capital.",
-      sales: "₹0 MARKETING:\n• Show a 15-second demo of your product solving a real problem.\n• Share useful free tips first, then link your offer in your bio.",
-      exam: "ACTIVE RECALL:\n• Read 1 page, close the book, and write 3 bullet points from memory.\n• Test yourself before re
+    const STORE_KEY = "ventureos_v2_state";
+    const defaultState = {
+      pro: false,
+      idea: "",
+      corpus: "Gross margin equals (Revenue - COGS) / Revenue. Active recall forces retrieval from memory before checking notes. Unit economics track break-even volume against fixed monthly costs.",
+      capBal: 0,
+      earnBal: 0,
+      depMethod: "UPI",
+      txs: [],
+      audit: [],
+      model: { price: 499, cogs: 120, fixed: 3000 }
+    };
+
+    function mergeState(raw) {
+      const src = raw && typeof raw === "object" ? raw : {};
+      const modelSrc = src.model && typeof src.model === "object" ? src.model : {};
+      return {
+        pro: Boolean(src.pro),
+        idea: typeof src.idea === "string" ? src.idea : "",
+        corpus: typeof src.corpus === "string" ? src.corpus : defaultState.corpus,
+        capBal: Number.isFinite(Number(src.capBal)) ? Number(src.capBal) : 0,
+        earnBal: Number.isFinite(Number(src.earnBal)) ? Number(src.earnBal) : 0,
+        depMethod: typeof src.depMethod === "string" ? src.depMethod : "UPI",
+        txs: Array.isArray(src.txs) ? src.txs : [],
+        audit: Array.isArray(src.audit) ? src.audit : [],
+        model: {
+          price: Number.isFinite(Number(modelSrc.price)) ? Number(modelSrc.price) : defaultState.model.price,
+          cogs: Number.isFinite(Number(modelSrc.cogs)) ? Number(modelSrc.cogs) : defaultState.model.cogs,
+          fixed: Number.isFinite(Number(modelSrc.fixed)) ? Number(modelSrc.fixed) : defaultState.model.fixed
+        }
+      };
+    }
+
+    let state = (() => {
+      try {
+        return mergeState(JSON.parse(localStorage.getItem(STORE_KEY) || "{}"));
+      } catch {
+        return mergeState(null);
+      }
+    })();
+
+    const canvasHistory = [];
+
+    function persist() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function addAudit(actor, message) {
+      state.audit.unshift({ actor, message, ts: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+      state.audit = state.audit.slice(0, 30);
+      persist();
+      renderAudit();
+    }
+
+    function renderAudit() {
+      const box = document.getElementById("audit-log");
+      box.innerHTML = state.audit.length
+        ? state.audit.map(a => `<div class="log-item"><span><strong>${escapeHtml(a.actor)}</strong>: ${escapeHtml(a.message)}</span><span style="color:var(--muted);">${escapeHtml(a.ts)}</span></div>`).join("")
+        : '<div class="log-item"><span style="color:var(--muted);">No agent events yet.</span></div>';
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + tab)?.classList.add("active");
+      document.getElementById("nav-" + tab)?.classList.add("active");
+    }
+
+    function synthesizeNotes() {
+      const corpus = document.getElementById("corpus-input").value.trim();
+      const query = document.getElementById("study-query").value.trim().toLowerCase();
+      state.corpus = corpus;
+      persist();
+
+      const sentences = corpus.split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(Boolean);
+      if (!sentences.length) return alert("Add notes first.");
+
+      const qTerms = query.split(/\W+/).filter(w => w.length > 2);
+    
