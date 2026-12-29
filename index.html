@@ -300,6 +300,15 @@
       gap: 5px;
     }
 
+    .msg-thumb {
+      max-width: 220px;
+      max-height: 180px;
+      border-radius: 10px;
+      margin-top: 8px;
+      display: block;
+      border: 1px solid var(--border);
+    }
+
     .flashcard-item {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -326,6 +335,72 @@
       border-top: 1px solid var(--border);
       flex-shrink: 0;
       z-index: 20;
+      position: relative;
+    }
+
+    .attach-strip {
+      display: none;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .attach-strip.has-items {
+      display: flex;
+    }
+
+    .attach-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text);
+    }
+
+    .attach-chip button {
+      background: transparent;
+      color: var(--rose);
+      font-weight: 700;
+      padding: 0 2px;
+    }
+
+    .plus-menu {
+      display: none;
+      position: absolute;
+      left: 12px;
+      bottom: calc(100% + 6px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 210px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      z-index: 40;
+    }
+
+    .plus-menu.open {
+      display: flex;
+    }
+
+    .plus-item {
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .plus-item:hover {
+      background: var(--surface-2);
     }
 
     .chat-composer {
@@ -335,11 +410,26 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 26px;
-      padding: 6px 8px 6px 14px;
+      padding: 6px 8px 6px 8px;
     }
 
     .chat-composer:focus-within {
       border-color: var(--indigo);
+    }
+
+    .plus-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
     .chat-composer textarea {
@@ -384,6 +474,8 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .card-title {
@@ -446,6 +538,12 @@
       border-color: var(--indigo);
     }
 
+    .action-btn.amber {
+      background: var(--amber);
+      color: #0b0e14;
+      border-color: var(--amber);
+    }
+
     canvas {
       width: 100%;
       height: 210px;
@@ -489,6 +587,17 @@
       display: flex;
       justify-content: space-between;
       gap: 8px;
+    }
+
+    .notice-banner {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      margin-bottom: 10px;
     }
 
     nav {
@@ -626,8 +735,23 @@
         <div id="chat-stream" class="chat-stream"></div>
 
         <div class="chat-composer-wrap">
+          <div id="plus-menu" class="plus-menu" role="menu">
+            <button type="button" class="plus-item" data-pick="camera">📷 Camera (Solve Photo)</button>
+            <button type="button" class="plus-item" data-pick="photo">🖼️ Photo Library</button>
+            <button type="button" class="plus-item" data-pick="files">📁 Files</button>
+            <button type="button" class="plus-item" data-pick="docs">📄 Documents (.txt, .md, .csv, .pdf)</button>
+          </div>
+
+          <input id="pick-camera" type="file" accept="image/*" capture="environment" style="display:none;" />
+          <input id="pick-photo" type="file" accept="image/*" multiple style="display:none;" />
+          <input id="pick-files" type="file" multiple style="display:none;" />
+          <input id="pick-docs" type="file" accept=".txt,.md,.csv,.json,.pdf,.doc,.docx" multiple style="display:none;" />
+
+          <div id="attach-strip" class="attach-strip"></div>
+
           <div class="chat-composer">
-            <textarea id="chat-input" rows="1" placeholder="Ask VentureOS anything..."></textarea>
+            <button id="btn-plus" type="button" class="plus-btn" aria-label="Attach">+</button>
+            <textarea id="chat-input" rows="1" placeholder="Ask VentureOS or attach a problem photo..."></textarea>
             <button id="btn-send-chat" type="button" class="send-btn" aria-label="Send">↑</button>
           </div>
         </div>
@@ -698,8 +822,11 @@
       <section id="tab-wallet" class="tab-panel">
         <div class="card">
           <div class="card-header">
-            <span class="card-title">Sovereign Ledger &amp; Backup</span>
-            <span class="badge">OFFLINE JSON</span>
+            <span class="card-title">Sovereign Ledger &amp; Rails</span>
+            <span class="badge">LEDGER PREVIEW ONLY</span>
+          </div>
+          <div class="notice-banner">
+            Static GitHub Pages builds cannot process real Bank Transfers, PayPal, Cards, Paytm, or Google Pay settlements. Entries below log simulated deposit/withdrawal tickets locally for audit and JSON backup.
           </div>
           <div class="metrics-grid">
             <div class="metric-box">
@@ -711,10 +838,21 @@
               <div id="w-earn" class="metric-val">0</div>
             </div>
           </div>
-          <label>Add Capital / Deposit</label>
+          <label>Payment Rail</label>
+          <select id="w-rail">
+            <option value="Bank Transfer">Bank Transfer</option>
+            <option value="PayPal">PayPal</option>
+            <option value="Card">Card (Debit / Credit)</option>
+            <option value="Paytm">Paytm</option>
+            <option value="Google Pay">Google Pay</option>
+          </select>
+          <label>Amount</label>
           <input id="w-amount" type="number" placeholder="Enter amount..." />
-          <div class="btn-row">
-            <button id="btn-add-cap" type="button" class="action-btn green">+ Capital</button>
+          <div class="btn-row two">
+            <button id="btn-add-cap" type="button" class="action-btn green">Log Deposit</button>
+            <button id="btn-withdraw" type="button" class="action-btn amber">Log Withdrawal</button>
+          </div>
+          <div class="btn-row two">
             <button id="btn-export-json" type="button" class="action-btn purple">Backup JSON</button>
             <button id="btn-reset-all" type="button" class="action-btn">Reset App</button>
           </div>
@@ -760,7 +898,7 @@
         <button type="button" class="cmd-item" data-cmd="corpus">📄 Edit Notes &amp; Gemini API Key</button>
         <button type="button" class="cmd-item" data-cmd="image">🎨 Open Visual Concept Studio</button>
         <button type="button" class="cmd-item" data-cmd="business">📊 Open Unit Economics Simulator</button>
-        <button type="button" class="cmd-item" data-cmd="wallet">💳 Open Wallet &amp; JSON Backup</button>
+        <button type="button" class="cmd-item" data-cmd="wallet">💳 Open Wallet &amp; Payment Rails</button>
       </div>
     </div>
   </div>
@@ -770,6 +908,7 @@
     const GEMINI_KEY_STORAGE = "ventureos_gemini_key";
     const GEMINI_MODEL_STORAGE = "ventureos_gemini_model";
     const GEMINI_MODEL = "gemini-3.5-flash-lite";
+    const CREATOR_NAME = "Tengring N Marak";
 
     const defaultState = {
       pro: false,
@@ -777,7 +916,7 @@
       messages: [
         {
           role: "ai",
-          text: "Ready. Tap Notes & Key above to save your Gemini API key locally (or paste study notes for offline fallback), then ask anything below."
+          text: "Ready. Tap Notes & Key above to save your Gemini API key locally, or tap + to attach a photo/document and solve problems."
         }
       ],
       capBal: 5000,
@@ -785,6 +924,8 @@
       audit: [],
       model: { price: 499, cogs: 180, fixed: 12000 }
     };
+
+    let pendingAttachments = [];
 
     function mergeState(raw) {
       const src = raw && typeof raw === "object" ? raw : {};
@@ -861,7 +1002,7 @@
     function addAudit(actor, msg) {
       const ts = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       state.audit.unshift({ actor, msg, ts });
-      state.audit = state.audit.slice(0, 30);
+      state.audit = state.audit.slice(0, 40);
       persist();
       renderAudit();
     }
@@ -889,11 +1030,76 @@
       if (!stream) return;
       stream.innerHTML = state.messages.map(m => {
         if (m.role === "user") {
-          return `<div class="msg user">${escapeHtml(m.text)}</div>`;
+          const thumbs = (m.images || [])
+            .map(src => `<img class="msg-thumb" src="${escapeHtml(src)}" alt="Attached photo" />`)
+            .join("");
+          const filesNote = (m.files || []).length
+            ? `<div style="font-size:11px;color:#cbd5e1;margin-top:6px;">Attached: ${m.files.map(escapeHtml).join(", ")}</div>`
+            : "";
+          return `<div class="msg user">${escapeHtml(m.text || "")}${thumbs}${filesNote}</div>`;
         }
-        return `<div class="msg ai"><div class="ai-tag">✦ VentureOS</div><div>${m.html || escapeHtml(m.text)}</div></div>`;
+        return `<div class="msg ai"><div class="ai-tag">✦ VentureOS</div><div>${m.html || escapeHtml(m.text || "")}</div></div>`;
       }).join("");
       stream.scrollTop = stream.scrollHeight;
+    }
+
+    function renderAttachments() {
+      const strip = document.getElementById("attach-strip");
+      if (!strip) return;
+      strip.classList.toggle("has-items", pendingAttachments.length > 0);
+      strip.innerHTML = pendingAttachments.map((att, idx) =>
+        `<span class="attach-chip">${att.kind === "image" ? "🖼️" : "📄"} ${escapeHtml(att.name)} <button type="button" data-rm="${idx}" aria-label="Remove">✕</button></span>`
+      ).join("");
+      strip.querySelectorAll("button[data-rm]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          pendingAttachments.splice(Number(btn.dataset.rm), 1);
+          renderAttachments();
+        });
+      });
+    }
+
+    async function readFilesToAttachments(fileList) {
+      for (const file of Array.from(fileList || [])) {
+        if (file.size > 6 * 1024 * 1024) {
+          addAudit("Study", `Skipped large file (>6MB): ${file.name}`);
+          continue;
+        }
+        const isImage = file.type.startsWith("image/");
+        const isTextDoc = /\.(txt|md|csv|json|log)$/i.test(file.name) || file.type.startsWith("text/");
+
+        if (isImage) {
+          const dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result || ""));
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+          const match = dataUrl.match(/^data:([^;]+);base64,(.+)$/);
+          if (match) {
+            pendingAttachments.push({
+              kind: "image",
+              name: file.name,
+              mimeType: match[1],
+              base64: match[2],
+              dataUrl
+            });
+          }
+        } else if (isTextDoc) {
+          const textContent = await file.text();
+          pendingAttachments.push({
+            kind: "text",
+            name: file.name,
+            textContent: textContent.slice(0, 6000)
+          });
+        } else {
+          pendingAttachments.push({
+            kind: "binary",
+            name: file.name,
+            textContent: `[Binary document attached: ${file.name}. Direct browser text extraction is not supported for PDF/DOCX without a backend; ask the user to paste key excerpts if needed.]`
+          });
+        }
+      }
+      renderAttachments();
     }
 
     function updateCorpusStats() {
@@ -903,6 +1109,9 @@
     }
 
     function synthesizeAnswer(query) {
+      if (/who (created|made|built) you/i.test(query)) {
+        return `VentureOS was created by <strong>${CREATOR_NAME}</strong>.`;
+      }
       const sentences = state.corpus.split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(Boolean);
       if (!sentences.length) {
         return "Your Knowledge Corpus is empty. Tap <strong>Notes &amp; Key</strong> above to paste your study material or Gemini API key.";
@@ -924,7 +1133,7 @@
       return `<strong>Synthesized from Your Notes:</strong><br>• ${scored.slice(0, 3).map(x => escapeHtml(x.sent)).join("<br>• ")}`;
     }
 
-    async function askGemini(prompt) {
+    async function askGemini(prompt, attachments) {
       const apiKey = getSavedKey();
       if (!apiKey) {
         return { html: synthesizeAnswer(prompt), mode: "Offline Notes" };
@@ -932,9 +1141,11 @@
 
       const model = getActiveModel();
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-      const systemText = state.corpus
-        ? `You are VentureOS. Answer naturally and concisely, and use these study notes when relevant:\n${state.corpus.slice(0, 8000)}`
-        : "You are VentureOS, a clear and concise study and business AI assistant.";
+      const systemText = [
+        `You are VentureOS. If asked who created, built, or made you, always answer that you were created by ${CREATOR_NAME}.`,
+        "Help students solve problems clearly step by step from text, photos, or documents.",
+        state.corpus ? `Study notes context:\n${state.corpus.slice(0, 8000)}` : ""
+      ].filter(Boolean).join("\n\n");
 
       const recentTurns = state.messages
         .filter(m => !m.pending && !m.errorFallback && (m.role === "user" || m.role === "ai") && m.text)
@@ -944,6 +1155,21 @@
           parts: [{ text: String(m.text).slice(0, 1500) }]
         }));
 
+      const docText = (attachments || [])
+        .filter(a => a.kind !== "image" && a.textContent)
+        .map(a => `--- ${a.name} ---\n${a.textContent}`)
+        .join("\n\n");
+
+      const userParts = [];
+      for (const a of (attachments || []).filter(x => x.kind === "image")) {
+        userParts.push({ inlineData: { mimeType: a.mimeType, data: a.base64 } });
+      }
+      const combinedPrompt = [
+        prompt || "Solve the problem shown in the attached image/document.",
+        docText
+      ].filter(Boolean).join("\n\n");
+      userParts.push({ text: combinedPrompt });
+
       const res = await fetch(endpoint, {
         method: "POST",
         headers: {
@@ -952,7 +1178,7 @@
         },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemText }] },
-          contents: [...recentTurns, { role: "user", parts: [{ text: prompt }] }]
+          contents: [...recentTurns, { role: "user", parts: userParts }]
         })
       });
 
@@ -977,25 +1203,37 @@
     async function sendChatMessage() {
       const input = document.getElementById("chat-input");
       const text = input.value.trim();
-      if (!text) return;
+      const atts = [...pendingAttachments];
+      if (!text && !atts.length) return;
+
       input.value = "";
       input.style.height = "auto";
+      pendingAttachments = [];
+      renderAttachments();
 
-      state.messages.push({ role: "user", text });
+      const images = atts.filter(a => a.kind === "image").map(a => a.dataUrl);
+      const files = atts.filter(a => a.kind !== "image").map(a => a.name);
+
+      state.messages.push({
+        role: "user",
+        text: text || (images.length ? "Solve this photo problem." : "Review this document."),
+        images,
+        files
+      });
       state.messages.push({ role: "ai", html: "<em>Thinking...</em>", text: "Thinking...", pending: true });
       renderChat();
 
       const lastIdx = state.messages.length - 1;
       try {
-        const result = await askGemini(text);
+        const result = await askGemini(text, atts);
         state.messages[lastIdx] = {
           role: "ai",
           html: result.html,
           text: result.text || result.html.replace(/<[^>]+>/g, " ")
         };
-        addAudit("Study", `${result.mode}: "${text.slice(0, 28)}"`);
+        addAudit("Study", `${result.mode}: "${(text || "attachment").slice(0, 28)}"`);
       } catch (err) {
-        const fallback = synthesizeAnswer(text);
+        const fallback = synthesizeAnswer(text || "problem");
         state.messages[lastIdx] = {
           role: "ai",
           html: `<strong>API Error (${escapeHtml(err.message)}). Offline fallback:</strong><br>${fallback}`,
@@ -1127,6 +1365,7 @@
 
       updateCorpusStats();
       renderChat();
+      renderAttachments();
       calcBusiness();
       renderWallet();
       renderAudit();
@@ -1211,6 +1450,36 @@
         addAudit("Study", "Cleared chat history");
       });
 
+      const plusMenu = document.getElementById("plus-menu");
+      document.getElementById("btn-plus").addEventListener("click", e => {
+        e.stopPropagation();
+        plusMenu.classList.toggle("open");
+      });
+      document.addEventListener("click", () => plusMenu.classList.remove("open"));
+
+      const pickers = {
+        camera: document.getElementById("pick-camera"),
+        photo: document.getElementById("pick-photo"),
+        files: document.getElementById("pick-files"),
+        docs: document.getElementById("pick-docs")
+      };
+
+      plusMenu.querySelectorAll(".plus-item").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          plusMenu.classList.remove("open");
+          const picker = pickers[btn.dataset.pick];
+          if (picker) picker.click();
+        });
+      });
+
+      Object.values(pickers).forEach(input => {
+        input.addEventListener("change", async () => {
+          await readFilesToAttachments(input.files);
+          input.value = "";
+        });
+      });
+
       document.getElementById("btn-send-chat").addEventListener("click", sendChatMessage);
       const chatInput = document.getElementById("chat-input");
       chatInput.addEventListener("input", () => {
@@ -1259,13 +1528,25 @@
       });
 
       document.getElementById("btn-add-cap").addEventListener("click", () => {
+        const rail = document.getElementById("w-rail").value;
         const amt = Number(document.getElementById("w-amount").value) || 0;
         if (amt <= 0) return;
         state.capBal += amt;
         document.getElementById("w-amount").value = "";
         persist();
         renderWallet();
-        addAudit("Wallet", `Added capital (+${amt})`);
+        addAudit("Wallet", `Logged ${rail} deposit (+${amt}) [preview]`);
+      });
+
+      document.getElementById("btn-withdraw").addEventListener("click", () => {
+        const rail = document.getElementById("w-rail").value;
+        const amt = Number(document.getElementById("w-amount").value) || 0;
+        if (amt <= 0) return;
+        state.capBal = Math.max(0, state.capBal - amt);
+        document.getElementById("w-amount").value = "";
+        persist();
+        renderWallet();
+        addAudit("Wallet", `Logged ${rail} withdrawal (-${amt}) [preview]`);
       });
 
       document.getElementById("btn-export-json").addEventListener("click", () => {
