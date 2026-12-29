@@ -2,575 +2,773 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0b0e14" />
-  <title>VentureOS v2 — Local AI Study, Studio &amp; Business OS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>VentureOS — v2 LOCAL-AI</title>
   <style>
     :root {
       --bg: #0b0e14;
-      --card: #111827;
-      --card-2: #1a2333;
-      --border: #263244;
-      --green: #10b981;
-      --gold: #f59e0b;
-      --blue: #3b82f6;
-      --purple: #8b5cf6;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
+      --surface: #131822;
+      --surface-2: #1a2130;
+      --border: #252f42;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --indigo: #6366f1;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --header-h: 54px;
+      --nav-h: 62px;
     }
 
     * {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
       background: var(--bg);
       color: var(--text);
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
     }
 
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      position: relative;
+    }
+
+    /* Top Header */
     header {
-      background: rgba(17, 24, 39, 0.94);
-      backdrop-filter: blur(10px);
-      padding: 11px 14px;
+      height: var(--header-h);
+      min-height: var(--header-h);
+      padding: 0 14px;
+      background: rgba(19, 24, 34, 0.96);
       border-bottom: 1px solid var(--border);
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
+      justify-content: space-between;
+      z-index: 50;
+      position: relative;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 8px;
-    }
-
-    header h1 {
-      font-size: 17px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-    }
-
-    header h1 span { color: var(--green); }
-
-    .badge-ver {
-      font-size: 10px;
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: rgba(139, 92, 246, 0.18);
-      color: #c4b5fd;
-      border: 1px solid rgba(139, 92, 246, 0.35);
       font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand span.accent {
+      color: var(--emerald);
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(99, 102, 241, 0.18);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      letter-spacing: 0.04em;
     }
 
     .header-actions {
       display: flex;
-      gap: 6px;
       align-items: center;
+      gap: 8px;
     }
 
-    .cmd-btn {
-      background: var(--card-2);
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      pointer-events: auto;
+      touch-action: manipulation;
+      border: none;
+      outline: none;
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .pill-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 6px 10px;
-      border-radius: 16px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
     }
 
-    .pro-pill {
-      background: rgba(245, 158, 11, 0.16);
-      color: var(--gold);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      padding: 6px 11px;
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
+    .pill-btn.pro {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.4);
     }
 
-    .pro-pill.unlocked {
-      background: rgba(16, 185, 129, 0.16);
-      color: var(--green);
-      border-color: rgba(16, 185, 129, 0.4);
+    .pill-btn.pro.active {
+      background: var(--amber);
+      color: #0b0e14;
     }
 
+    /* Main Workspace Area */
     main {
       flex: 1;
-      padding: 14px;
-      max-width: 680px;
       width: 100%;
-      margin: 0 auto;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
     }
 
     .tab-panel {
       display: none;
-      flex-direction: column;
-      gap: 14px;
-      padding-bottom: 28px;
-    }
-
-    .tab-panel.active { display: flex; }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .card h2 {
-      font-size: 15px;
-      font-weight: 800;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .card p {
-      font-size: 12.5px;
-      color: var(--muted);
-      line-height: 1.45;
-    }
-
-    .tag {
-      font-size: 10px;
-      background: rgba(16, 185, 129, 0.15);
-      color: var(--green);
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    label {
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    input, textarea, select {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 13.5px;
       width: 100%;
-      outline: none;
+      height: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px 14px 24px;
     }
 
-    textarea { min-height: 92px; resize: vertical; }
-    input:focus, textarea:focus, select:focus { border-color: var(--green); }
-
-    button {
-      background: var(--green);
-      color: #042117;
-      border: none;
-      padding: 11px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    button.gold { background: var(--gold); color: #1f1300; }
-    button.blue { background: var(--blue); color: #fff; }
-    button.purple { background: var(--purple); color: #fff; }
-    button.secondary {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    button:active { opacity: 0.85; }
-
-    .row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .row > * { flex: 1; min-width: 110px; }
-
-    .output-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      font-size: 12.5px;
-      line-height: 1.55;
-      white-space: pre-wrap;
-      color: #e5e7eb;
-    }
-
-    .flashcard {
-      background: var(--card-2);
-      border: 1px solid rgba(139, 92, 246, 0.4);
-      border-radius: 12px;
-      padding: 12px;
+    .tab-panel.active {
       display: flex;
       flex-direction: column;
-      gap: 6px;
     }
 
-    .flashcard strong { color: #ddd6fe; font-size: 13px; }
-    .flashcard span { color: var(--muted); font-size: 12px; }
-
-    .img-frame {
-      background: var(--bg);
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-      min-height: 210px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 10px;
+    /* FULL-SCREEN GEMINI-STYLE CHAT FOR STUDY TAB */
+    #tab-study {
+      padding: 0;
       overflow: hidden;
     }
 
-    .img-frame canvas {
-      width: 100%;
-      max-width: 520px;
-      border-radius: 8px;
-      display: block;
-    }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .kpi {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-    }
-
-    .kpi small { font-size: 10px; color: var(--muted); text-transform: uppercase; }
-    .kpi strong { display: block; font-size: 16px; margin-top: 3px; color: var(--green); }
-
-    .log-list {
+    .chat-topbar {
+      padding: 8px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .chat-topbar-left {
+      display: flex;
+      align-items: center;
       gap: 6px;
-      max-height: 190px;
-      overflow-y: auto;
+      font-size: 12px;
+      color: var(--muted);
     }
 
-    .log-item {
-      background: var(--bg);
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    .chat-tools {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--surface-2);
+      color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 8px 10px;
-      font-size: 11.5px;
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
     }
 
-    .wallet-banner {
-      background: linear-gradient(135deg, #132a24 0%, #172133 100%);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      border-radius: 14px;
-      padding: 15px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .mini-chip.highlight {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
     }
 
-    .wallet-banner h2 { font-size: 23px; color: var(--green); }
-    .sub-bal { text-align: right; }
-    .sub-bal strong { font-size: 16px; color: var(--gold); }
-
-    .chips, .channels {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(82px, 1fr));
-      gap: 7px;
-    }
-
-    .chip.selected { outline: 2px solid var(--green); }
-    .chan.active { outline: 2px solid var(--gold); }
-
-    .overlay {
+    /* Collapsible Knowledge Corpus Drawer */
+    .corpus-drawer {
       display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.82);
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 60;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
-    .overlay.open { display: flex; }
+    .corpus-drawer.open {
+      display: flex;
+    }
 
-    .modal-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      max-width: 440px;
+    .corpus-drawer textarea {
       width: 100%;
+      min-height: 92px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      resize: vertical;
+    }
+
+    /* Full-Screen Scrollable Chat Stream */
+    .chat-stream {
+      flex: 1;
+      width: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px 14px 20px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 14px;
     }
 
-    nav {
-      background: var(--card);
-      border-top: 1px solid var(--border);
+    .msg {
+      max-width: 88%;
+      padding: 12px 14px;
+      border-radius: 18px;
+      line-height: 1.5;
+      font-size: 14px;
+      word-wrap: break-word;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: #1e293b;
+      color: #f8fafc;
+      border-bottom-right-radius: 4px;
+      border: 1px solid #334155;
+    }
+
+    .msg.ai {
+      align-self: flex-start;
+      background: var(--surface);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border);
+      max-width: 96%;
+    }
+
+    .msg.ai .ai-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--emerald);
+      margin-bottom: 4px;
       display: flex;
-      padding: 6px;
-      gap: 4px;
-      position: sticky;
-      bottom: 0;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .flashcard-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+
+    .flashcard-q {
+      font-weight: 700;
+      color: #a5b4fc;
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+
+    .flashcard-a {
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    /* Sticky Bottom Gemini-Style Composer */
+    .chat-composer-wrap {
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
       z-index: 20;
     }
 
-    nav button {
+    .chat-composer {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 6px 8px 6px 14px;
+    }
+
+    .chat-composer:focus-within {
+      border-color: var(--indigo);
+    }
+
+    .chat-composer textarea {
       flex: 1;
       background: transparent;
-      color: var(--muted);
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.4;
+      max-height: 120px;
+      min-height: 24px;
+      padding: 6px 0;
+      resize: none;
+    }
+
+    .send-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--emerald);
+      color: #06281e;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Standard Cards for Studio, Business, Wallet */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    label {
+      display: block;
       font-size: 11px;
-      padding: 7px 2px;
-      border-radius: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin: 10px 0 6px;
+    }
+
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn-row.two {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .action-btn {
+      padding: 11px 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      color: #fff;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .action-btn.green {
+      background: var(--emerald);
+      color: #052e22;
+      border-color: var(--emerald);
+    }
+
+    .action-btn.purple {
+      background: var(--indigo);
+      color: #fff;
+      border-color: var(--indigo);
+    }
+
+    canvas {
+      width: 100%;
+      height: 210px;
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: block;
+      margin-top: 10px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .metric-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .metric-val {
+      font-size: 18px;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--emerald);
+    }
+
+    .log-item {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Bottom Tab Bar */
+    nav {
+      height: var(--nav-h);
+      min-height: var(--nav-h);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 50;
+      position: relative;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    nav button {
+      background: transparent;
+      color: var(--muted);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      border-top: 2px solid transparent;
     }
 
     nav button.active {
-      color: var(--green);
-      background: rgba(16, 185, 129, 0.14);
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.08);
+      border-top-color: var(--emerald);
+    }
+
+    nav button .icon {
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    /* Command Palette Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.78);
+      z-index: 100;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 70px 14px 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .cmd-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cmd-item {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <h1>Venture<span>OS</span></h1>
-      <span class="badge-ver">v2 LOCAL-AI</span>
-    </div>
-    <div class="header-actions">
-      <button id="cmd-open-btn" type="button" class="cmd-btn">⌘K</button>
-      <button id="header-pro-btn" type="button" class="pro-pill">★ Pro</button>
-    </div>
-  </header>
-
-  <main>
-    <!-- STUDY -->
-    <section id="tab-study" class="tab-panel active">
-      <div class="card">
-        <h2>RAG Note Synthesizer <span class="tag">TF-IDF LOCAL</span></h2>
-        <p>Paste textbook chapters or articles. VentureOS ranks relevant passages, extracts key points, and builds flashcards offline.</p>
-        <label for="corpus-input">Knowledge Corpus / Notes</label>
-        <textarea id="corpus-input" placeholder="Paste study notes, economics chapters, or business playbooks..."></textarea>
-        <label for="study-query">Question or Topic Focus</label>
-        <input id="study-query" type="text" placeholder="e.g. gross margin, active recall, supply chain" />
-        <div class="row">
-          <button id="synthesize-btn" type="button">Synthesize &amp; Rank</button>
-          <button id="flashcards-btn" type="button" class="purple">Build Flashcards</button>
-          <button id="export-md-btn" type="button" class="secondary">Export .MD</button>
-        </div>
-        <div id="study-output" class="output-box" style="display:none;"></div>
-        <div id="flashcards-box" class="row"></div>
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <span>Venture<span class="accent">OS</span></span>
+        <span class="badge">v2 LOCAL-AI</span>
       </div>
-    </section>
+      <div class="header-actions">
+        <button id="btn-cmd" type="button" class="pill-btn">⌘K</button>
+        <button id="btn-pro" type="button" class="pill-btn pro">★ Pro</button>
+      </div>
+    </header>
 
-    <!-- STUDIO -->
-    <section id="tab-image" class="tab-panel">
-      <div class="card">
-        <h2>Multi-Layer Studio <span class="tag" id="studio-history-tag">0 undo</span></h2>
-        <p>Generate structured graphics with presets, grid guides, undo/redo, and file-level share support.</p>
-        <div class="row">
-          <div>
-            <label for="studio-preset">Preset</label>
-            <select id="studio-preset">
-              <option value="brand">Brand Launch Card</option>
-              <option value="diagram">Study Framework</option>
-              <option value="quote">Founder Quote</option>
-            </select>
+    <main>
+      <!-- STUDY: FULL-SCREEN GEMINI-STYLE CHAT + RAG -->
+      <section id="tab-study" class="tab-panel active">
+        <div class="chat-topbar">
+          <div class="chat-topbar-left">
+            <span class="dot-live"></span>
+            <span>TF-IDF Offline AI</span>
           </div>
-          <div>
-            <label for="studio-accent">Accent</label>
-            <select id="studio-accent">
-              <option value="#10b981">Emerald</option>
-              <option value="#f59e0b">Gold</option>
-              <option value="#3b82f6">Cobalt</option>
-              <option value="#8b5cf6">Violet</option>
-            </select>
+          <div class="chat-tools">
+            <button id="btn-toggle-corpus" type="button" class="mini-chip highlight">📄 Notes</button>
+            <button id="btn-make-cards" type="button" class="mini-chip">⚡ Flashcards</button>
+            <button id="btn-export-md" type="button" class="mini-chip">⬇ .MD</button>
           </div>
         </div>
-        <label for="img-prompt">Headline / Concept</label>
-        <input id="img-prompt" type="text" placeholder="e.g. Shipping-container coffee bar in Williamnagar" />
-        <div class="row">
-          <button id="generate-img-btn" type="button">Render Layer</button>
-          <button id="undo-img-btn" type="button" class="secondary">Undo</button>
-          <button id="save-img-btn" type="button" class="blue">Save PNG</button>
-          <button id="share-img-btn" type="button" class="gold">Share File</button>
-        </div>
-        <div class="img-frame" id="img-frame">
-          <span style="font-size:12px; color:var(--muted);">Render a preset to inspect layers.</span>
-        </div>
-      </div>
-    </section>
 
-    <!-- BUSINESS -->
-    <section id="tab-business" class="tab-panel">
-      <div class="card">
-        <h2>Unit Economics &amp; Margin Engine <span class="tag">LIVE MODEL</span></h2>
-        <div class="row">
-          <div>
-            <label for="price-inp">Price (₹)</label>
-            <input id="price-inp" type="number" value="499" min="1" />
-          </div>
-          <div>
-            <label for="cogs-inp">COGS (₹)</label>
-            <input id="cogs-inp" type="number" value="120" min="0" />
-          </div>
-          <div>
-            <label for="fixed-inp">Fixed / mo (₹)</label>
-            <input id="fixed-inp" type="number" value="3000" min="0" />
+        <div id="corpus-drawer" class="corpus-drawer">
+          <label style="margin:0;">Knowledge Corpus / Study Notes (Searched Offline)</label>
+          <textarea id="corpus-input" placeholder="Paste textbook chapters, Economics/History notes, or business playbooks here..."></textarea>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span id="corpus-stats" style="font-size:11px; color:var(--muted);">0 sentences indexed</span>
+            <button id="btn-save-corpus" type="button" class="mini-chip highlight">Save & Close</button>
           </div>
         </div>
-        <div class="kpi-grid">
-          <div class="kpi"><small>Gross Margin</small><strong id="kpi-margin">0%</strong></div>
-          <div class="kpi"><small>Contribution</small><strong id="kpi-contrib">₹0</strong></div>
-          <div class="kpi"><small>Break-Even</small><strong id="kpi-be">0 units</strong></div>
-        </div>
-      </div>
 
-      <div class="card">
-        <h2>Agentic Task Queue &amp; Audit Log</h2>
-        <label for="biz-idea">Venture Name / Thesis</label>
-        <input id="biz-idea" type="text" placeholder="e.g. Digital exam packs & creator kits" />
-        <div class="row">
-          <button id="queue-agent-btn" type="button" class="gold">Run Agent Pipeline</button>
-          <button id="export-state-btn" type="button" class="secondary">Backup JSON</button>
-          <button id="import-state-btn" type="button" class="secondary">Restore JSON</button>
-          <input id="import-file-inp" type="file" accept="application/json" style="display:none;" />
-        </div>
-        <div id="audit-log" class="log-list"></div>
-      </div>
-    </section>
+        <div id="chat-stream" class="chat-stream"></div>
 
-    <!-- WALLET -->
-    <section id="tab-wallet" class="tab-panel">
-      <div class="wallet-banner">
-        <div>
-          <small style="color:var(--muted);">Operating Capital</small>
-          <h2 id="cap-bal">₹0.00</h2>
+        <div class="chat-composer-wrap">
+          <div class="chat-composer">
+            <textarea id="chat-input" rows="1" placeholder="Ask VentureOS anything about your notes..."></textarea>
+            <button id="btn-send-chat" type="button" class="send-btn" aria-label="Send">↑</button>
+          </div>
         </div>
-        <div class="sub-bal">
-          <small style="color:var(--muted);">Withdrawable</small>
-          <strong id="earn-bal">₹0.00</strong>
-        </div>
-      </div>
+      </section>
 
-      <div class="card">
-        <label>Quick Capital Allocation</label>
-        <div class="chips" id="chip-group">
-          <button type="button" class="chip secondary selected" data-amt="100">₹100</button>
-          <button type="button" class="chip secondary" data-amt="500">₹500</button>
-          <button type="button" class="chip secondary" data-amt="1000">₹1,000</button>
-          <button type="button" class="chip secondary" data-amt="5000">₹5,000</button>
+      <!-- STUDIO TAB -->
+      <section id="tab-image" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Visual Concept Studio</span>
+            <span class="badge">CANVAS 2D</span>
+          </div>
+          <label>Headline / Concept Layer</label>
+          <input id="studio-title" type="text" placeholder="e.g. VentureOS Launch 2027" />
+          <label>Sub-caption / Tagline</label>
+          <input id="studio-sub" type="text" placeholder="e.g. Local-First AI Workspace" />
+          <label>Theme Palette</label>
+          <select id="studio-theme">
+            <option value="emerald">Emerald Matrix</option>
+            <option value="indigo">Midnight Indigo</option>
+            <option value="amber">Solar Gold</option>
+          </select>
+          <div class="btn-row">
+            <button id="btn-render-canvas" type="button" class="action-btn green">Render Layer</button>
+            <button id="btn-clear-canvas" type="button" class="action-btn">Clear</button>
+            <button id="btn-download-png" type="button" class="action-btn purple">Save PNG</button>
+          </div>
+          <canvas id="studio-canvas" width="800" height="420"></canvas>
         </div>
-        <input id="dep-amt" type="number" value="100" min="10" />
-        <div class="channels" id="dep-channels">
-          <button type="button" class="chan secondary active" data-method="UPI">UPI</button>
-          <button type="button" class="chan secondary" data-method="Bank">Bank</button>
-          <button type="button" class="chan secondary" data-method="Card">Card</button>
-        </div>
-        <div class="row">
-          <button id="deposit-btn" type="button">Record Capital</button>
-          <button id="withdraw-btn" type="button" class="gold">Log Payout (Min ₹100)</button>
-        </div>
-        <div id="tx-history" class="log-list"></div>
-      </div>
-    </section>
-  </main>
+      </section>
 
-  <!-- COMMAND PALETTE -->
-  <div id="cmd-modal" class="overlay">
-    <div class="modal-card">
-      <h2>Command Palette</h2>
-      <input id="cmd-filter" type="text" placeholder="Type: study, studio, business, wallet, pro..." />
-      <div class="row">
-        <button type="button" class="secondary" data-jump="study">Study</button>
-        <button type="button" class="secondary" data-jump="image">Studio</button>
-        <button type="button" class="secondary" data-jump="business">Business</button>
-        <button type="button" class="secondary" data-jump="wallet">Wallet</button>
-      </div>
-      <button id="cmd-close-btn" type="button" class="secondary">Close (Esc)</button>
-    </div>
+      <!-- BUSINESS TAB -->
+      <section id="tab-business" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Unit Economics Simulator</span>
+            <span class="badge">LIVE CALC</span>
+          </div>
+          <label>Selling Price per Unit (₹ / $)</label>
+          <input id="biz-price" type="number" value="499" />
+          <label>Direct Cost / COGS per Unit</label>
+          <input id="biz-cogs" type="number" value="180" />
+          <label>Monthly Fixed Overhead</label>
+          <input id="biz-fixed" type="number" value="12000" />
+          <div class="btn-row two">
+            <button id="btn-calc-biz" type="button" class="action-btn green">Recalculate Model</button>
+            <button id="btn-log-sale" type="button" class="action-btn purple">+ Record 1 Sale</button>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">Gross Margin %</div>
+              <div id="m-margin" class="metric-val">63.9%</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Profit / Unit</div>
+              <div id="m-unit-profit" class="metric-val">319</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Break-Even Units</div>
+              <div id="m-breakeven" class="metric-val">38</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Break-Even Revenue</div>
+              <div id="m-be-rev" class="metric-val">18,962</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WALLET TAB -->
+      <section id="tab-wallet" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Sovereign Ledger & Backup</span>
+            <span class="badge">OFFLINE JSON</span>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">Starting Capital</div>
+              <div id="w-cap" class="metric-val">0</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Earned Revenue</div>
+              <div id="w-earn" class="metric-val">0</div>
+            </div>
+          </div>
+          <label>Add Capital / Deposit</label>
+          <input id="w-amount" type="number" placeholder="Enter amount..." />
+          <div class="btn-row">
+            <button id="btn-add-cap" type="button" class="action-btn green">+ Capital</button>
+            <button id="btn-export-json" type="button" class="action-btn purple">Backup JSON</button>
+            <button id="btn-reset-all" type="button" class="action-btn">Reset App</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Activity & Audit Log</span>
+          </div>
+          <div id="audit-log"></div>
+        </div>
+      </section>
+    </main>
+
+    <nav>
+      <button id="nav-study" type="button" class="active" data-tab="study">
+        <span class="icon">💬</span>
+        <span>Study</span>
+      </button>
+      <button id="nav-image" type="button" data-tab="image">
+        <span class="icon">🎨</span>
+        <span>Studio</span>
+      </button>
+      <button id="nav-business" type="button" data-tab="business">
+        <span class="icon">📊</span>
+        <span>Business</span>
+      </button>
+      <button id="nav-wallet" type="button" data-tab="wallet">
+        <span class="icon">💳</span>
+        <span>Wallet</span>
+      </button>
+    </nav>
   </div>
 
-  <!-- PRO MODAL -->
-  <div id="pro-modal" class="overlay">
+  <!-- Command Palette Modal -->
+  <div id="cmd-modal" class="modal-backdrop">
     <div class="modal-card">
-      <h2 style="color:var(--gold);">Unlock VentureOS Pro</h2>
-      <p>Local study &amp; studio stay free. Enter <code>BIZ100</code> to test Pro flags locally.</p>
-      <input id="unlock-code" type="text" placeholder="Enter code (BIZ100)" />
-      <div class="row">
-        <button id="activate-pro-btn" type="button">Activate</button>
-        <button id="close-pro-btn" type="button" class="secondary">Close</button>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>VentureOS Command Palette</strong>
+        <button id="btn-close-cmd" type="button" class="pill-btn">✕</button>
+      </div>
+      <div class="cmd-list">
+        <button type="button" class="cmd-item" data-cmd="study">💬 Open Full-Screen Study Chat</button>
+        <button type="button" class="cmd-item" data-cmd="corpus">📄 Edit Offline Study Notes</button>
+        <button type="button" class="cmd-item" data-cmd="image">🎨 Open Visual Concept Studio</button>
+        <button type="button" class="cmd-item" data-cmd="business">📊 Open Unit Economics Simulator</button>
+        <button type="button" class="cmd-item" data-cmd="wallet">💳 Open Wallet & JSON Backup</button>
       </div>
     </div>
   </div>
-
-  <nav>
-    <button id="nav-study" type="button" class="active" data-tab="study">📚<span>Study</span></button>
-    <button id="nav-image" type="button" data-tab="image">🎨<span>Studio</span></button>
-    <button id="nav-business" type="button" data-tab="business">💼<span>Business</span></button>
-    <button id="nav-wallet" type="button" data-tab="wallet">💳<span>Wallet</span></button>
-  </nav>
 
   <script>
     const STORE_KEY = "ventureos_v2_state";
     const defaultState = {
       pro: false,
-      idea: "",
-      corpus: "Gross margin equals (Revenue - COGS) / Revenue. Active recall forces retrieval from memory before checking notes. Unit economics track break-even volume against fixed monthly costs.",
-      capBal: 0,
+      corpus: "Gross margin equals (Revenue - COGS) / Revenue. Active recall forces retrieval from memory before checking notes, strengthening long-term retention.",
+      messages: [
+        {
+          role: "ai",
+          text: "Ready. Tap 📄 Notes above to paste your study chapters or playbooks, or ask me a question directly below."
+        }
+      ],
+      capBal: 5000,
       earnBal: 0,
-      depMethod: "UPI",
-      txs: [],
       audit: [],
-      model: { price: 499, cogs: 120, fixed: 3000 }
+      model: { price: 499, cogs: 180, fixed: 12000 }
     };
 
     function mergeState(raw) {
       const src = raw && typeof raw === "object" ? raw : {};
-      const modelSrc = src.model && typeof src.model === "object" ? src.model : {};
+      const mSrc = src.model && typeof src.model === "object" ? src.model : {};
       return {
         pro: Boolean(src.pro),
-        idea: typeof src.idea === "string" ? src.idea : "",
         corpus: typeof src.corpus === "string" ? src.corpus : defaultState.corpus,
-        capBal: Number.isFinite(Number(src.capBal)) ? Number(src.capBal) : 0,
+        messages: Array.isArray(src.messages) && src.messages.length ? src.messages : defaultState.messages,
+        capBal: Number.isFinite(Number(src.capBal)) ? Number(src.capBal) : defaultState.capBal,
         earnBal: Number.isFinite(Number(src.earnBal)) ? Number(src.earnBal) : 0,
-        depMethod: typeof src.depMethod === "string" ? src.depMethod : "UPI",
-        txs: Array.isArray(src.txs) ? src.txs : [],
         audit: Array.isArray(src.audit) ? src.audit : [],
         model: {
-          price: Number.isFinite(Number(modelSrc.price)) ? Number(modelSrc.price) : defaultState.model.price,
-          cogs: Number.isFinite(Number(modelSrc.cogs)) ? Number(modelSrc.cogs) : defaultState.model.cogs,
-          fixed: Number.isFinite(Number(modelSrc.fixed)) ? Number(modelSrc.fixed) : defaultState.model.fixed
+          price: Number.isFinite(Number(mSrc.price)) ? Number(mSrc.price) : defaultState.model.price,
+          cogs: Number.isFinite(Number(mSrc.cogs)) ? Number(mSrc.cogs) : defaultState.model.cogs,
+          fixed: Number.isFinite(Number(mSrc.fixed)) ? Number(mSrc.fixed) : defaultState.model.fixed
         }
       };
     }
@@ -583,18 +781,21 @@
       }
     })();
 
-    const canvasHistory = [];
-
     function persist() {
-      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {}
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      } catch (e) {}
     }
 
     function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      return String(s).replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
     }
 
-    function addAudit(actor, message) {
-      state.audit.unshift({ actor, message, ts: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+    function addAudit(actor, msg) {
+      const ts = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      state.audit.unshift({ actor, msg, ts });
       state.audit = state.audit.slice(0, 30);
       persist();
       renderAudit();
@@ -602,26 +803,306 @@
 
     function renderAudit() {
       const box = document.getElementById("audit-log");
+      if (!box) return;
       box.innerHTML = state.audit.length
-        ? state.audit.map(a => `<div class="log-item"><span><strong>${escapeHtml(a.actor)}</strong>: ${escapeHtml(a.message)}</span><span style="color:var(--muted);">${escapeHtml(a.ts)}</span></div>`).join("")
-        : '<div class="log-item"><span style="color:var(--muted);">No agent events yet.</span></div>';
+        ? state.audit.map(a => `<div class="log-item"><span><strong>${escapeHtml(a.actor)}</strong>: ${escapeHtml(a.msg)}</span><span style="color:var(--muted)">${escapeHtml(a.ts)}</span></div>`).join("")
+        : `<div class="log-item"><span style="color:var(--muted)">No events recorded yet.</span></div>`;
     }
 
     function switchTab(tab) {
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
       document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
-      document.getElementById("tab-" + tab)?.classList.add("active");
-      document.getElementById("nav-" + tab)?.classList.add("active");
+      const panel = document.getElementById("tab-" + tab);
+      const navBtn = document.getElementById("nav-" + tab);
+      if (panel) panel.classList.add("active");
+      if (navBtn) navBtn.classList.add("active");
+      if (tab === "image") renderCanvas();
     }
 
-    function synthesizeNotes() {
-      const corpus = document.getElementById("corpus-input").value.trim();
-      const query = document.getElementById("study-query").value.trim().toLowerCase();
-      state.corpus = corpus;
+    /* Full-Screen Chat + Offline TF-IDF Synthesis */
+    function renderChat() {
+      const stream = document.getElementById("chat-stream");
+      if (!stream) return;
+      stream.innerHTML = state.messages.map(m => {
+        if (m.role === "user") {
+          return `<div class="msg user">${escapeHtml(m.text)}</div>`;
+        }
+        return `<div class="msg ai"><div class="ai-tag">✦ VentureOS</div><div>${m.html || escapeHtml(m.text)}</div></div>`;
+      }).join("");
+      stream.scrollTop = stream.scrollHeight;
+    }
+
+    function updateCorpusStats() {
+      const sents = state.corpus.split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(Boolean);
+      const el = document.getElementById("corpus-stats");
+      if (el) el.textContent = `${sents.length} passage${sents.length === 1 ? "" : "s"} indexed offline`;
+    }
+
+    function synthesizeAnswer(query) {
+      const sentences = state.corpus.split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(Boolean);
+      if (!sentences.length) {
+        return "Your Knowledge Corpus is empty. Tap <strong>📄 Notes</strong> at the top to paste your study material first.";
+      }
+      const qTerms = query.toLowerCase().split(/\W+/).filter(w => w.length > 2);
+      if (!qTerms.length) {
+        return `<strong>Top Takeaways from Your Notes:</strong><br>• ${sentences.slice(0, 3).map(escapeHtml).join("<br>• ")}`;
+      }
+      const scored = sentences.map(sent => {
+        const lower = sent.toLowerCase();
+        let score = 0;
+        qTerms.forEach(t => { if (lower.includes(t)) score += 1; });
+        return { sent, score };
+      }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
+
+      if (!scored.length) {
+        return `No exact match in your current notes for <em>"${escapeHtml(query)}"</em>. Here are the key points available:<br>• ${sentences.slice(0, 2).map(escapeHtml).join("<br>• ")}`;
+      }
+      return `<strong>Synthesized from Your Notes:</strong><br>• ${scored.slice(0, 3).map(x => escapeHtml(x.sent)).join("<br>• ")}`;
+    }
+
+    function sendChatMessage() {
+      const input = document.getElementById("chat-input");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      input.style.height = "auto";
+
+      state.messages.push({ role: "user", text });
+      const replyHtml = synthesizeAnswer(text);
+      state.messages.push({ role: "ai", html: replyHtml, text: replyHtml.replace(/<[^>]+>/g, "") });
+      state.messages = state.messages.slice(-40);
+      persist();
+      renderChat();
+      addAudit("Study", `Queried "${text.slice(0, 28)}"`);
+    }
+
+    function buildFlashcardsInChat() {
+      const sentences = state.corpus.split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(s => s.length > 12);
+      if (!sentences.length) {
+        state.messages.push({ role: "ai", text: "Paste notes inside 📄 Notes first so I can generate flashcards." });
+        persist();
+        renderChat();
+        return;
+      }
+      const cardsHtml = sentences.slice(0, 4).map((s, idx) => {
+        const words = s.split(" ");
+        const prompt = words.length > 5 ? `Explain: "${words.slice(0, 5).join(" ")}..."` : `Card #${idx + 1}`;
+        return `<div class="flashcard-item"><div class="flashcard-q">Q${idx + 1}: ${escapeHtml(prompt)}</div><div class="flashcard-a">${escapeHtml(s)}</div></div>`;
+      }).join("");
+
+      state.messages.push({
+        role: "ai",
+        html: `<strong>Generated ${Math.min(4, sentences.length)} Offline Flashcards:</strong>${cardsHtml}`,
+        text: "Generated flashcards"
+      });
+      persist();
+      renderChat();
+      addAudit("Study", "Built offline flashcards");
+    }
+
+    function exportMarkdown() {
+      const md = `# VentureOS Study Export\n\n## Knowledge Corpus\n${state.corpus}\n\n## Chat Transcript\n` +
+        state.messages.map(m => `**${m.role.toUpperCase()}**: ${m.text}`).join("\n\n");
+      const blob = new Blob([md], { type: "text/markdown" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "ventureos-notes.md";
+      a.click();
+      addAudit("Study", "Exported Markdown notes");
+    }
+
+    /* Studio Canvas */
+    function renderCanvas() {
+      const canvas = document.getElementById("studio-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const title = document.getElementById("studio-title").value.trim() || "VentureOS Studio";
+      const sub = document.getElementById("studio-sub").value.trim() || "Offline Concept Render • v2";
+      const theme = document.getElementById("studio-theme").value;
+
+      const grads = {
+        emerald: ["#064e3b", "#0f172a"],
+        indigo: ["#312e81", "#0f172a"],
+        amber: ["#78350f", "#0f172a"]
+      };
+      const [c1, c2] = grads[theme] || grads.emerald;
+      const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      g.addColorStop(0, c1);
+      g.addColorStop(1, c2);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "rgba(255,255,255,0.14)";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 44px sans-serif";
+      ctx.fillText(title, 54, 195);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "24px sans-serif";
+      ctx.fillText(sub, 54, 245);
+    }
+
+    /* Business Calculator */
+    function calcBusiness() {
+      const price = Math.max(0, Number(document.getElementById("biz-price").value) || 0);
+      const cogs = Math.max(0, Number(document.getElementById("biz-cogs").value) || 0);
+      const fixed = Math.max(0, Number(document.getElementById("biz-fixed").value) || 0);
+      state.model = { price, cogs, fixed };
       persist();
 
-      const sentences = corpus.split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(Boolean);
-      if (!sentences.length) return alert("Add notes first.");
+      const unitProfit = price - cogs;
+      const margin = price > 0 ? ((unitProfit / price) * 100).toFixed(1) + "%" : "0%";
+      const beUnits = unitProfit > 0 ? Math.ceil(fixed / unitProfit) : 0;
+      const beRev = beUnits * price;
 
-      const qTerms = query.split(/\W+/).filter(w => w.length > 2);
-    
+      document.getElementById("m-margin").textContent = margin;
+      document.getElementById("m-unit-profit").textContent = unitProfit.toLocaleString();
+      document.getElementById("m-breakeven").textContent = beUnits.toLocaleString();
+      document.getElementById("m-be-rev").textContent = beRev.toLocaleString();
+    }
+
+    function renderWallet() {
+      document.getElementById("w-cap").textContent = state.capBal.toLocaleString();
+      document.getElementById("w-earn").textContent = state.earnBal.toLocaleString();
+      const proBtn = document.getElementById("btn-pro");
+      proBtn.classList.toggle("active", state.pro);
+      proBtn.textContent = state.pro ? "★ Pro ON" : "★ Pro";
+    }
+
+    /* Bind All Events Safely After DOM Loads */
+    document.addEventListener("DOMContentLoaded", () => {
+      // Hydrate initial inputs
+      document.getElementById("corpus-input").value = state.corpus;
+      document.getElementById("biz-price").value = state.model.price;
+      document.getElementById("biz-cogs").value = state.model.cogs;
+      document.getElementById("biz-fixed").value = state.model.fixed;
+
+      updateCorpusStats();
+      renderChat();
+      calcBusiness();
+      renderWallet();
+      renderAudit();
+
+      // Bottom Nav Tabs
+      document.querySelectorAll("nav button").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      // Header Actions
+      document.getElementById("btn-pro").addEventListener("click", () => {
+        state.pro = !state.pro;
+        persist();
+        renderWallet();
+        addAudit("System", state.pro ? "Activated Pro Mode" : "Switched to Standard Mode");
+      });
+
+      const cmdModal = document.getElementById("cmd-modal");
+      document.getElementById("btn-cmd").addEventListener("click", () => cmdModal.classList.add("open"));
+      document.getElementById("btn-close-cmd").addEventListener("click", () => cmdModal.classList.remove("open"));
+      cmdModal.addEventListener("click", e => { if (e.target === cmdModal) cmdModal.classList.remove("open"); });
+
+      document.querySelectorAll(".cmd-item").forEach(item => {
+        item.addEventListener("click", () => {
+          const c = item.dataset.cmd;
+          cmdModal.classList.remove("open");
+          if (c === "corpus") {
+            switchTab("study");
+            document.getElementById("corpus-drawer").classList.add("open");
+          } else {
+            switchTab(c);
+          }
+        });
+      });
+
+      // Study Chat & Corpus
+      const drawer = document.getElementById("corpus-drawer");
+      document.getElementById("btn-toggle-corpus").addEventListener("click", () => {
+        drawer.classList.toggle("open");
+      });
+
+      document.getElementById("btn-save-corpus").addEventListener("click", () => {
+        state.corpus = document.getElementById("corpus-input").value.trim();
+        persist();
+        updateCorpusStats();
+        drawer.classList.remove("open");
+        addAudit("Study", "Updated offline knowledge corpus");
+      });
+
+      document.getElementById("btn-send-chat").addEventListener("click", sendChatMessage);
+      const chatInput = document.getElementById("chat-input");
+      chatInput.addEventListener("input", () => {
+        chatInput.style.height = "auto";
+        chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + "px";
+      });
+      chatInput.addEventListener("keydown", e => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          sendChatMessage();
+        }
+      });
+
+      document.getElementById("btn-make-cards").addEventListener("click", buildFlashcardsInChat);
+      document.getElementById("btn-export-md").addEventListener("click", exportMarkdown);
+
+      // Studio
+      document.getElementById("btn-render-canvas").addEventListener("click", () => {
+        renderCanvas();
+        addAudit("Studio", "Rendered canvas concept");
+      });
+      document.getElementById("btn-clear-canvas").addEventListener("click", () => {
+        const c = document.getElementById("studio-canvas");
+        c.getContext("2d").clearRect(0, 0, c.width, c.height);
+      });
+      document.getElementById("btn-download-png").addEventListener("click", () => {
+        renderCanvas();
+        const a = document.createElement("a");
+        a.download = "ventureos-studio.png";
+        a.href = document.getElementById("studio-canvas").toDataURL("image/png");
+        a.click();
+        addAudit("Studio", "Downloaded PNG render");
+      });
+
+      // Business
+      document.getElementById("btn-calc-biz").addEventListener("click", () => {
+        calcBusiness();
+        addAudit("Business", "Updated unit economics model");
+      });
+      document.getElementById("btn-log-sale").addEventListener("click", () => {
+        calcBusiness();
+        state.earnBal += state.model.price;
+        persist();
+        renderWallet();
+        addAudit("Business", `Recorded sale (+${state.model.price})`);
+      });
+
+      // Wallet
+      document.getElementById("btn-add-cap").addEventListener("click", () => {
+        const amt = Number(document.getElementById("w-amount").value) || 0;
+        if (amt <= 0) return;
+        state.capBal += amt;
+        document.getElementById("w-amount").value = "";
+        persist();
+        renderWallet();
+        addAudit("Wallet", `Added capital (+${amt})`);
+      });
+
+      document.getElementById("btn-export-json").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "ventureos-backup.json";
+        a.click();
+        addAudit("Wallet", "Exported JSON state backup");
+      });
+
+      document.getElementById("btn-reset-all").addEventListener("click", () => {
+        localStorage.removeItem(STORE_KEY);
+        location.reload();
+      });
+    });
+  </script>
+</body>
+</html>
