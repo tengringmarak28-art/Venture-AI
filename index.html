@@ -37,7 +37,6 @@
       font-size: 15px;
     }
 
-    /* App Shell */
     .app-shell {
       display: flex;
       flex-direction: column;
@@ -46,7 +45,6 @@
       position: relative;
     }
 
-    /* Top Header */
     header {
       height: var(--header-h);
       min-height: var(--header-h);
@@ -125,7 +123,6 @@
       color: #0b0e14;
     }
 
-    /* Main Workspace Area */
     main {
       flex: 1;
       width: 100%;
@@ -149,14 +146,13 @@
       flex-direction: column;
     }
 
-    /* FULL-SCREEN GEMINI-STYLE CHAT FOR STUDY TAB */
     #tab-study {
       padding: 0;
       overflow: hidden;
     }
 
     .chat-topbar {
-      padding: 8px 14px;
+      padding: 8px 12px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       display: flex;
@@ -164,6 +160,7 @@
       justify-content: space-between;
       gap: 8px;
       flex-shrink: 0;
+      flex-wrap: wrap;
     }
 
     .chat-topbar-left {
@@ -182,9 +179,15 @@
       box-shadow: 0 0 8px var(--emerald);
     }
 
+    .dot-offline {
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+    }
+
     .chat-tools {
       display: flex;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .mini-chip {
@@ -195,6 +198,7 @@
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
+      white-space: nowrap;
     }
 
     .mini-chip.highlight {
@@ -203,7 +207,6 @@
       color: #6ee7b7;
     }
 
-    /* Collapsible Knowledge Corpus Drawer */
     .corpus-drawer {
       display: none;
       background: var(--surface);
@@ -212,6 +215,8 @@
       flex-direction: column;
       gap: 8px;
       flex-shrink: 0;
+      max-height: 55dvh;
+      overflow-y: auto;
     }
 
     .corpus-drawer.open {
@@ -220,7 +225,7 @@
 
     .corpus-drawer textarea {
       width: 100%;
-      min-height: 92px;
+      min-height: 82px;
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
@@ -231,7 +236,23 @@
       resize: vertical;
     }
 
-    /* Full-Screen Scrollable Chat Stream */
+    .key-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .key-row input {
+      flex: 1;
+      min-width: 170px;
+    }
+
+    .status-note {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
     .chat-stream {
       flex: 1;
       width: 100%;
@@ -299,7 +320,6 @@
       font-size: 13px;
     }
 
-    /* Sticky Bottom Gemini-Style Composer */
     .chat-composer-wrap {
       padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
       background: var(--bg);
@@ -351,7 +371,6 @@
       flex-shrink: 0;
     }
 
-    /* Standard Cards for Studio, Business, Wallet */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -382,13 +401,13 @@
       margin: 10px 0 6px;
     }
 
-    input[type="text"], input[type="number"], select {
+    input[type="text"], input[type="number"], input[type="password"], select {
       width: 100%;
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 11px 12px;
+      padding: 10px 12px;
       font-family: inherit;
       font-size: 14px;
     }
@@ -472,7 +491,6 @@
       gap: 8px;
     }
 
-    /* Bottom Tab Bar */
     nav {
       height: var(--nav-h);
       min-height: var(--nav-h);
@@ -509,7 +527,6 @@
       line-height: 1;
     }
 
-    /* Command Palette Modal */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -569,26 +586,34 @@
     </header>
 
     <main>
-      <!-- STUDY: FULL-SCREEN GEMINI-STYLE CHAT + RAG -->
       <section id="tab-study" class="tab-panel active">
         <div class="chat-topbar">
           <div class="chat-topbar-left">
-            <span class="dot-live"></span>
-            <span>TF-IDF Offline AI</span>
+            <span id="ai-status-dot" class="dot-live dot-offline"></span>
+            <span id="ai-status-label">Offline Notes</span>
           </div>
           <div class="chat-tools">
-            <button id="btn-toggle-corpus" type="button" class="mini-chip highlight">📄 Notes</button>
-            <button id="btn-make-cards" type="button" class="mini-chip">⚡ Flashcards</button>
-            <button id="btn-export-md" type="button" class="mini-chip">⬇ .MD</button>
+            <button id="btn-toggle-corpus" type="button" class="mini-chip highlight">Notes &amp; Key</button>
+            <button id="btn-make-cards" type="button" class="mini-chip">Flashcards</button>
+            <button id="btn-export-md" type="button" class="mini-chip">Export .MD</button>
+            <button id="btn-clear-chat" type="button" class="mini-chip">Clear Chat</button>
           </div>
         </div>
 
         <div id="corpus-drawer" class="corpus-drawer">
-          <label style="margin:0;">Knowledge Corpus / Study Notes (Searched Offline)</label>
+          <label style="margin:0;">Gemini API Key (Stored in Browser localStorage Only)</label>
+          <div class="key-row">
+            <input id="gemini-key-input" type="password" placeholder="Paste rotated Gemini API key here..." autocomplete="off" />
+            <button id="btn-save-key" type="button" class="mini-chip highlight">Save Key</button>
+            <button id="btn-clear-key" type="button" class="mini-chip">Clear</button>
+          </div>
+          <div id="key-status" class="status-note">No key saved — using offline notes fallback.</div>
+
+          <label>Knowledge Corpus / Study Notes (Offline Fallback + AI Context)</label>
           <textarea id="corpus-input" placeholder="Paste textbook chapters, Economics/History notes, or business playbooks here..."></textarea>
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span id="corpus-stats" style="font-size:11px; color:var(--muted);">0 sentences indexed</span>
-            <button id="btn-save-corpus" type="button" class="mini-chip highlight">Save & Close</button>
+            <span id="corpus-stats" class="status-note">0 passages indexed offline</span>
+            <button id="btn-save-corpus" type="button" class="mini-chip highlight">Save &amp; Close</button>
           </div>
         </div>
 
@@ -596,13 +621,12 @@
 
         <div class="chat-composer-wrap">
           <div class="chat-composer">
-            <textarea id="chat-input" rows="1" placeholder="Ask VentureOS anything about your notes..."></textarea>
+            <textarea id="chat-input" rows="1" placeholder="Ask VentureOS anything..."></textarea>
             <button id="btn-send-chat" type="button" class="send-btn" aria-label="Send">↑</button>
           </div>
         </div>
       </section>
 
-      <!-- STUDIO TAB -->
       <section id="tab-image" class="tab-panel">
         <div class="card">
           <div class="card-header">
@@ -628,14 +652,13 @@
         </div>
       </section>
 
-      <!-- BUSINESS TAB -->
       <section id="tab-business" class="tab-panel">
         <div class="card">
           <div class="card-header">
             <span class="card-title">Unit Economics Simulator</span>
             <span class="badge">LIVE CALC</span>
           </div>
-          <label>Selling Price per Unit (₹ / $)</label>
+          <label>Selling Price per Unit</label>
           <input id="biz-price" type="number" value="499" />
           <label>Direct Cost / COGS per Unit</label>
           <input id="biz-cogs" type="number" value="180" />
@@ -666,11 +689,10 @@
         </div>
       </section>
 
-      <!-- WALLET TAB -->
       <section id="tab-wallet" class="tab-panel">
         <div class="card">
           <div class="card-header">
-            <span class="card-title">Sovereign Ledger & Backup</span>
+            <span class="card-title">Sovereign Ledger &amp; Backup</span>
             <span class="badge">OFFLINE JSON</span>
           </div>
           <div class="metrics-grid">
@@ -694,7 +716,7 @@
 
         <div class="card">
           <div class="card-header">
-            <span class="card-title">Activity & Audit Log</span>
+            <span class="card-title">Activity &amp; Audit Log</span>
           </div>
           <div id="audit-log"></div>
         </div>
@@ -721,7 +743,6 @@
     </nav>
   </div>
 
-  <!-- Command Palette Modal -->
   <div id="cmd-modal" class="modal-backdrop">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -730,23 +751,26 @@
       </div>
       <div class="cmd-list">
         <button type="button" class="cmd-item" data-cmd="study">💬 Open Full-Screen Study Chat</button>
-        <button type="button" class="cmd-item" data-cmd="corpus">📄 Edit Offline Study Notes</button>
+        <button type="button" class="cmd-item" data-cmd="corpus">📄 Edit Notes &amp; Gemini API Key</button>
         <button type="button" class="cmd-item" data-cmd="image">🎨 Open Visual Concept Studio</button>
         <button type="button" class="cmd-item" data-cmd="business">📊 Open Unit Economics Simulator</button>
-        <button type="button" class="cmd-item" data-cmd="wallet">💳 Open Wallet & JSON Backup</button>
+        <button type="button" class="cmd-item" data-cmd="wallet">💳 Open Wallet &amp; JSON Backup</button>
       </div>
     </div>
   </div>
 
   <script>
     const STORE_KEY = "ventureos_v2_state";
+    const GEMINI_KEY_STORAGE = "ventureos_gemini_key";
+    const GEMINI_MODEL = "gemini-2.5-flash";
+
     const defaultState = {
       pro: false,
       corpus: "Gross margin equals (Revenue - COGS) / Revenue. Active recall forces retrieval from memory before checking notes, strengthening long-term retention.",
       messages: [
         {
           role: "ai",
-          text: "Ready. Tap 📄 Notes above to paste your study chapters or playbooks, or ask me a question directly below."
+          text: "Ready. Tap Notes & Key above to save your Gemini API key locally (or paste study notes for offline fallback), then ask anything below."
         }
       ],
       capBal: 5000,
@@ -784,13 +808,38 @@
     function persist() {
       try {
         localStorage.setItem(STORE_KEY, JSON.stringify(state));
-      } catch (e) {}
+        return true;
+      } catch {
+        return false;
+      }
     }
 
     function escapeHtml(s) {
       return String(s).replace(/[&<>"']/g, c => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[c]));
+    }
+
+    function getSavedKey() {
+      try {
+        return (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
+      } catch {
+        return "";
+      }
+    }
+
+    function syncAiStatus() {
+      const hasKey = Boolean(getSavedKey());
+      const dot = document.getElementById("ai-status-dot");
+      const label = document.getElementById("ai-status-label");
+      const statusNote = document.getElementById("key-status");
+      if (dot) dot.classList.toggle("dot-offline", !hasKey);
+      if (label) label.textContent = hasKey ? "Gemini Live" : "Offline Notes";
+      if (statusNote) {
+        statusNote.textContent = hasKey
+          ? "Key stored locally in this browser (never sent to GitHub)."
+          : "No key saved — using offline notes fallback.";
+      }
     }
 
     function addAudit(actor, msg) {
@@ -819,7 +868,6 @@
       if (tab === "image") renderCanvas();
     }
 
-    /* Full-Screen Chat + Offline TF-IDF Synthesis */
     function renderChat() {
       const stream = document.getElementById("chat-stream");
       if (!stream) return;
@@ -841,7 +889,7 @@
     function synthesizeAnswer(query) {
       const sentences = state.corpus.split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(Boolean);
       if (!sentences.length) {
-        return "Your Knowledge Corpus is empty. Tap <strong>📄 Notes</strong> at the top to paste your study material first.";
+        return "Your Knowledge Corpus is empty. Tap <strong>Notes &amp; Key</strong> above to paste your study material or Gemini API key.";
       }
       const qTerms = query.toLowerCase().split(/\W+/).filter(w => w.length > 2);
       if (!qTerms.length) {
@@ -855,12 +903,61 @@
       }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
 
       if (!scored.length) {
-        return `No exact match in your current notes for <em>"${escapeHtml(query)}"</em>. Here are the key points available:<br>• ${sentences.slice(0, 2).map(escapeHtml).join("<br>• ")}`;
+        return `No exact match in your current notes for <em>"${escapeHtml(query)}"</em>. Key points available:<br>• ${sentences.slice(0, 2).map(escapeHtml).join("<br>• ")}`;
       }
       return `<strong>Synthesized from Your Notes:</strong><br>• ${scored.slice(0, 3).map(x => escapeHtml(x.sent)).join("<br>• ")}`;
     }
 
-    function sendChatMessage() {
+    async function askGemini(prompt) {
+      const apiKey = getSavedKey();
+      if (!apiKey) {
+        return { html: synthesizeAnswer(prompt), mode: "Offline Notes" };
+      }
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`;
+      const systemText = state.corpus
+        ? `You are VentureOS. Answer naturally and concisely, and use these study notes when relevant:\n${state.corpus.slice(0, 8000)}`
+        : "You are VentureOS, a clear and concise study and business AI assistant.";
+
+      const recentTurns = state.messages
+        .filter(m => !m.pending && !m.errorFallback && (m.role === "user" || m.role === "ai") && m.text)
+        .slice(-6)
+        .map(m => ({
+          role: m.role === "ai" ? "model" : "user",
+          parts: [{ text: String(m.text).slice(0, 1500) }]
+        }));
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemText }] },
+          contents: [...recentTurns, { role: "user", parts: [{ text: prompt }] }]
+        })
+      });
+
+      if (!res.ok) {
+        const errText = await res.text().catch(() => "");
+        throw new Error(`HTTP ${res.status}${errText ? `: ${errText.slice(0, 140)}` : ""}`);
+      }
+
+      const data = await res.json();
+      const reply = (data?.candidates?.[0]?.content?.parts || [])
+        .map(p => p.text || "")
+        .join("")
+        .trim();
+
+      return {
+        html: escapeHtml(reply || "No response text returned.").replace(/\n/g, "<br>"),
+        text: reply || "No response text returned.",
+        mode: "Gemini Live"
+      };
+    }
+
+    async function sendChatMessage() {
       const input = document.getElementById("chat-input");
       const text = input.value.trim();
       if (!text) return;
@@ -868,18 +965,38 @@
       input.style.height = "auto";
 
       state.messages.push({ role: "user", text });
-      const replyHtml = synthesizeAnswer(text);
-      state.messages.push({ role: "ai", html: replyHtml, text: replyHtml.replace(/<[^>]+>/g, "") });
+      state.messages.push({ role: "ai", html: "<em>Thinking...</em>", text: "Thinking...", pending: true });
+      renderChat();
+
+      const lastIdx = state.messages.length - 1;
+      try {
+        const result = await askGemini(text);
+        state.messages[lastIdx] = {
+          role: "ai",
+          html: result.html,
+          text: result.text || result.html.replace(/<[^>]+>/g, " ")
+        };
+        addAudit("Study", `${result.mode}: "${text.slice(0, 28)}"`);
+      } catch (err) {
+        const fallback = synthesizeAnswer(text);
+        state.messages[lastIdx] = {
+          role: "ai",
+          html: `<strong>API Error (${escapeHtml(err.message)}). Offline fallback:</strong><br>${fallback}`,
+          text: `API Error: ${err.message}`,
+          errorFallback: true
+        };
+        addAudit("Study", "Gemini error; used offline notes");
+      }
+
       state.messages = state.messages.slice(-40);
       persist();
       renderChat();
-      addAudit("Study", `Queried "${text.slice(0, 28)}"`);
     }
 
     function buildFlashcardsInChat() {
       const sentences = state.corpus.split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(s => s.length > 12);
       if (!sentences.length) {
-        state.messages.push({ role: "ai", text: "Paste notes inside 📄 Notes first so I can generate flashcards." });
+        state.messages.push({ role: "ai", text: "Paste notes inside Notes & Key first so I can generate flashcards." });
         persist();
         renderChat();
         return;
@@ -893,25 +1010,33 @@
       state.messages.push({
         role: "ai",
         html: `<strong>Generated ${Math.min(4, sentences.length)} Offline Flashcards:</strong>${cardsHtml}`,
-        text: "Generated flashcards"
+        text: "Generated flashcards",
+        errorFallback: true
       });
       persist();
       renderChat();
       addAudit("Study", "Built offline flashcards");
     }
 
+    function triggerDownload(filename, mime, content) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
     function exportMarkdown() {
       const md = `# VentureOS Study Export\n\n## Knowledge Corpus\n${state.corpus}\n\n## Chat Transcript\n` +
         state.messages.map(m => `**${m.role.toUpperCase()}**: ${m.text}`).join("\n\n");
-      const blob = new Blob([md], { type: "text/markdown" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "ventureos-notes.md";
-      a.click();
+      triggerDownload("ventureos-notes.md", "text/markdown", md);
       addAudit("Study", "Exported Markdown notes");
     }
 
-    /* Studio Canvas */
     function renderCanvas() {
       const canvas = document.getElementById("studio-canvas");
       if (!canvas) return;
@@ -938,14 +1063,13 @@
 
       ctx.fillStyle = "#f8fafc";
       ctx.font = "bold 44px sans-serif";
-      ctx.fillText(title, 54, 195);
+      ctx.fillText(title.slice(0, 28), 54, 195);
 
       ctx.fillStyle = "#94a3b8";
       ctx.font = "24px sans-serif";
-      ctx.fillText(sub, 54, 245);
+      ctx.fillText(sub.slice(0, 46), 54, 245);
     }
 
-    /* Business Calculator */
     function calcBusiness() {
       const price = Math.max(0, Number(document.getElementById("biz-price").value) || 0);
       const cogs = Math.max(0, Number(document.getElementById("biz-cogs").value) || 0);
@@ -972,13 +1096,15 @@
       proBtn.textContent = state.pro ? "★ Pro ON" : "★ Pro";
     }
 
-    /* Bind All Events Safely After DOM Loads */
     document.addEventListener("DOMContentLoaded", () => {
-      // Hydrate initial inputs
       document.getElementById("corpus-input").value = state.corpus;
       document.getElementById("biz-price").value = state.model.price;
       document.getElementById("biz-cogs").value = state.model.cogs;
       document.getElementById("biz-fixed").value = state.model.fixed;
+
+      const keyInput = document.getElementById("gemini-key-input");
+      if (keyInput) keyInput.value = getSavedKey();
+      syncAiStatus();
 
       updateCorpusStats();
       renderChat();
@@ -986,12 +1112,10 @@
       renderWallet();
       renderAudit();
 
-      // Bottom Nav Tabs
       document.querySelectorAll("nav button").forEach(btn => {
         btn.addEventListener("click", () => switchTab(btn.dataset.tab));
       });
 
-      // Header Actions
       document.getElementById("btn-pro").addEventListener("click", () => {
         state.pro = !state.pro;
         persist();
@@ -1017,10 +1141,30 @@
         });
       });
 
-      // Study Chat & Corpus
       const drawer = document.getElementById("corpus-drawer");
       document.getElementById("btn-toggle-corpus").addEventListener("click", () => {
         drawer.classList.toggle("open");
+      });
+
+      document.getElementById("btn-save-key").addEventListener("click", () => {
+        const val = (keyInput?.value || "").trim();
+        if (!val) return;
+        try {
+          localStorage.setItem(GEMINI_KEY_STORAGE, val);
+          syncAiStatus();
+          addAudit("System", "Saved Gemini API key locally");
+        } catch {
+          document.getElementById("key-status").textContent = "Could not save key in localStorage.";
+        }
+      });
+
+      document.getElementById("btn-clear-key").addEventListener("click", () => {
+        try {
+          localStorage.removeItem(GEMINI_KEY_STORAGE);
+        } catch {}
+        if (keyInput) keyInput.value = "";
+        syncAiStatus();
+        addAudit("System", "Cleared Gemini API key");
       });
 
       document.getElementById("btn-save-corpus").addEventListener("click", () => {
@@ -1029,6 +1173,13 @@
         updateCorpusStats();
         drawer.classList.remove("open");
         addAudit("Study", "Updated offline knowledge corpus");
+      });
+
+      document.getElementById("btn-clear-chat").addEventListener("click", () => {
+        state.messages = [defaultState.messages[0]];
+        persist();
+        renderChat();
+        addAudit("Study", "Cleared chat history");
       });
 
       document.getElementById("btn-send-chat").addEventListener("click", sendChatMessage);
@@ -1047,7 +1198,6 @@
       document.getElementById("btn-make-cards").addEventListener("click", buildFlashcardsInChat);
       document.getElementById("btn-export-md").addEventListener("click", exportMarkdown);
 
-      // Studio
       document.getElementById("btn-render-canvas").addEventListener("click", () => {
         renderCanvas();
         addAudit("Studio", "Rendered canvas concept");
@@ -1061,11 +1211,12 @@
         const a = document.createElement("a");
         a.download = "ventureos-studio.png";
         a.href = document.getElementById("studio-canvas").toDataURL("image/png");
+        document.body.appendChild(a);
         a.click();
+        a.remove();
         addAudit("Studio", "Downloaded PNG render");
       });
 
-      // Business
       document.getElementById("btn-calc-biz").addEventListener("click", () => {
         calcBusiness();
         addAudit("Business", "Updated unit economics model");
@@ -1078,7 +1229,6 @@
         addAudit("Business", `Recorded sale (+${state.model.price})`);
       });
 
-      // Wallet
       document.getElementById("btn-add-cap").addEventListener("click", () => {
         const amt = Number(document.getElementById("w-amount").value) || 0;
         if (amt <= 0) return;
@@ -1090,16 +1240,14 @@
       });
 
       document.getElementById("btn-export-json").addEventListener("click", () => {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "ventureos-backup.json";
-        a.click();
+        triggerDownload("ventureos-backup.json", "application/json", JSON.stringify(state, null, 2));
         addAudit("Wallet", "Exported JSON state backup");
       });
 
       document.getElementById("btn-reset-all").addEventListener("click", () => {
-        localStorage.removeItem(STORE_KEY);
+        try {
+          localStorage.removeItem(STORE_KEY);
+        } catch {}
         location.reload();
       });
     });
