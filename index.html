@@ -609,6 +609,12 @@
           </div>
           <div id="key-status" class="status-note">No key saved — using offline notes fallback.</div>
 
+          <label>Model ID Override (Default: gemini-3.5-flash-lite)</label>
+          <div class="key-row">
+            <input id="gemini-model-input" type="text" placeholder="gemini-3.5-flash-lite" autocomplete="off" />
+            <button id="btn-save-model" type="button" class="mini-chip">Save Model</button>
+          </div>
+
           <label>Knowledge Corpus / Study Notes (Offline Fallback + AI Context)</label>
           <textarea id="corpus-input" placeholder="Paste textbook chapters, Economics/History notes, or business playbooks here..."></textarea>
           <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -762,7 +768,8 @@
   <script>
     const STORE_KEY = "ventureos_v2_state";
     const GEMINI_KEY_STORAGE = "ventureos_gemini_key";
-    const GEMINI_MODEL = "gemini-2.5-flash";
+    const GEMINI_MODEL_STORAGE = "ventureos_gemini_model";
+    const GEMINI_MODEL = "gemini-3.5-flash-lite";
 
     const defaultState = {
       pro: false,
@@ -828,16 +835,25 @@
       }
     }
 
+    function getActiveModel() {
+      try {
+        return (localStorage.getItem(GEMINI_MODEL_STORAGE) || "").trim() || GEMINI_MODEL;
+      } catch {
+        return GEMINI_MODEL;
+      }
+    }
+
     function syncAiStatus() {
       const hasKey = Boolean(getSavedKey());
+      const model = getActiveModel();
       const dot = document.getElementById("ai-status-dot");
       const label = document.getElementById("ai-status-label");
       const statusNote = document.getElementById("key-status");
       if (dot) dot.classList.toggle("dot-offline", !hasKey);
-      if (label) label.textContent = hasKey ? "Gemini Live" : "Offline Notes";
+      if (label) label.textContent = hasKey ? `Gemini Live (${model})` : "Offline Notes";
       if (statusNote) {
         statusNote.textContent = hasKey
-          ? "Key stored locally in this browser (never sent to GitHub)."
+          ? `Key stored locally • Model: ${model}`
           : "No key saved — using offline notes fallback.";
       }
     }
@@ -914,7 +930,8 @@
         return { html: synthesizeAnswer(prompt), mode: "Offline Notes" };
       }
 
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`;
+      const model = getActiveModel();
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
       const systemText = state.corpus
         ? `You are VentureOS. Answer naturally and concisely, and use these study notes when relevant:\n${state.corpus.slice(0, 8000)}`
         : "You are VentureOS, a clear and concise study and business AI assistant.";
@@ -941,7 +958,7 @@
 
       if (!res.ok) {
         const errText = await res.text().catch(() => "");
-        throw new Error(`HTTP ${res.status}${errText ? `: ${errText.slice(0, 140)}` : ""}`);
+        throw new Error(`HTTP ${res.status}${errText ? `: ${errText.slice(0, 160)}` : ""}`);
       }
 
       const data = await res.json();
@@ -1103,7 +1120,9 @@
       document.getElementById("biz-fixed").value = state.model.fixed;
 
       const keyInput = document.getElementById("gemini-key-input");
+      const modelInput = document.getElementById("gemini-model-input");
       if (keyInput) keyInput.value = getSavedKey();
+      if (modelInput) modelInput.value = getActiveModel();
       syncAiStatus();
 
       updateCorpusStats();
@@ -1165,6 +1184,16 @@
         if (keyInput) keyInput.value = "";
         syncAiStatus();
         addAudit("System", "Cleared Gemini API key");
+      });
+
+      document.getElementById("btn-save-model").addEventListener("click", () => {
+        const val = (modelInput?.value || "").trim() || GEMINI_MODEL;
+        try {
+          localStorage.setItem(GEMINI_MODEL_STORAGE, val);
+          if (modelInput) modelInput.value = val;
+          syncAiStatus();
+          addAudit("System", `Set Gemini model to ${val}`);
+        } catch {}
       });
 
       document.getElementById("btn-save-corpus").addEventListener("click", () => {
