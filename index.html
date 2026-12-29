@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>VentureOS — HUD v4</title>
+  <title>VentureOS — HUD v6</title>
   <style>
     :root {
       --bg: #05080f;
-      --panel: rgba(10, 17, 30, 0.9);
-      --line: rgba(56, 189, 248, 0.22);
+      --panel: rgba(10, 17, 30, 0.92);
+      --line: rgba(56, 189, 248, 0.24);
       --text: #eef6ff;
       --muted: #8aa4bd;
       --cyan: #22d3ee;
@@ -50,6 +50,7 @@
 
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: 0.05em; font-size: 15px; }
     .pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+    .pulse.live { background: var(--emerald); box-shadow: 0 0 14px var(--emerald); }
     .tag { font-size: 10px; padding: 2px 7px; border-radius: 999px; border: 1px solid rgba(34, 211, 238, 0.35); color: var(--cyan); background: rgba(34, 211, 238, 0.08); }
     .hdr-actions { display: flex; gap: 6px; align-items: center; }
 
@@ -69,6 +70,7 @@
     button.primary { background: var(--cyan); color: #04131c; border-color: var(--cyan); }
     button.emerald { background: var(--emerald); color: #042117; border-color: var(--emerald); }
     button.amber { background: var(--amber); color: #1b1102; border-color: var(--amber); }
+    button.recording { background: var(--rose); color: #fff; border-color: var(--rose); }
 
     main { flex: 1; overflow: hidden; position: relative; }
     .view { display: none; height: 100%; overflow-y: auto; padding: 14px 14px 24px; }
@@ -88,6 +90,19 @@
       color: var(--muted);
     }
 
+    .voice-strip {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 12px;
+      border-bottom: 1px solid rgba(16, 185, 129, 0.25);
+      background: rgba(16, 185, 129, 0.08);
+      font-size: 12px;
+      color: #a7f3d0;
+    }
+    .voice-strip.active { display: flex; }
+
     .drawer {
       display: none;
       flex-direction: column;
@@ -95,7 +110,7 @@
       padding: 12px 14px;
       border-bottom: 1px solid var(--line);
       background: var(--panel);
-      max-height: 52dvh;
+      max-height: 54dvh;
       overflow-y: auto;
     }
     .drawer.open { display: flex; }
@@ -196,13 +211,13 @@
       border: 1px solid var(--line);
     }
     .composer textarea { flex: 1; background: transparent; border: none; color: var(--text); outline: none; resize: none; font-size: 15px; line-height: 1.4; max-height: 120px; padding: 6px 4px; }
-    .circle-btn { width: 38px; height: 38px; border-radius: 50%; padding: 0; display: grid; place-items: center; font-size: 18px; flex-shrink: 0; }
+    .circle-btn { width: 38px; height: 38px; border-radius: 50%; padding: 0; display: grid; place-items: center; font-size: 16px; flex-shrink: 0; }
 
     .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 15px; margin-bottom: 12px; }
     label { display: block; margin: 10px 0 5px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
     input, select, textarea.field { width: 100%; background: #060a13; color: var(--text); border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; font-size: 14px; }
 
-    canvas.stage { width: 100%; height: 270px; border-radius: 14px; border: 1px solid var(--line); background: #04070e; display: block; margin-top: 10px; }
+    canvas.stage { width: 100%; height: 290px; border-radius: 14px; border: 1px solid var(--line); background: #04070e; display: block; margin-top: 10px; touch-action: none; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
@@ -229,9 +244,9 @@
   <div class="hud-shell">
     <header>
       <div class="brand">
-        <span class="pulse"></span>
+        <span id="hdr-pulse" class="pulse"></span>
         <span>VENTURE<span style="color:var(--cyan)">OS</span></span>
-        <span class="tag">HUD v4</span>
+        <span class="tag">HUD v6</span>
       </div>
       <div class="hdr-actions">
         <button id="btn-plans" type="button">Pro Plans</button>
@@ -244,11 +259,17 @@
         <div class="telemetry-bar">
           <span id="hud-status">● Offline Fallback</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="btn-auto-voice" type="button">Auto-Voice: OFF</button>
             <button id="btn-drawer" type="button">Key &amp; Notes</button>
             <button id="btn-cards" type="button">Flashcards</button>
             <button id="btn-export-md" type="button">.MD</button>
             <button id="btn-clear" type="button">Clear</button>
           </div>
+        </div>
+
+        <div id="voice-strip" class="voice-strip">
+          <span id="voice-status">Voice channel ready</span>
+          <button id="btn-stop-voice" type="button">Stop Voice</button>
         </div>
 
         <div id="drawer" class="drawer">
@@ -294,7 +315,8 @@
           <div id="chips" class="chips"></div>
           <div class="composer">
             <button id="btn-plus" type="button" class="circle-btn" aria-label="Attach">+</button>
-            <textarea id="inp-prompt" rows="1" placeholder="Ask J.A.R.V.I.S. to solve a problem or attach a photo..."></textarea>
+            <textarea id="inp-prompt" rows="1" placeholder="Speak with Mic, ask a question, or attach a photo..."></textarea>
+            <button id="btn-mic" type="button" class="circle-btn" aria-label="Voice chat">🎙️</button>
             <button id="btn-send" type="button" class="circle-btn primary" aria-label="Send">↑</button>
           </div>
         </div>
@@ -303,19 +325,19 @@
       <section id="view-studio" class="view">
         <div class="panel">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong>Orbital 3D HUD &amp; Image Forge</strong>
+            <strong>3D Spatial HUD &amp; Image Forge</strong>
             <span class="tag">CANVAS 3D</span>
           </div>
           <label>Prompt / Telemetry Label</label>
-          <input id="img-prompt" type="text" placeholder="e.g. Demand & Supply Equilibrium HUD" />
+          <input id="img-prompt" type="text" placeholder="e.g. Microeconomics Elasticity & Orbital Telemetry" />
           <div class="grid-3" style="margin-top:10px;">
             <button id="btn-gen-ai-img" type="button" class="primary">Generate AI Image</button>
-            <button id="btn-render-3d" type="button" class="emerald">Orbital HUD</button>
+            <button id="btn-render-3d" type="button" class="emerald">Spatial HUD</button>
             <button id="btn-save-png" type="button">Download PNG</button>
           </div>
-          <canvas id="stage-3d" class="stage" width="960" height="480"></canvas>
+          <canvas id="stage-3d" class="stage" width="960" height="520"></canvas>
           <div id="studio-note" style="font-size:12px;color:var(--muted);margin-top:8px;">
-            Multi-ring orbital field runs locally; AI Image uses your Gemini image key when available.
+            Drag across the 3D stage to tilt the rings; AI Image uses your Gemini image key when available.
           </div>
         </div>
       </section>
@@ -395,7 +417,7 @@
     </main>
 
     <nav>
-      <button type="button" class="active" data-view="hud"><span>◎</span><span>J.A.R.V.I.S.</span></button>
+      <button type="button" class="active" data-view="hud"><span>◎</span><span>HUD</span></button>
       <button type="button" data-view="studio"><span>◈</span><span>3D Studio</span></button>
       <button type="button" data-view="business"><span>₹</span><span>Pro Biz</span></button>
       <button type="button" data-view="wallet"><span>▣</span><span>Wallet</span></button>
@@ -420,17 +442,18 @@
 
   <script>
     const CREATOR = "Tengring N Marak";
-    const STATE_KEY = "ventureos_hud_v4";
+    const STATE_KEY = "ventureos_hud_v6";
     const KEY_STORAGE = "ventureos_gemini_key";
     const MODEL_STORAGE = "ventureos_gemini_model";
     const IMG_MODEL_STORAGE = "ventureos_gemini_img_model";
 
     const DEFAULT_STATE = {
       plan: "free",
+      autoVoice: false,
       checkoutUrl: "",
       corpus: "Active recall and spaced repetition outperform passive rereading. Creator: Tengring N Marak.",
       messages: [
-        { role: "ai", text: "VentureOS HUD online. Ask any study or strategy question, attach a photo with +, or open 3D Studio." }
+        { role: "ai", text: "VentureOS voice HUD online. Tap the mic to talk, attach a photo with +, or open 3D Studio." }
       ],
       depositBal: 500,
       earningsBal: 1200,
@@ -442,6 +465,7 @@
       const s = raw && typeof raw === "object" ? raw : {};
       return {
         plan: ["free", "monthly", "annual"].includes(s.plan) ? s.plan : "free",
+        autoVoice: Boolean(s.autoVoice),
         checkoutUrl: typeof s.checkoutUrl === "string" ? s.checkoutUrl : "",
         corpus: typeof s.corpus === "string" ? s.corpus : DEFAULT_STATE.corpus,
         messages: Array.isArray(s.messages) && s.messages.length ? s.messages : [...DEFAULT_STATE.messages],
@@ -459,12 +483,19 @@
 
     let pendingFiles = [];
     let hudAngle = 0;
-    const stars = Array.from({ length: 48 }, (_, i) => ({
-      x: ((i * 97) % 1000) / 1000,
-      y: ((i * 53) % 1000) / 1000,
-      r: 0.8 + (i % 3) * 0.6,
-      speed: 0.0004 + (i % 5) * 0.00015
-    }));
+    let tiltX = 0.28;
+    let tiltY = 0;
+    let dragging = false;
+    let lastPtr = { x: 0, y: 0 };
+    let recognition = null;
+    let listening = false;
+    let speaking = false;
+
+    const particles = Array.from({ length: 72 }, (_, i) => {
+      const theta = (i * 2.39996) % (Math.PI * 2);
+      const r = 45 + (i % 9) * 18;
+      return { x: Math.cos(theta) * r, y: ((i % 7) - 3) * 22, z: Math.sin(theta) * r };
+    });
 
     function saveState() {
       try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch {}
@@ -486,12 +517,82 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
+    function updateVoiceBar() {
+      const strip = document.getElementById("voice-strip");
+      const status = document.getElementById("voice-status");
+      const pulse = document.getElementById("hdr-pulse");
+      const micBtn = document.getElementById("btn-mic");
+      micBtn.classList.toggle("recording", listening);
+      pulse.classList.toggle("live", listening || speaking);
+
+      if (listening) {
+        strip.classList.add("active");
+        status.textContent = "Listening for your voice...";
+      } else if (speaking) {
+        strip.classList.add("active");
+        status.textContent = "Speaking VentureOS reply...";
+      } else {
+        strip.classList.remove("active");
+      }
+      document.getElementById("btn-auto-voice").textContent = `Auto-Voice: ${state.autoVoice ? "ON" : "OFF"}`;
+    }
+
+    function stopVoice() {
+      listening = false;
+      speaking = false;
+      try { recognition?.stop(); } catch {}
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch {}
+      }
+      updateVoiceBar();
+    }
+
     function speakText(text) {
       if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(String(text).replace(/<[^>]+>/g, " ").slice(0, 500));
+      const clean = String(text).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 600);
+      if (!clean) return;
+      try { window.speechSynthesis.cancel(); } catch {}
+      const u = new SpeechSynthesisUtterance(clean);
       u.rate = 1.02;
+      u.onstart = () => { speaking = true; updateVoiceBar(); };
+      u.onend = u.onerror = () => { speaking = false; updateVoiceBar(); };
       window.speechSynthesis.speak(u);
+    }
+
+    function toggleVoiceInput() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        logAudit("Voice", "SpeechRecognition not supported in this browser");
+        return;
+      }
+      if (listening) {
+        stopVoice();
+        return;
+      }
+      stopVoice();
+      recognition = new SR();
+      recognition.lang = "en-IN";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      listening = true;
+      updateVoiceBar();
+
+      recognition.onresult = e => {
+        const transcript = e.results?.[0]?.[0]?.transcript || "";
+        const inp = document.getElementById("inp-prompt");
+        inp.value = transcript;
+        inp.dispatchEvent(new Event("input"));
+        if (transcript.trim()) sendPrompt();
+      };
+      recognition.onerror = () => {
+        listening = false;
+        updateVoiceBar();
+      };
+      recognition.onend = () => {
+        listening = false;
+        updateVoiceBar();
+      };
+      recognition.start();
     }
 
     function getKey() {
@@ -524,6 +625,7 @@
       else badge.textContent = "Free";
       document.getElementById("plan-monthly").classList.toggle("active", state.plan === "monthly");
       document.getElementById("plan-annual").classList.toggle("active", state.plan === "annual");
+      updateVoiceBar();
     }
 
     function switchView(id) {
@@ -541,7 +643,7 @@
           const imgs = (m.images || []).map(u => `<img class="line-img" src="${esc(u)}" alt="Attachment" />`).join("");
           return `<div class="line-user">${esc(m.text || "")}${imgs}</div>`;
         }
-        return `<div class="line-ai"><div class="line-meta">J.A.R.V.I.S. <button type="button" class="speak-btn" data-speak="${idx}">Listen</button></div>${m.html || esc(m.text || "")}</div>`;
+        return `<div class="line-ai"><div class="line-meta">VentureOS <button type="button" class="speak-btn" data-speak="${idx}">Listen</button></div>${m.html || esc(m.text || "")}</div>`;
       }).join("");
       el.querySelectorAll("button[data-speak]").forEach(b => {
         b.addEventListener("click", () => speakText(state.messages[Number(b.dataset.speak)]?.text || ""));
@@ -592,7 +694,10 @@
 
     async function askModel(prompt, files) {
       const key = getKey();
-      if (!key) return { html: offlineReply(prompt), plain: offlineReply(prompt).replace(/<[^>]+>/g, " ") };
+      if (!key) {
+        const html = offlineReply(prompt);
+        return { html, plain: html.replace(/<[^>]+>/g, " ") };
+      }
 
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(getModel())}:generateContent`;
       const docText = files.filter(f => f.kind !== "image").map(f => `[${f.name}]\n${f.text}`).join("\n\n");
@@ -638,61 +743,77 @@
       try {
         const res = await askModel(text, files);
         state.messages[idx] = { role: "ai", html: res.html, text: res.plain };
-        logAudit("J.A.R.V.I.S.", (text || "attachment").slice(0, 32));
+        logAudit("HUD", (text || "attachment").slice(0, 32));
+        if (state.autoVoice) speakText(res.plain);
       } catch (e) {
         const fb = offlineReply(text || "help");
-        state.messages[idx] = { role: "ai", html: `Fallback (${esc(e.message)}):<br>${fb}`, text: fb.replace(/<[^>]+>/g, " "), err: true };
+        const plain = fb.replace(/<[^>]+>/g, " ");
+        state.messages[idx] = { role: "ai", html: `Fallback (${esc(e.message)}):<br>${fb}`, text: plain, err: true };
+        if (state.autoVoice) speakText(plain);
       }
       state.messages = state.messages.slice(-40);
       saveState();
       renderStream();
     }
 
-    function drawOrbitalHUD(ctx, w, h) {
+    function project3D(x, y, z, cx, cy, yaw, pitch) {
+      const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+      const x1 = x * cosY - z * sinY;
+      const z1 = x * sinY + z * cosY;
+      const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+      const y2 = y * cosP - z1 * sinP;
+      const z2 = y * sinP + z1 * cosP;
+      const fov = 360 / (360 + z2);
+      return { px: cx + x1 * fov, py: cy + y2 * fov, depth: z2 };
+    }
+
+    function drawSpatialHUD(ctx, w, h) {
       const cx = w * 0.5, cy = h * 0.52;
       const bg = ctx.createRadialGradient(cx, cy, 12, cx, cy, Math.max(w, h) * 0.65);
-      bg.addColorStop(0, "rgba(34, 211, 238, 0.22)");
-      bg.addColorStop(0.55, "rgba(9, 20, 38, 0.92)");
+      bg.addColorStop(0, speaking ? "rgba(16, 185, 129, 0.25)" : "rgba(34, 211, 238, 0.22)");
+      bg.addColorStop(0.55, "rgba(9, 20, 38, 0.94)");
       bg.addColorStop(1, "#04070e");
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
-      for (const s of stars) {
-        const px = ((s.x + hudAngle * s.speed * 18) % 1) * w;
-        const py = s.y * h;
-        ctx.fillStyle = "rgba(186, 230, 253, 0.45)";
+      const yaw = hudAngle * 0.55 + tiltY;
+      const pitch = 0.35 + tiltX;
+      const voiceBoost = speaking ? 1 + Math.sin(hudAngle * 6) * 0.14 : listening ? 1.07 : 1;
+
+      const pts = particles.map(p => project3D(p.x * voiceBoost, p.y, p.z * voiceBoost, cx, cy, yaw, pitch)).sort((a, b) => a.depth - b.depth);
+      for (const pt of pts) {
+        const alpha = Math.max(0.15, Math.min(0.9, (pt.depth + 160) / 320));
+        ctx.fillStyle = `rgba(34, 211, 238, ${alpha})`;
         ctx.beginPath();
-        ctx.arc(px, py, s.r, 0, Math.PI * 2);
+        ctx.arc(pt.px, pt.py, 2.1, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      const rings = [
-        { rx: 165, ry: 52, rot: hudAngle * 0.6, alpha: 0.7 },
-        { rx: 120, ry: 120, rot: -hudAngle * 0.4, alpha: 0.35 },
-        { rx: 84, ry: 28, rot: hudAngle * 1.1 + 0.8, alpha: 0.85 }
-      ];
-      for (const r of rings) {
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(r.rot);
-        ctx.strokeStyle = `rgba(34, 211, 238, ${r.alpha})`;
-        ctx.lineWidth = 2;
+      [165, 125, 86].forEach((rad, i) => {
+        ctx.strokeStyle = i === 1 ? "rgba(16, 185, 129, 0.62)" : "rgba(34, 211, 238, 0.75)";
+        ctx.lineWidth = i === 0 ? 2 : 1.5;
         ctx.beginPath();
-        ctx.ellipse(0, 0, r.rx, r.ry, 0, 0, Math.PI * 2);
+        const segs = 64;
+        for (let s = 0; s <= segs; s++) {
+          const a = (s / segs) * Math.PI * 2 + hudAngle * (i % 2 === 0 ? 0.35 : -0.25);
+          const p = project3D(Math.cos(a) * rad * voiceBoost, (i - 1) * 18, Math.sin(a) * rad * voiceBoost, cx, cy, yaw, pitch);
+          if (s === 0) ctx.moveTo(p.px, p.py);
+          else ctx.lineTo(p.px, p.py);
+        }
         ctx.stroke();
-        ctx.restore();
-      }
+      });
 
-      const coreGrad = ctx.createRadialGradient(cx - 10, cy - 10, 4, cx, cy, 42);
-      coreGrad.addColorStop(0, "#ecfeff");
-      coreGrad.addColorStop(0.5, "#22d3ee");
-      coreGrad.addColorStop(1, "rgba(16, 185, 129, 0.15)");
-      ctx.fillStyle = coreGrad;
+      const coreR = 34 * voiceBoost;
+      const core = ctx.createRadialGradient(cx - 8, cy - 8, 4, cx, cy, coreR + 8);
+      core.addColorStop(0, "#ecfeff");
+      core.addColorStop(0.55, speaking ? "#10b981" : "#22d3ee");
+      core.addColorStop(1, "rgba(16, 185, 129, 0.14)");
+      ctx.fillStyle = core;
       ctx.beginPath();
-      ctx.arc(cx, cy, 38, 0, Math.PI * 2);
+      ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
       ctx.fill();
 
-      const caption = (document.getElementById("img-prompt").value || "VENTUREOS ORBITAL CORE").slice(0, 56);
+      const caption = (document.getElementById("img-prompt").value || "VENTUREOS SPATIAL CORE").slice(0, 56);
       ctx.fillStyle = "#eef6ff";
       ctx.font = "700 22px sans-serif";
       ctx.fillText(caption, 28, 42);
@@ -710,8 +831,8 @@
         const img = new Image();
         img.onload = () => {
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = "rgba(4, 7, 14, 0.55)";
-          ctx.fillRect(18, canvas.height - 46, 360, 30);
+          ctx.fillStyle = "rgba(4, 7, 14, 0.6)";
+          ctx.fillRect(18, canvas.height - 46, 390, 30);
           ctx.fillStyle = "#22d3ee";
           ctx.font = "13px monospace";
           ctx.fillText(`VENTUREOS • ${CREATOR.toUpperCase()}`, 28, canvas.height - 26);
@@ -719,7 +840,7 @@
         img.src = state.studioImageDataUrl;
         return;
       }
-      drawOrbitalHUD(ctx, canvas.width, canvas.height);
+      drawSpatialHUD(ctx, canvas.width, canvas.height);
     }
 
     async function generateAIImage() {
@@ -730,7 +851,7 @@
         state.studioImageDataUrl = "";
         saveState();
         draw3DStage();
-        note.textContent = "No Gemini key saved—showing local orbital 3D HUD.";
+        note.textContent = "No Gemini key saved—showing interactive 3D spatial HUD.";
         return;
       }
       note.textContent = "Requesting image from Gemini...";
@@ -751,13 +872,13 @@
         state.studioImageDataUrl = `data:${imgPart.inlineData.mimeType || "image/png"};base64,${imgPart.inlineData.data}`;
         saveState();
         draw3DStage();
-        note.textContent = "AI image rendered onto stage.";
+        note.textContent = "AI image rendered onto spatial stage.";
         logAudit("Studio", `Generated image: ${prompt.slice(0, 28)}`);
       } catch (e) {
         state.studioImageDataUrl = "";
         saveState();
         draw3DStage();
-        note.textContent = `Image API unavailable (${e.message})—using local orbital 3D HUD.`;
+        note.textContent = `Image API unavailable (${e.message})—using interactive 3D spatial HUD.`;
       }
     }
 
@@ -804,13 +925,31 @@
       calcBiz();
       draw3DStage();
 
+      const stage = document.getElementById("stage-3d");
+      stage.addEventListener("pointerdown", e => { dragging = true; lastPtr = { x: e.clientX, y: e.clientY }; });
+      window.addEventListener("pointerup", () => { dragging = false; });
+      stage.addEventListener("pointermove", e => {
+        if (!dragging) return;
+        tiltY += (e.clientX - lastPtr.x) * 0.012;
+        tiltX = Math.max(-1.1, Math.min(1.1, tiltX + (e.clientY - lastPtr.y) * 0.012));
+        lastPtr = { x: e.clientX, y: e.clientY };
+        draw3DStage();
+      });
+
       setInterval(() => {
         hudAngle += 0.03;
-        if (document.getElementById("view-studio").classList.contains("active")) draw3DStage();
+        if (!dragging && document.getElementById("view-studio").classList.contains("active")) draw3DStage();
       }, 60);
 
       document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
       document.getElementById("btn-drawer").addEventListener("click", () => document.getElementById("drawer").classList.toggle("open"));
+      document.getElementById("btn-mic").addEventListener("click", toggleVoiceInput);
+      document.getElementById("btn-stop-voice").addEventListener("click", stopVoice);
+      document.getElementById("btn-auto-voice").addEventListener("click", () => {
+        state.autoVoice = !state.autoVoice;
+        saveState();
+        updateVoiceBar();
+      });
 
       document.getElementById("btn-save-key").addEventListener("click", () => {
         localStorage.setItem(KEY_STORAGE, document.getElementById("inp-key").value.trim());
@@ -834,6 +973,7 @@
       });
 
       document.getElementById("btn-clear").addEventListener("click", () => {
+        stopVoice();
         state.messages = [...DEFAULT_STATE.messages];
         saveState();
         renderStream();
@@ -927,6 +1067,7 @@
         downloadBlob("ventureos-ledger.json", "application/json", JSON.stringify(state, null, 2));
       });
       document.getElementById("btn-reset").addEventListener("click", () => {
+        stopVoice();
         state = normalizeState({ audit: [] });
         saveState(); renderWallet(); renderAudit(); renderStream();
       });
