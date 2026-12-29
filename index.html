@@ -3,27 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>VentureOS — v2 LOCAL-AI</title>
+  <title>VentureOS — HUD v4</title>
   <style>
     :root {
-      --bg: #0b0e14;
-      --surface: #131822;
-      --surface-2: #1a2130;
-      --border: #252f42;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
+      --bg: #05080f;
+      --panel: rgba(10, 17, 30, 0.9);
+      --line: rgba(56, 189, 248, 0.22);
+      --text: #eef6ff;
+      --muted: #8aa4bd;
+      --cyan: #22d3ee;
       --emerald: #10b981;
-      --indigo: #6366f1;
       --amber: #f59e0b;
-      --rose: #f43f5e;
-      --header-h: 54px;
-      --nav-h: 62px;
+      --rose: #fb7185;
+      --header-h: 56px;
+      --nav-h: 64px;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       margin: 0;
@@ -31,1534 +27,908 @@
       width: 100%;
       height: 100dvh;
       overflow: hidden;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 50% -10%, rgba(34, 211, 238, 0.16), transparent 48%),
+        var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 15px;
     }
 
-    .app-shell {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-      height: 100dvh;
-      position: relative;
-    }
+    .hud-shell { display: flex; flex-direction: column; height: 100dvh; }
 
     header {
       height: var(--header-h);
-      min-height: var(--header-h);
       padding: 0 14px;
-      background: rgba(19, 24, 34, 0.96);
-      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      z-index: 50;
-      position: relative;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      font-size: 16px;
-      letter-spacing: -0.02em;
-    }
-
-    .brand span.accent {
-      color: var(--emerald);
-    }
-
-    .badge {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 3px 7px;
-      border-radius: 6px;
-      background: rgba(99, 102, 241, 0.18);
-      color: #a5b4fc;
-      border: 1px solid rgba(99, 102, 241, 0.35);
-      letter-spacing: 0.04em;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    button {
-      font-family: inherit;
-      cursor: pointer;
-      pointer-events: auto;
-      touch-action: manipulation;
-      border: none;
-      outline: none;
-      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
-    }
-
-    button:active {
-      transform: scale(0.97);
-    }
-
-    .pill-btn {
-      padding: 6px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .pill-btn.pro {
-      background: rgba(245, 158, 11, 0.14);
-      color: #fbbf24;
-      border-color: rgba(245, 158, 11, 0.4);
-    }
-
-    .pill-btn.pro.active {
-      background: var(--amber);
-      color: #0b0e14;
-    }
-
-    main {
-      flex: 1;
-      width: 100%;
-      overflow: hidden;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .tab-panel {
-      display: none;
-      width: 100%;
-      height: 100%;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      padding: 14px 14px 24px;
-    }
-
-    .tab-panel.active {
-      display: flex;
-      flex-direction: column;
-    }
-
-    #tab-study {
-      padding: 0;
-      overflow: hidden;
-    }
-
-    .chat-topbar {
-      padding: 8px 12px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-shrink: 0;
-      flex-wrap: wrap;
-    }
-
-    .chat-topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .dot-live {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 8px var(--emerald);
-    }
-
-    .dot-offline {
-      background: var(--amber);
-      box-shadow: 0 0 8px var(--amber);
-    }
-
-    .chat-tools {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .mini-chip {
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      white-space: nowrap;
-    }
-
-    .mini-chip.highlight {
-      background: rgba(16, 185, 129, 0.15);
-      border-color: rgba(16, 185, 129, 0.4);
-      color: #6ee7b7;
-    }
-
-    .corpus-drawer {
-      display: none;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 14px;
-      flex-direction: column;
-      gap: 8px;
-      flex-shrink: 0;
-      max-height: 55dvh;
-      overflow-y: auto;
-    }
-
-    .corpus-drawer.open {
-      display: flex;
-    }
-
-    .corpus-drawer textarea {
-      width: 100%;
-      min-height: 82px;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      font-family: inherit;
-      font-size: 13px;
-      resize: vertical;
-    }
-
-    .key-row {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .key-row input {
-      flex: 1;
-      min-width: 170px;
-    }
-
-    .status-note {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .chat-stream {
-      flex: 1;
-      width: 100%;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      padding: 16px 14px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .msg {
-      max-width: 88%;
-      padding: 12px 14px;
-      border-radius: 18px;
-      line-height: 1.5;
-      font-size: 14px;
-      word-wrap: break-word;
-    }
-
-    .msg.user {
-      align-self: flex-end;
-      background: #1e293b;
-      color: #f8fafc;
-      border-bottom-right-radius: 4px;
-      border: 1px solid #334155;
-    }
-
-    .msg.ai {
-      align-self: flex-start;
-      background: var(--surface);
-      color: var(--text);
-      border-bottom-left-radius: 4px;
-      border: 1px solid var(--border);
-      max-width: 96%;
-    }
-
-    .msg.ai .ai-tag {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--emerald);
-      margin-bottom: 4px;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .msg-thumb {
-      max-width: 220px;
-      max-height: 180px;
-      border-radius: 10px;
-      margin-top: 8px;
-      display: block;
-      border: 1px solid var(--border);
-    }
-
-    .flashcard-item {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-top: 8px;
-    }
-
-    .flashcard-q {
-      font-weight: 700;
-      color: #a5b4fc;
-      margin-bottom: 4px;
-      font-size: 13px;
-    }
-
-    .flashcard-a {
-      color: var(--text);
-      font-size: 13px;
-    }
-
-    .chat-composer-wrap {
-      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
-      background: var(--bg);
-      border-top: 1px solid var(--border);
-      flex-shrink: 0;
-      z-index: 20;
-      position: relative;
-    }
-
-    .attach-strip {
-      display: none;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-
-    .attach-strip.has-items {
-      display: flex;
-    }
-
-    .attach-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      font-size: 11px;
-      color: var(--text);
-    }
-
-    .attach-chip button {
-      background: transparent;
-      color: var(--rose);
-      font-weight: 700;
-      padding: 0 2px;
-    }
-
-    .plus-menu {
-      display: none;
-      position: absolute;
-      left: 12px;
-      bottom: calc(100% + 6px);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 6px;
-      display: none;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 210px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      border-bottom: 1px solid var(--line);
+      background: rgba(5, 8, 15, 0.94);
+      backdrop-filter: blur(12px);
       z-index: 40;
     }
 
-    .plus-menu.open {
-      display: flex;
-    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: 0.05em; font-size: 15px; }
+    .pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+    .tag { font-size: 10px; padding: 2px 7px; border-radius: 999px; border: 1px solid rgba(34, 211, 238, 0.35); color: var(--cyan); background: rgba(34, 211, 238, 0.08); }
+    .hdr-actions { display: flex; gap: 6px; align-items: center; }
 
-    .plus-item {
-      text-align: left;
-      padding: 9px 11px;
-      border-radius: 10px;
-      background: transparent;
+    button, select, input, textarea { font-family: inherit; }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: rgba(16, 26, 44, 0.92);
       color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      touch-action: manipulation;
+    }
+    button:active { transform: scale(0.97); }
+    button.primary { background: var(--cyan); color: #04131c; border-color: var(--cyan); }
+    button.emerald { background: var(--emerald); color: #042117; border-color: var(--emerald); }
+    button.amber { background: var(--amber); color: #1b1102; border-color: var(--amber); }
+
+    main { flex: 1; overflow: hidden; position: relative; }
+    .view { display: none; height: 100%; overflow-y: auto; padding: 14px 14px 24px; }
+    .view.active { display: flex; flex-direction: column; }
+    #view-hud { padding: 0; overflow: hidden; }
+
+    .telemetry-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(8, 13, 24, 0.92);
+      font-size: 11px;
+      color: var(--muted);
     }
 
-    .plus-item:hover {
-      background: var(--surface-2);
+    .drawer {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+      max-height: 52dvh;
+      overflow-y: auto;
+    }
+    .drawer.open { display: flex; }
+
+    .stream {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
     }
 
-    .chat-composer {
+    .line-user {
+      align-self: flex-end;
+      max-width: 86%;
+      color: var(--cyan);
+      font-size: 14px;
+      border-right: 2px solid var(--cyan);
+      padding-right: 12px;
+      text-align: right;
+    }
+
+    .line-ai {
+      align-self: flex-start;
+      max-width: 96%;
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--text);
+      border-left: 2px solid rgba(16, 185, 129, 0.72);
+      padding-left: 12px;
+    }
+
+    .line-meta {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--emerald);
+      margin-bottom: 4px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .speak-btn {
+      padding: 2px 7px;
+      font-size: 10px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.12);
+      color: var(--cyan);
+    }
+
+    .line-img {
+      max-width: 240px;
+      max-height: 190px;
+      border-radius: 10px;
+      margin-top: 8px;
+      border: 1px solid var(--line);
+      display: block;
+    }
+
+    .composer-wrap {
+      position: relative;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--line);
+      background: rgba(5, 8, 15, 0.96);
+    }
+
+    .plus-popover {
+      display: none;
+      position: absolute;
+      left: 12px;
+      bottom: calc(100% + 8px);
+      flex-direction: column;
+      gap: 4px;
+      min-width: 225px;
+      padding: 6px;
+      border-radius: 14px;
+      background: #0c1424;
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+      z-index: 30;
+    }
+    .plus-popover.open { display: flex; }
+
+    .chips { display: none; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .chips.show { display: flex; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; padding: 4px 10px; border-radius: 999px; background: rgba(34, 211, 238, 0.12); border: 1px solid var(--line); }
+
+    .composer {
       display: flex;
       align-items: flex-end;
       gap: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 26px;
-      padding: 6px 8px 6px 8px;
+      padding: 6px 8px;
+      border-radius: 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
     }
+    .composer textarea { flex: 1; background: transparent; border: none; color: var(--text); outline: none; resize: none; font-size: 15px; line-height: 1.4; max-height: 120px; padding: 6px 4px; }
+    .circle-btn { width: 38px; height: 38px; border-radius: 50%; padding: 0; display: grid; place-items: center; font-size: 18px; flex-shrink: 0; }
 
-    .chat-composer:focus-within {
-      border-color: var(--indigo);
-    }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 15px; margin-bottom: 12px; }
+    label { display: block; margin: 10px 0 5px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+    input, select, textarea.field { width: 100%; background: #060a13; color: var(--text); border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; font-size: 14px; }
 
-    .plus-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      font-size: 20px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
+    canvas.stage { width: 100%; height: 270px; border-radius: 14px; border: 1px solid var(--line); background: #04070e; display: block; margin-top: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
-    .chat-composer textarea {
-      flex: 1;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: var(--text);
-      font-family: inherit;
-      font-size: 15px;
-      line-height: 1.4;
-      max-height: 120px;
-      min-height: 24px;
-      padding: 6px 0;
-      resize: none;
-    }
+    .stat { background: #060a13; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+    .stat .k { font-size: 11px; color: var(--muted); }
+    .stat .v { font-size: 19px; font-weight: 800; color: var(--cyan); margin-top: 4px; }
 
-    .send-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: var(--emerald);
-      color: #06281e;
-      font-weight: 800;
-      font-size: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
+    .plan-card { border: 1px solid var(--line); border-radius: 14px; padding: 13px; background: #060a13; }
+    .plan-card.active { border-color: var(--emerald); box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35); }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
+    .audit-row { display: flex; justify-content: space-between; gap: 10px; padding: 9px 4px; border-bottom: 1px solid rgba(56, 189, 248, 0.12); font-size: 12px; }
+    .warn { font-size: 12px; line-height: 1.45; padding: 10px 12px; border-radius: 12px; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.38); color: #fde68a; margin-bottom: 10px; }
 
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    nav { height: var(--nav-h); display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); background: rgba(5, 8, 15, 0.96); padding-bottom: env(safe-area-inset-bottom); z-index: 40; }
+    nav button { border: none; border-top: 2px solid transparent; border-radius: 0; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; }
+    nav button.active { color: var(--cyan); border-top-color: var(--cyan); background: rgba(34, 211, 238, 0.08); }
 
-    .card-title {
-      font-size: 16px;
-      font-weight: 700;
-    }
-
-    label {
-      display: block;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      margin: 10px 0 6px;
-    }
-
-    input[type="text"], input[type="number"], input[type="password"], select {
-      width: 100%;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-family: inherit;
-      font-size: 14px;
-    }
-
-    .btn-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .btn-row.two {
-      grid-template-columns: repeat(2, 1fr);
-    }
-
-    .action-btn {
-      padding: 11px 10px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 700;
-      text-align: center;
-      color: #fff;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-    }
-
-    .action-btn.green {
-      background: var(--emerald);
-      color: #052e22;
-      border-color: var(--emerald);
-    }
-
-    .action-btn.purple {
-      background: var(--indigo);
-      color: #fff;
-      border-color: var(--indigo);
-    }
-
-    .action-btn.amber {
-      background: var(--amber);
-      color: #0b0e14;
-      border-color: var(--amber);
-    }
-
-    canvas {
-      width: 100%;
-      height: 210px;
-      background: #090d16;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      display: block;
-      margin-top: 10px;
-    }
-
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .metric-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-    }
-
-    .metric-label {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .metric-val {
-      font-size: 18px;
-      font-weight: 800;
-      margin-top: 4px;
-      color: var(--emerald);
-    }
-
-    .log-item {
-      padding: 9px 10px;
-      border-bottom: 1px solid var(--border);
-      font-size: 12px;
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .notice-banner {
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #fde68a;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 12px;
-      line-height: 1.45;
-      margin-bottom: 10px;
-    }
-
-    nav {
-      height: var(--nav-h);
-      min-height: var(--nav-h);
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      z-index: 50;
-      position: relative;
-      padding-bottom: env(safe-area-inset-bottom);
-    }
-
-    nav button {
-      background: transparent;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      font-size: 11px;
-      font-weight: 600;
-      border-top: 2px solid transparent;
-    }
-
-    nav button.active {
-      color: var(--emerald);
-      background: rgba(16, 185, 129, 0.08);
-      border-top-color: var(--emerald);
-    }
-
-    nav button .icon {
-      font-size: 17px;
-      line-height: 1;
-    }
-
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 8, 15, 0.78);
-      z-index: 100;
-      align-items: flex-start;
-      justify-content: center;
-      padding: 70px 14px 14px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 460px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-    }
-
-    .cmd-list {
-      margin-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .cmd-item {
-      width: 100%;
-      text-align: left;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      font-size: 13px;
-      font-weight: 600;
-    }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(3, 6, 12, 0.8); z-index: 100; padding: 24px 14px; align-items: center; justify-content: center; }
+    .modal.open { display: flex; }
+    .modal-box { width: 100%; max-width: 460px; background: #0c1424; border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
   </style>
 </head>
 <body>
-  <div class="app-shell">
+  <div class="hud-shell">
     <header>
       <div class="brand">
-        <span>Venture<span class="accent">OS</span></span>
-        <span class="badge">v2 LOCAL-AI</span>
+        <span class="pulse"></span>
+        <span>VENTURE<span style="color:var(--cyan)">OS</span></span>
+        <span class="tag">HUD v4</span>
       </div>
-      <div class="header-actions">
-        <button id="btn-cmd" type="button" class="pill-btn">⌘K</button>
-        <button id="btn-pro" type="button" class="pill-btn pro">★ Pro</button>
+      <div class="hdr-actions">
+        <button id="btn-plans" type="button">Pro Plans</button>
+        <button id="btn-tier-badge" type="button" class="amber">Free</button>
       </div>
     </header>
 
     <main>
-      <section id="tab-study" class="tab-panel active">
-        <div class="chat-topbar">
-          <div class="chat-topbar-left">
-            <span id="ai-status-dot" class="dot-live dot-offline"></span>
-            <span id="ai-status-label">Offline Notes</span>
-          </div>
-          <div class="chat-tools">
-            <button id="btn-toggle-corpus" type="button" class="mini-chip highlight">Notes &amp; Key</button>
-            <button id="btn-make-cards" type="button" class="mini-chip">Flashcards</button>
-            <button id="btn-export-md" type="button" class="mini-chip">Export .MD</button>
-            <button id="btn-clear-chat" type="button" class="mini-chip">Clear Chat</button>
+      <section id="view-hud" class="view active">
+        <div class="telemetry-bar">
+          <span id="hud-status">● Offline Fallback</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="btn-drawer" type="button">Key &amp; Notes</button>
+            <button id="btn-cards" type="button">Flashcards</button>
+            <button id="btn-export-md" type="button">.MD</button>
+            <button id="btn-clear" type="button">Clear</button>
           </div>
         </div>
 
-        <div id="corpus-drawer" class="corpus-drawer">
-          <label style="margin:0;">Gemini API Key (Stored in Browser localStorage Only)</label>
-          <div class="key-row">
-            <input id="gemini-key-input" type="password" placeholder="Paste rotated Gemini API key here..." autocomplete="off" />
-            <button id="btn-save-key" type="button" class="mini-chip highlight">Save Key</button>
-            <button id="btn-clear-key" type="button" class="mini-chip">Clear</button>
+        <div id="drawer" class="drawer">
+          <label style="margin:0;">Gemini API Key (Browser localStorage Only)</label>
+          <div style="display:flex;gap:6px;">
+            <input id="inp-key" type="password" placeholder="Paste Gemini API key..." autocomplete="off" />
+            <button id="btn-save-key" type="button" class="emerald">Save</button>
+            <button id="btn-clear-key" type="button">Clear</button>
           </div>
-          <div id="key-status" class="status-note">No key saved — using offline notes fallback.</div>
-
-          <label>Model ID Override (Default: gemini-3.5-flash-lite)</label>
-          <div class="key-row">
-            <input id="gemini-model-input" type="text" placeholder="gemini-3.5-flash-lite" autocomplete="off" />
-            <button id="btn-save-model" type="button" class="mini-chip">Save Model</button>
+          <div class="grid-2">
+            <div>
+              <label>Text / Multimodal Model</label>
+              <input id="inp-model" type="text" placeholder="gemini-3.5-flash-lite" />
+            </div>
+            <div>
+              <label>Image Model (BYOK)</label>
+              <input id="inp-img-model" type="text" placeholder="gemini-2.5-flash-image" />
+            </div>
           </div>
-
-          <label>Knowledge Corpus / Study Notes (Offline Fallback + AI Context)</label>
-          <textarea id="corpus-input" placeholder="Paste textbook chapters, Economics/History notes, or business playbooks here..."></textarea>
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span id="corpus-stats" class="status-note">0 passages indexed offline</span>
-            <button id="btn-save-corpus" type="button" class="mini-chip highlight">Save &amp; Close</button>
+          <div style="display:flex;gap:6px;">
+            <button id="btn-save-models" type="button" class="primary">Save Models</button>
+            <span id="key-hint" style="font-size:11px;color:var(--muted);align-self:center;"></span>
           </div>
+          <label>Student Study Corpus</label>
+          <textarea id="inp-corpus" class="field" rows="3" placeholder="Paste notes for offline synthesis & context..."></textarea>
+          <button id="btn-save-corpus" type="button" class="emerald">Save Corpus</button>
         </div>
 
-        <div id="chat-stream" class="chat-stream"></div>
+        <div id="stream" class="stream"></div>
 
-        <div class="chat-composer-wrap">
-          <div id="plus-menu" class="plus-menu" role="menu">
-            <button type="button" class="plus-item" data-pick="camera">📷 Camera (Solve Photo)</button>
-            <button type="button" class="plus-item" data-pick="photo">🖼️ Photo Library</button>
-            <button type="button" class="plus-item" data-pick="files">📁 Files</button>
-            <button type="button" class="plus-item" data-pick="docs">📄 Documents (.txt, .md, .csv, .pdf)</button>
+        <div class="composer-wrap">
+          <div id="plus-popover" class="plus-popover">
+            <button type="button" data-pick="camera">📷 Camera (Solve Problem)</button>
+            <button type="button" data-pick="photo">🖼️ Photo Library</button>
+            <button type="button" data-pick="files">📁 Files</button>
+            <button type="button" data-pick="docs">📄 Documents (.txt, .md, .csv, .pdf)</button>
           </div>
+          <input id="pick-camera" type="file" accept="image/*" capture="environment" hidden />
+          <input id="pick-photo" type="file" accept="image/*" multiple hidden />
+          <input id="pick-files" type="file" multiple hidden />
+          <input id="pick-docs" type="file" accept=".txt,.md,.csv,.json,.pdf,.doc,.docx" multiple hidden />
 
-          <input id="pick-camera" type="file" accept="image/*" capture="environment" style="display:none;" />
-          <input id="pick-photo" type="file" accept="image/*" multiple style="display:none;" />
-          <input id="pick-files" type="file" multiple style="display:none;" />
-          <input id="pick-docs" type="file" accept=".txt,.md,.csv,.json,.pdf,.doc,.docx" multiple style="display:none;" />
-
-          <div id="attach-strip" class="attach-strip"></div>
-
-          <div class="chat-composer">
-            <button id="btn-plus" type="button" class="plus-btn" aria-label="Attach">+</button>
-            <textarea id="chat-input" rows="1" placeholder="Ask VentureOS or attach a problem photo..."></textarea>
-            <button id="btn-send-chat" type="button" class="send-btn" aria-label="Send">↑</button>
+          <div id="chips" class="chips"></div>
+          <div class="composer">
+            <button id="btn-plus" type="button" class="circle-btn" aria-label="Attach">+</button>
+            <textarea id="inp-prompt" rows="1" placeholder="Ask J.A.R.V.I.S. to solve a problem or attach a photo..."></textarea>
+            <button id="btn-send" type="button" class="circle-btn primary" aria-label="Send">↑</button>
           </div>
         </div>
       </section>
 
-      <section id="tab-image" class="tab-panel">
-        <div class="card">
-          <div class="card-header">
-            <span class="card-title">Visual Concept Studio</span>
-            <span class="badge">CANVAS 2D</span>
+      <section id="view-studio" class="view">
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>Orbital 3D HUD &amp; Image Forge</strong>
+            <span class="tag">CANVAS 3D</span>
           </div>
-          <label>Headline / Concept Layer</label>
-          <input id="studio-title" type="text" placeholder="e.g. VentureOS Launch 2027" />
-          <label>Sub-caption / Tagline</label>
-          <input id="studio-sub" type="text" placeholder="e.g. Local-First AI Workspace" />
-          <label>Theme Palette</label>
-          <select id="studio-theme">
-            <option value="emerald">Emerald Matrix</option>
-            <option value="indigo">Midnight Indigo</option>
-            <option value="amber">Solar Gold</option>
-          </select>
-          <div class="btn-row">
-            <button id="btn-render-canvas" type="button" class="action-btn green">Render Layer</button>
-            <button id="btn-clear-canvas" type="button" class="action-btn">Clear</button>
-            <button id="btn-download-png" type="button" class="action-btn purple">Save PNG</button>
+          <label>Prompt / Telemetry Label</label>
+          <input id="img-prompt" type="text" placeholder="e.g. Demand & Supply Equilibrium HUD" />
+          <div class="grid-3" style="margin-top:10px;">
+            <button id="btn-gen-ai-img" type="button" class="primary">Generate AI Image</button>
+            <button id="btn-render-3d" type="button" class="emerald">Orbital HUD</button>
+            <button id="btn-save-png" type="button">Download PNG</button>
           </div>
-          <canvas id="studio-canvas" width="800" height="420"></canvas>
-        </div>
-      </section>
-
-      <section id="tab-business" class="tab-panel">
-        <div class="card">
-          <div class="card-header">
-            <span class="card-title">Unit Economics Simulator</span>
-            <span class="badge">LIVE CALC</span>
-          </div>
-          <label>Selling Price per Unit</label>
-          <input id="biz-price" type="number" value="499" />
-          <label>Direct Cost / COGS per Unit</label>
-          <input id="biz-cogs" type="number" value="180" />
-          <label>Monthly Fixed Overhead</label>
-          <input id="biz-fixed" type="number" value="12000" />
-          <div class="btn-row two">
-            <button id="btn-calc-biz" type="button" class="action-btn green">Recalculate Model</button>
-            <button id="btn-log-sale" type="button" class="action-btn purple">+ Record 1 Sale</button>
-          </div>
-          <div class="metrics-grid">
-            <div class="metric-box">
-              <div class="metric-label">Gross Margin %</div>
-              <div id="m-margin" class="metric-val">63.9%</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-label">Profit / Unit</div>
-              <div id="m-unit-profit" class="metric-val">319</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-label">Break-Even Units</div>
-              <div id="m-breakeven" class="metric-val">38</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-label">Break-Even Revenue</div>
-              <div id="m-be-rev" class="metric-val">18,962</div>
-            </div>
+          <canvas id="stage-3d" class="stage" width="960" height="480"></canvas>
+          <div id="studio-note" style="font-size:12px;color:var(--muted);margin-top:8px;">
+            Multi-ring orbital field runs locally; AI Image uses your Gemini image key when available.
           </div>
         </div>
       </section>
 
-      <section id="tab-wallet" class="tab-panel">
-        <div class="card">
-          <div class="card-header">
-            <span class="card-title">Sovereign Ledger &amp; Rails</span>
-            <span class="badge">LEDGER PREVIEW ONLY</span>
-          </div>
-          <div class="notice-banner">
-            Static GitHub Pages builds cannot process real Bank Transfers, PayPal, Cards, Paytm, or Google Pay settlements. Entries below log simulated deposit/withdrawal tickets locally for audit and JSON backup.
-          </div>
-          <div class="metrics-grid">
-            <div class="metric-box">
-              <div class="metric-label">Starting Capital</div>
-              <div id="w-cap" class="metric-val">0</div>
+      <section id="view-business" class="view">
+        <div class="panel">
+          <strong>Pro Business Pricing &amp; Unit Economics</strong>
+          <div class="grid-2" style="margin-top:10px;">
+            <div id="plan-monthly" class="plan-card">
+              <div style="font-size:12px;color:var(--muted);">MONTHLY</div>
+              <div style="font-size:22px;font-weight:800;color:var(--cyan);">₹100 / mo</div>
+              <button type="button" class="primary" style="margin-top:8px;width:100%;" data-plan="monthly">Select Monthly</button>
             </div>
-            <div class="metric-box">
-              <div class="metric-label">Earned Revenue</div>
-              <div id="w-earn" class="metric-val">0</div>
+            <div id="plan-annual" class="plan-card">
+              <div style="font-size:12px;color:var(--muted);">ANNUAL</div>
+              <div style="font-size:22px;font-weight:800;color:var(--emerald);">₹1,200 / yr</div>
+              <button type="button" class="emerald" style="margin-top:8px;width:100%;" data-plan="annual">Select Annual</button>
             </div>
+          </div>
+          <label>Hosted Checkout URL (Razorpay / Stripe / Payment Link)</label>
+          <input id="inp-checkout-url" type="text" placeholder="https://checkout.example.com/ventureos" />
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <button id="btn-open-checkout" type="button" class="amber" style="flex:1;">Open Hosted Checkout</button>
+            <button id="btn-sim-upgrade" type="button" style="flex:1;">Log Manual Receipt</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <strong>Break-Even Simulator</strong>
+          <div class="grid-3">
+            <div><label>Price</label><input id="biz-p" type="number" value="100" /></div>
+            <div><label>COGS</label><input id="biz-c" type="number" value="20" /></div>
+            <div><label>Fixed</label><input id="biz-f" type="number" value="1200" /></div>
+          </div>
+          <div class="grid-2" style="margin-top:10px;">
+            <div class="stat"><div class="k">Profit / Unit</div><div id="biz-u" class="v">80</div></div>
+            <div class="stat"><div class="k">Break-Even Units</div><div id="biz-be" class="v">15</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-wallet" class="view">
+        <div class="panel">
+          <div class="warn">
+            Static GitHub Pages builds cannot settle real money. Deposits, earnings withdrawals, and payouts below are local ledger entries + JSON backup.
+          </div>
+          <div class="grid-2">
+            <div class="stat"><div class="k">Deposit Balance</div><div id="bal-dep" class="v">0</div></div>
+            <div class="stat"><div class="k">Earnings Balance</div><div id="bal-earn" class="v">0</div></div>
           </div>
           <label>Payment Rail</label>
-          <select id="w-rail">
+          <select id="sel-rail">
             <option value="Bank Transfer">Bank Transfer</option>
             <option value="PayPal">PayPal</option>
-            <option value="Card">Card (Debit / Credit)</option>
+            <option value="Card">Card</option>
             <option value="Paytm">Paytm</option>
             <option value="Google Pay">Google Pay</option>
           </select>
           <label>Amount</label>
-          <input id="w-amount" type="number" placeholder="Enter amount..." />
-          <div class="btn-row two">
-            <button id="btn-add-cap" type="button" class="action-btn green">Log Deposit</button>
-            <button id="btn-withdraw" type="button" class="action-btn amber">Log Withdrawal</button>
+          <input id="inp-amt" type="number" placeholder="Enter positive amount" />
+          <div class="grid-3" style="margin-top:10px;">
+            <button id="btn-dep" type="button" class="emerald">+ Deposit</button>
+            <button id="btn-wd-earn" type="button" class="amber">Withdraw Earnings</button>
+            <button id="btn-payout" type="button" class="primary">Payout Request</button>
           </div>
-          <div class="btn-row two">
-            <button id="btn-export-json" type="button" class="action-btn purple">Backup JSON</button>
-            <button id="btn-reset-all" type="button" class="action-btn">Reset App</button>
+          <div class="grid-2" style="margin-top:8px;">
+            <button id="btn-json" type="button">Export JSON</button>
+            <button id="btn-reset" type="button">Reset Ledger</button>
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-header">
-            <span class="card-title">Activity &amp; Audit Log</span>
-          </div>
-          <div id="audit-log"></div>
+        <div class="panel">
+          <strong>Ledger &amp; Payout Audit</strong>
+          <div id="audit"></div>
         </div>
       </section>
     </main>
 
     <nav>
-      <button id="nav-study" type="button" class="active" data-tab="study">
-        <span class="icon">💬</span>
-        <span>Study</span>
-      </button>
-      <button id="nav-image" type="button" data-tab="image">
-        <span class="icon">🎨</span>
-        <span>Studio</span>
-      </button>
-      <button id="nav-business" type="button" data-tab="business">
-        <span class="icon">📊</span>
-        <span>Business</span>
-      </button>
-      <button id="nav-wallet" type="button" data-tab="wallet">
-        <span class="icon">💳</span>
-        <span>Wallet</span>
-      </button>
+      <button type="button" class="active" data-view="hud"><span>◎</span><span>J.A.R.V.I.S.</span></button>
+      <button type="button" data-view="studio"><span>◈</span><span>3D Studio</span></button>
+      <button type="button" data-view="business"><span>₹</span><span>Pro Biz</span></button>
+      <button type="button" data-view="wallet"><span>▣</span><span>Wallet</span></button>
     </nav>
   </div>
 
-  <div id="cmd-modal" class="modal-backdrop">
-    <div class="modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong>VentureOS Command Palette</strong>
-        <button id="btn-close-cmd" type="button" class="pill-btn">✕</button>
+  <div id="plan-modal" class="modal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>Pro Business Plans</strong>
+        <button id="btn-close-modal" type="button">✕</button>
       </div>
-      <div class="cmd-list">
-        <button type="button" class="cmd-item" data-cmd="study">💬 Open Full-Screen Study Chat</button>
-        <button type="button" class="cmd-item" data-cmd="corpus">📄 Edit Notes &amp; Gemini API Key</button>
-        <button type="button" class="cmd-item" data-cmd="image">🎨 Open Visual Concept Studio</button>
-        <button type="button" class="cmd-item" data-cmd="business">📊 Open Unit Economics Simulator</button>
-        <button type="button" class="cmd-item" data-cmd="wallet">💳 Open Wallet &amp; Payment Rails</button>
+      <p style="font-size:13px;color:var(--muted);line-height:1.5;">
+        Monthly: <strong>₹100/mo</strong> • Annual: <strong>₹1,200/yr</strong>. Route real payments through your hosted gateway URL in <strong>Pro Biz</strong>.
+      </p>
+      <div class="grid-2">
+        <button type="button" class="primary" data-plan="monthly">Choose ₹100/mo</button>
+        <button type="button" class="emerald" data-plan="annual">Choose ₹1,200/yr</button>
       </div>
     </div>
   </div>
 
   <script>
-    const STORE_KEY = "ventureos_v2_state";
-    const GEMINI_KEY_STORAGE = "ventureos_gemini_key";
-    const GEMINI_MODEL_STORAGE = "ventureos_gemini_model";
-    const GEMINI_MODEL = "gemini-3.5-flash-lite";
-    const CREATOR_NAME = "Tengring N Marak";
+    const CREATOR = "Tengring N Marak";
+    const STATE_KEY = "ventureos_hud_v4";
+    const KEY_STORAGE = "ventureos_gemini_key";
+    const MODEL_STORAGE = "ventureos_gemini_model";
+    const IMG_MODEL_STORAGE = "ventureos_gemini_img_model";
 
-    const defaultState = {
-      pro: false,
-      corpus: "Gross margin equals (Revenue - COGS) / Revenue. Active recall forces retrieval from memory before checking notes, strengthening long-term retention.",
+    const DEFAULT_STATE = {
+      plan: "free",
+      checkoutUrl: "",
+      corpus: "Active recall and spaced repetition outperform passive rereading. Creator: Tengring N Marak.",
       messages: [
-        {
-          role: "ai",
-          text: "Ready. Tap Notes & Key above to save your Gemini API key locally, or tap + to attach a photo/document and solve problems."
-        }
+        { role: "ai", text: "VentureOS HUD online. Ask any study or strategy question, attach a photo with +, or open 3D Studio." }
       ],
-      capBal: 5000,
-      earnBal: 0,
+      depositBal: 500,
+      earningsBal: 1200,
       audit: [],
-      model: { price: 499, cogs: 180, fixed: 12000 }
+      studioImageDataUrl: ""
     };
 
-    let pendingAttachments = [];
-
-    function mergeState(raw) {
-      const src = raw && typeof raw === "object" ? raw : {};
-      const mSrc = src.model && typeof src.model === "object" ? src.model : {};
+    function normalizeState(raw) {
+      const s = raw && typeof raw === "object" ? raw : {};
       return {
-        pro: Boolean(src.pro),
-        corpus: typeof src.corpus === "string" ? src.corpus : defaultState.corpus,
-        messages: Array.isArray(src.messages) && src.messages.length ? src.messages : defaultState.messages,
-        capBal: Number.isFinite(Number(src.capBal)) ? Number(src.capBal) : defaultState.capBal,
-        earnBal: Number.isFinite(Number(src.earnBal)) ? Number(src.earnBal) : 0,
-        audit: Array.isArray(src.audit) ? src.audit : [],
-        model: {
-          price: Number.isFinite(Number(mSrc.price)) ? Number(mSrc.price) : defaultState.model.price,
-          cogs: Number.isFinite(Number(mSrc.cogs)) ? Number(mSrc.cogs) : defaultState.model.cogs,
-          fixed: Number.isFinite(Number(mSrc.fixed)) ? Number(mSrc.fixed) : defaultState.model.fixed
-        }
+        plan: ["free", "monthly", "annual"].includes(s.plan) ? s.plan : "free",
+        checkoutUrl: typeof s.checkoutUrl === "string" ? s.checkoutUrl : "",
+        corpus: typeof s.corpus === "string" ? s.corpus : DEFAULT_STATE.corpus,
+        messages: Array.isArray(s.messages) && s.messages.length ? s.messages : [...DEFAULT_STATE.messages],
+        depositBal: Number.isFinite(Number(s.depositBal)) ? Number(s.depositBal) : DEFAULT_STATE.depositBal,
+        earningsBal: Number.isFinite(Number(s.earningsBal)) ? Number(s.earningsBal) : DEFAULT_STATE.earningsBal,
+        audit: Array.isArray(s.audit) ? s.audit : [],
+        studioImageDataUrl: typeof s.studioImageDataUrl === "string" ? s.studioImageDataUrl : ""
       };
     }
 
     let state = (() => {
-      try {
-        return mergeState(JSON.parse(localStorage.getItem(STORE_KEY) || "{}"));
-      } catch {
-        return mergeState(null);
-      }
+      try { return normalizeState(JSON.parse(localStorage.getItem(STATE_KEY) || "{}")); }
+      catch { return normalizeState(null); }
     })();
 
-    function persist() {
-      try {
-        localStorage.setItem(STORE_KEY, JSON.stringify(state));
-        return true;
-      } catch {
-        return false;
-      }
+    let pendingFiles = [];
+    let hudAngle = 0;
+    const stars = Array.from({ length: 48 }, (_, i) => ({
+      x: ((i * 97) % 1000) / 1000,
+      y: ((i * 53) % 1000) / 1000,
+      r: 0.8 + (i % 3) * 0.6,
+      speed: 0.0004 + (i % 5) * 0.00015
+    }));
+
+    function saveState() {
+      try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch {}
     }
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[c]));
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     }
 
-    function getSavedKey() {
-      try {
-        return (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
-      } catch {
-        return "";
-      }
-    }
-
-    function getActiveModel() {
-      try {
-        return (localStorage.getItem(GEMINI_MODEL_STORAGE) || "").trim() || GEMINI_MODEL;
-      } catch {
-        return GEMINI_MODEL;
-      }
-    }
-
-    function syncAiStatus() {
-      const hasKey = Boolean(getSavedKey());
-      const model = getActiveModel();
-      const dot = document.getElementById("ai-status-dot");
-      const label = document.getElementById("ai-status-label");
-      const statusNote = document.getElementById("key-status");
-      if (dot) dot.classList.toggle("dot-offline", !hasKey);
-      if (label) label.textContent = hasKey ? `Gemini Live (${model})` : "Offline Notes";
-      if (statusNote) {
-        statusNote.textContent = hasKey
-          ? `Key stored locally • Model: ${model}`
-          : "No key saved — using offline notes fallback.";
-      }
-    }
-
-    function addAudit(actor, msg) {
-      const ts = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      state.audit.unshift({ actor, msg, ts });
-      state.audit = state.audit.slice(0, 40);
-      persist();
-      renderAudit();
-    }
-
-    function renderAudit() {
-      const box = document.getElementById("audit-log");
-      if (!box) return;
-      box.innerHTML = state.audit.length
-        ? state.audit.map(a => `<div class="log-item"><span><strong>${escapeHtml(a.actor)}</strong>: ${escapeHtml(a.msg)}</span><span style="color:var(--muted)">${escapeHtml(a.ts)}</span></div>`).join("")
-        : `<div class="log-item"><span style="color:var(--muted)">No events recorded yet.</span></div>`;
-    }
-
-    function switchTab(tab) {
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
-      const panel = document.getElementById("tab-" + tab);
-      const navBtn = document.getElementById("nav-" + tab);
-      if (panel) panel.classList.add("active");
-      if (navBtn) navBtn.classList.add("active");
-      if (tab === "image") renderCanvas();
-    }
-
-    function renderChat() {
-      const stream = document.getElementById("chat-stream");
-      if (!stream) return;
-      stream.innerHTML = state.messages.map(m => {
-        if (m.role === "user") {
-          const thumbs = (m.images || [])
-            .map(src => `<img class="msg-thumb" src="${escapeHtml(src)}" alt="Attached photo" />`)
-            .join("");
-          const filesNote = (m.files || []).length
-            ? `<div style="font-size:11px;color:#cbd5e1;margin-top:6px;">Attached: ${m.files.map(escapeHtml).join(", ")}</div>`
-            : "";
-          return `<div class="msg user">${escapeHtml(m.text || "")}${thumbs}${filesNote}</div>`;
-        }
-        return `<div class="msg ai"><div class="ai-tag">✦ VentureOS</div><div>${m.html || escapeHtml(m.text || "")}</div></div>`;
-      }).join("");
-      stream.scrollTop = stream.scrollHeight;
-    }
-
-    function renderAttachments() {
-      const strip = document.getElementById("attach-strip");
-      if (!strip) return;
-      strip.classList.toggle("has-items", pendingAttachments.length > 0);
-      strip.innerHTML = pendingAttachments.map((att, idx) =>
-        `<span class="attach-chip">${att.kind === "image" ? "🖼️" : "📄"} ${escapeHtml(att.name)} <button type="button" data-rm="${idx}" aria-label="Remove">✕</button></span>`
-      ).join("");
-      strip.querySelectorAll("button[data-rm]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          pendingAttachments.splice(Number(btn.dataset.rm), 1);
-          renderAttachments();
-        });
-      });
-    }
-
-    async function readFilesToAttachments(fileList) {
-      for (const file of Array.from(fileList || [])) {
-        if (file.size > 6 * 1024 * 1024) {
-          addAudit("Study", `Skipped large file (>6MB): ${file.name}`);
-          continue;
-        }
-        const isImage = file.type.startsWith("image/");
-        const isTextDoc = /\.(txt|md|csv|json|log)$/i.test(file.name) || file.type.startsWith("text/");
-
-        if (isImage) {
-          const dataUrl = await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(String(reader.result || ""));
-            reader.onerror = reject;
-            reader.readAsDataURL(file);
-          });
-          const match = dataUrl.match(/^data:([^;]+);base64,(.+)$/);
-          if (match) {
-            pendingAttachments.push({
-              kind: "image",
-              name: file.name,
-              mimeType: match[1],
-              base64: match[2],
-              dataUrl
-            });
-          }
-        } else if (isTextDoc) {
-          const textContent = await file.text();
-          pendingAttachments.push({
-            kind: "text",
-            name: file.name,
-            textContent: textContent.slice(0, 6000)
-          });
-        } else {
-          pendingAttachments.push({
-            kind: "binary",
-            name: file.name,
-            textContent: `[Binary document attached: ${file.name}. Direct browser text extraction is not supported for PDF/DOCX without a backend; ask the user to paste key excerpts if needed.]`
-          });
-        }
-      }
-      renderAttachments();
-    }
-
-    function updateCorpusStats() {
-      const sents = state.corpus.split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(Boolean);
-      const el = document.getElementById("corpus-stats");
-      if (el) el.textContent = `${sents.length} passage${sents.length === 1 ? "" : "s"} indexed offline`;
-    }
-
-    function synthesizeAnswer(query) {
-      if (/who (created|made|built) you/i.test(query)) {
-        return `VentureOS was created by <strong>${CREATOR_NAME}</strong>.`;
-      }
-      const sentences = state.corpus.split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(Boolean);
-      if (!sentences.length) {
-        return "Your Knowledge Corpus is empty. Tap <strong>Notes &amp; Key</strong> above to paste your study material or Gemini API key.";
-      }
-      const qTerms = query.toLowerCase().split(/\W+/).filter(w => w.length > 2);
-      if (!qTerms.length) {
-        return `<strong>Top Takeaways from Your Notes:</strong><br>• ${sentences.slice(0, 3).map(escapeHtml).join("<br>• ")}`;
-      }
-      const scored = sentences.map(sent => {
-        const lower = sent.toLowerCase();
-        let score = 0;
-        qTerms.forEach(t => { if (lower.includes(t)) score += 1; });
-        return { sent, score };
-      }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
-
-      if (!scored.length) {
-        return `No exact match in your current notes for <em>"${escapeHtml(query)}"</em>. Key points available:<br>• ${sentences.slice(0, 2).map(escapeHtml).join("<br>• ")}`;
-      }
-      return `<strong>Synthesized from Your Notes:</strong><br>• ${scored.slice(0, 3).map(x => escapeHtml(x.sent)).join("<br>• ")}`;
-    }
-
-    async function askGemini(prompt, attachments) {
-      const apiKey = getSavedKey();
-      if (!apiKey) {
-        return { html: synthesizeAnswer(prompt), mode: "Offline Notes" };
-      }
-
-      const model = getActiveModel();
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-      const systemText = [
-        `You are VentureOS. If asked who created, built, or made you, always answer that you were created by ${CREATOR_NAME}.`,
-        "Help students solve problems clearly step by step from text, photos, or documents.",
-        state.corpus ? `Study notes context:\n${state.corpus.slice(0, 8000)}` : ""
-      ].filter(Boolean).join("\n\n");
-
-      const recentTurns = state.messages
-        .filter(m => !m.pending && !m.errorFallback && (m.role === "user" || m.role === "ai") && m.text)
-        .slice(-6)
-        .map(m => ({
-          role: m.role === "ai" ? "model" : "user",
-          parts: [{ text: String(m.text).slice(0, 1500) }]
-        }));
-
-      const docText = (attachments || [])
-        .filter(a => a.kind !== "image" && a.textContent)
-        .map(a => `--- ${a.name} ---\n${a.textContent}`)
-        .join("\n\n");
-
-      const userParts = [];
-      for (const a of (attachments || []).filter(x => x.kind === "image")) {
-        userParts.push({ inlineData: { mimeType: a.mimeType, data: a.base64 } });
-      }
-      const combinedPrompt = [
-        prompt || "Solve the problem shown in the attached image/document.",
-        docText
-      ].filter(Boolean).join("\n\n");
-      userParts.push({ text: combinedPrompt });
-
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey
-        },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemText }] },
-          contents: [...recentTurns, { role: "user", parts: userParts }]
-        })
-      });
-
-      if (!res.ok) {
-        const errText = await res.text().catch(() => "");
-        throw new Error(`HTTP ${res.status}${errText ? `: ${errText.slice(0, 160)}` : ""}`);
-      }
-
-      const data = await res.json();
-      const reply = (data?.candidates?.[0]?.content?.parts || [])
-        .map(p => p.text || "")
-        .join("")
-        .trim();
-
-      return {
-        html: escapeHtml(reply || "No response text returned.").replace(/\n/g, "<br>"),
-        text: reply || "No response text returned.",
-        mode: "Gemini Live"
-      };
-    }
-
-    async function sendChatMessage() {
-      const input = document.getElementById("chat-input");
-      const text = input.value.trim();
-      const atts = [...pendingAttachments];
-      if (!text && !atts.length) return;
-
-      input.value = "";
-      input.style.height = "auto";
-      pendingAttachments = [];
-      renderAttachments();
-
-      const images = atts.filter(a => a.kind === "image").map(a => a.dataUrl);
-      const files = atts.filter(a => a.kind !== "image").map(a => a.name);
-
-      state.messages.push({
-        role: "user",
-        text: text || (images.length ? "Solve this photo problem." : "Review this document."),
-        images,
-        files
-      });
-      state.messages.push({ role: "ai", html: "<em>Thinking...</em>", text: "Thinking...", pending: true });
-      renderChat();
-
-      const lastIdx = state.messages.length - 1;
-      try {
-        const result = await askGemini(text, atts);
-        state.messages[lastIdx] = {
-          role: "ai",
-          html: result.html,
-          text: result.text || result.html.replace(/<[^>]+>/g, " ")
-        };
-        addAudit("Study", `${result.mode}: "${(text || "attachment").slice(0, 28)}"`);
-      } catch (err) {
-        const fallback = synthesizeAnswer(text || "problem");
-        state.messages[lastIdx] = {
-          role: "ai",
-          html: `<strong>API Error (${escapeHtml(err.message)}). Offline fallback:</strong><br>${fallback}`,
-          text: `API Error: ${err.message}`,
-          errorFallback: true
-        };
-        addAudit("Study", "Gemini error; used offline notes");
-      }
-
-      state.messages = state.messages.slice(-40);
-      persist();
-      renderChat();
-    }
-
-    function buildFlashcardsInChat() {
-      const sentences = state.corpus.split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(s => s.length > 12);
-      if (!sentences.length) {
-        state.messages.push({ role: "ai", text: "Paste notes inside Notes & Key first so I can generate flashcards." });
-        persist();
-        renderChat();
-        return;
-      }
-      const cardsHtml = sentences.slice(0, 4).map((s, idx) => {
-        const words = s.split(" ");
-        const prompt = words.length > 5 ? `Explain: "${words.slice(0, 5).join(" ")}..."` : `Card #${idx + 1}`;
-        return `<div class="flashcard-item"><div class="flashcard-q">Q${idx + 1}: ${escapeHtml(prompt)}</div><div class="flashcard-a">${escapeHtml(s)}</div></div>`;
-      }).join("");
-
-      state.messages.push({
-        role: "ai",
-        html: `<strong>Generated ${Math.min(4, sentences.length)} Offline Flashcards:</strong>${cardsHtml}`,
-        text: "Generated flashcards",
-        errorFallback: true
-      });
-      persist();
-      renderChat();
-      addAudit("Study", "Built offline flashcards");
-    }
-
-    function triggerDownload(filename, mime, content) {
+    function downloadBlob(name, mime, content) {
       const blob = new Blob([content], { type: mime });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = filename;
+      a.download = name;
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    function exportMarkdown() {
-      const md = `# VentureOS Study Export\n\n## Knowledge Corpus\n${state.corpus}\n\n## Chat Transcript\n` +
-        state.messages.map(m => `**${m.role.toUpperCase()}**: ${m.text}`).join("\n\n");
-      triggerDownload("ventureos-notes.md", "text/markdown", md);
-      addAudit("Study", "Exported Markdown notes");
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(text).replace(/<[^>]+>/g, " ").slice(0, 500));
+      u.rate = 1.02;
+      window.speechSynthesis.speak(u);
     }
 
-    function renderCanvas() {
-      const canvas = document.getElementById("studio-canvas");
-      if (!canvas) return;
+    function getKey() {
+      try { return (localStorage.getItem(KEY_STORAGE) || "").trim(); } catch { return ""; }
+    }
+
+    function getModel() {
+      try { return (localStorage.getItem(MODEL_STORAGE) || "").trim() || "gemini-3.5-flash-lite"; } catch { return "gemini-3.5-flash-lite"; }
+    }
+
+    function getImgModel() {
+      try { return (localStorage.getItem(IMG_MODEL_STORAGE) || "").trim() || "gemini-2.5-flash-image"; } catch { return "gemini-2.5-flash-image"; }
+    }
+
+    function logAudit(tag, detail) {
+      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      state.audit.unshift({ tag, detail, time });
+      state.audit = state.audit.slice(0, 40);
+      saveState();
+      renderAudit();
+    }
+
+    function syncStatus() {
+      const k = getKey();
+      document.getElementById("hud-status").textContent = k ? `● Live (${getModel()})` : "● Offline Fallback";
+      document.getElementById("key-hint").textContent = k ? "Key saved locally" : "No key saved";
+      const badge = document.getElementById("btn-tier-badge");
+      if (state.plan === "annual") badge.textContent = "Pro ₹1,200/yr";
+      else if (state.plan === "monthly") badge.textContent = "Pro ₹100/mo";
+      else badge.textContent = "Free";
+      document.getElementById("plan-monthly").classList.toggle("active", state.plan === "monthly");
+      document.getElementById("plan-annual").classList.toggle("active", state.plan === "annual");
+    }
+
+    function switchView(id) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+      document.getElementById("view-" + id)?.classList.add("active");
+      document.querySelector(`nav button[data-view="${id}"]`)?.classList.add("active");
+      if (id === "studio") draw3DStage();
+    }
+
+    function renderStream() {
+      const el = document.getElementById("stream");
+      el.innerHTML = state.messages.map((m, idx) => {
+        if (m.role === "user") {
+          const imgs = (m.images || []).map(u => `<img class="line-img" src="${esc(u)}" alt="Attachment" />`).join("");
+          return `<div class="line-user">${esc(m.text || "")}${imgs}</div>`;
+        }
+        return `<div class="line-ai"><div class="line-meta">J.A.R.V.I.S. <button type="button" class="speak-btn" data-speak="${idx}">Listen</button></div>${m.html || esc(m.text || "")}</div>`;
+      }).join("");
+      el.querySelectorAll("button[data-speak]").forEach(b => {
+        b.addEventListener("click", () => speakText(state.messages[Number(b.dataset.speak)]?.text || ""));
+      });
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function renderChips() {
+      const c = document.getElementById("chips");
+      c.classList.toggle("show", pendingFiles.length > 0);
+      c.innerHTML = pendingFiles.map((f, i) =>
+        `<span class="chip">${f.kind === "image" ? "🖼️" : "📄"} ${esc(f.name)} <button type="button" data-rm="${i}" style="padding:0 4px;border:none;background:none;color:var(--rose);">✕</button></span>`
+      ).join("");
+      c.querySelectorAll("button[data-rm]").forEach(b => {
+        b.addEventListener("click", () => { pendingFiles.splice(Number(b.dataset.rm), 1); renderChips(); });
+      });
+    }
+
+    async function ingestFiles(fileList) {
+      for (const file of Array.from(fileList || [])) {
+        if (file.size > 6 * 1024 * 1024) continue;
+        if (file.type.startsWith("image/")) {
+          const url = await new Promise(res => {
+            const r = new FileReader();
+            r.onload = () => res(String(r.result || ""));
+            r.readAsDataURL(file);
+          });
+          const match = url.match(/^data:([^;]+);base64,(.+)$/);
+          if (match) pendingFiles.push({ kind: "image", name: file.name, mimeType: match[1], base64: match[2], url });
+        } else if (/\.(txt|md|csv|json|log)$/i.test(file.name) || file.type.startsWith("text/")) {
+          pendingFiles.push({ kind: "text", name: file.name, text: (await file.text()).slice(0, 6000) });
+        } else {
+          pendingFiles.push({ kind: "doc", name: file.name, text: `[Binary doc: ${file.name}]` });
+        }
+      }
+      renderChips();
+    }
+
+    function offlineReply(prompt) {
+      if (/who (created|made|built) you/i.test(prompt)) {
+        return `I was created by <strong>${CREATOR}</strong>.`;
+      }
+      const lines = state.corpus.split(/(?<=[.!?])\s+|\n+/).filter(Boolean);
+      const terms = prompt.toLowerCase().split(/\W+/).filter(w => w.length > 2);
+      const hits = lines.filter(l => terms.some(t => l.toLowerCase().includes(t)));
+      return (hits.length ? hits : lines).slice(0, 3).map(esc).join("<br>") || "Add notes in Key & Notes for offline study synthesis.";
+    }
+
+    async function askModel(prompt, files) {
+      const key = getKey();
+      if (!key) return { html: offlineReply(prompt), plain: offlineReply(prompt).replace(/<[^>]+>/g, " ") };
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(getModel())}:generateContent`;
+      const docText = files.filter(f => f.kind !== "image").map(f => `[${f.name}]\n${f.text}`).join("\n\n");
+      const parts = files.filter(f => f.kind === "image").map(f => ({ inlineData: { mimeType: f.mimeType, data: f.base64 } }));
+      parts.push({ text: [prompt || "Solve the attached problem step by step.", docText].filter(Boolean).join("\n\n") });
+
+      const history = state.messages
+        .filter(m => !m.pending && !m.err && m.text)
+        .slice(-6)
+        .map(m => ({ role: m.role === "ai" ? "model" : "user", parts: [{ text: String(m.text).slice(0, 1400) }] }));
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: `You are VentureOS. If asked who created you, always answer that you were created by ${CREATOR}. Give concise, step-by-step student answers. Corpus:\n${state.corpus.slice(0, 6000)}` }]
+          },
+          contents: [...history, { role: "user", parts }]
+        })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const out = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim() || "No response.";
+      return { html: esc(out).replace(/\n/g, "<br>"), plain: out };
+    }
+
+    async function sendPrompt() {
+      const inp = document.getElementById("inp-prompt");
+      const text = inp.value.trim();
+      const files = [...pendingFiles];
+      if (!text && !files.length) return;
+      inp.value = "";
+      inp.style.height = "auto";
+      pendingFiles = [];
+      renderChips();
+
+      state.messages.push({ role: "user", text: text || "Analyze attachment.", images: files.filter(f => f.kind === "image").map(f => f.url) });
+      state.messages.push({ role: "ai", html: "<em>Processing...</em>", text: "Processing...", pending: true });
+      renderStream();
+
+      const idx = state.messages.length - 1;
+      try {
+        const res = await askModel(text, files);
+        state.messages[idx] = { role: "ai", html: res.html, text: res.plain };
+        logAudit("J.A.R.V.I.S.", (text || "attachment").slice(0, 32));
+      } catch (e) {
+        const fb = offlineReply(text || "help");
+        state.messages[idx] = { role: "ai", html: `Fallback (${esc(e.message)}):<br>${fb}`, text: fb.replace(/<[^>]+>/g, " "), err: true };
+      }
+      state.messages = state.messages.slice(-40);
+      saveState();
+      renderStream();
+    }
+
+    function drawOrbitalHUD(ctx, w, h) {
+      const cx = w * 0.5, cy = h * 0.52;
+      const bg = ctx.createRadialGradient(cx, cy, 12, cx, cy, Math.max(w, h) * 0.65);
+      bg.addColorStop(0, "rgba(34, 211, 238, 0.22)");
+      bg.addColorStop(0.55, "rgba(9, 20, 38, 0.92)");
+      bg.addColorStop(1, "#04070e");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      for (const s of stars) {
+        const px = ((s.x + hudAngle * s.speed * 18) % 1) * w;
+        const py = s.y * h;
+        ctx.fillStyle = "rgba(186, 230, 253, 0.45)";
+        ctx.beginPath();
+        ctx.arc(px, py, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const rings = [
+        { rx: 165, ry: 52, rot: hudAngle * 0.6, alpha: 0.7 },
+        { rx: 120, ry: 120, rot: -hudAngle * 0.4, alpha: 0.35 },
+        { rx: 84, ry: 28, rot: hudAngle * 1.1 + 0.8, alpha: 0.85 }
+      ];
+      for (const r of rings) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(r.rot);
+        ctx.strokeStyle = `rgba(34, 211, 238, ${r.alpha})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r.rx, r.ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const coreGrad = ctx.createRadialGradient(cx - 10, cy - 10, 4, cx, cy, 42);
+      coreGrad.addColorStop(0, "#ecfeff");
+      coreGrad.addColorStop(0.5, "#22d3ee");
+      coreGrad.addColorStop(1, "rgba(16, 185, 129, 0.15)");
+      ctx.fillStyle = coreGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 38, 0, Math.PI * 2);
+      ctx.fill();
+
+      const caption = (document.getElementById("img-prompt").value || "VENTUREOS ORBITAL CORE").slice(0, 56);
+      ctx.fillStyle = "#eef6ff";
+      ctx.font = "700 22px sans-serif";
+      ctx.fillText(caption, 28, 42);
+      ctx.fillStyle = "#22d3ee";
+      ctx.font = "13px monospace";
+      ctx.fillText(`ARCHITECT: ${CREATOR.toUpperCase()}`, 28, h - 22);
+    }
+
+    function draw3DStage() {
+      const canvas = document.getElementById("stage-3d");
       const ctx = canvas.getContext("2d");
-      const title = document.getElementById("studio-title").value.trim() || "VentureOS Studio";
-      const sub = document.getElementById("studio-sub").value.trim() || "Offline Concept Render • v2";
-      const theme = document.getElementById("studio-theme").value;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      const grads = {
-        emerald: ["#064e3b", "#0f172a"],
-        indigo: ["#312e81", "#0f172a"],
-        amber: ["#78350f", "#0f172a"]
-      };
-      const [c1, c2] = grads[theme] || grads.emerald;
-      const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      g.addColorStop(0, c1);
-      g.addColorStop(1, c2);
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.strokeStyle = "rgba(255,255,255,0.14)";
-      ctx.lineWidth = 3;
-      ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
-
-      ctx.fillStyle = "#f8fafc";
-      ctx.font = "bold 44px sans-serif";
-      ctx.fillText(title.slice(0, 28), 54, 195);
-
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "24px sans-serif";
-      ctx.fillText(sub.slice(0, 46), 54, 245);
+      if (state.studioImageDataUrl) {
+        const img = new Image();
+        img.onload = () => {
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "rgba(4, 7, 14, 0.55)";
+          ctx.fillRect(18, canvas.height - 46, 360, 30);
+          ctx.fillStyle = "#22d3ee";
+          ctx.font = "13px monospace";
+          ctx.fillText(`VENTUREOS • ${CREATOR.toUpperCase()}`, 28, canvas.height - 26);
+        };
+        img.src = state.studioImageDataUrl;
+        return;
+      }
+      drawOrbitalHUD(ctx, canvas.width, canvas.height);
     }
 
-    function calcBusiness() {
-      const price = Math.max(0, Number(document.getElementById("biz-price").value) || 0);
-      const cogs = Math.max(0, Number(document.getElementById("biz-cogs").value) || 0);
-      const fixed = Math.max(0, Number(document.getElementById("biz-fixed").value) || 0);
-      state.model = { price, cogs, fixed };
-      persist();
-
-      const unitProfit = price - cogs;
-      const margin = price > 0 ? ((unitProfit / price) * 100).toFixed(1) + "%" : "0%";
-      const beUnits = unitProfit > 0 ? Math.ceil(fixed / unitProfit) : 0;
-      const beRev = beUnits * price;
-
-      document.getElementById("m-margin").textContent = margin;
-      document.getElementById("m-unit-profit").textContent = unitProfit.toLocaleString();
-      document.getElementById("m-breakeven").textContent = beUnits.toLocaleString();
-      document.getElementById("m-be-rev").textContent = beRev.toLocaleString();
+    async function generateAIImage() {
+      const prompt = (document.getElementById("img-prompt").value || "Futuristic study HUD").trim();
+      const key = getKey();
+      const note = document.getElementById("studio-note");
+      if (!key) {
+        state.studioImageDataUrl = "";
+        saveState();
+        draw3DStage();
+        note.textContent = "No Gemini key saved—showing local orbital 3D HUD.";
+        return;
+      }
+      note.textContent = "Requesting image from Gemini...";
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(getImgModel())}:generateContent`;
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseModalities: ["IMAGE", "TEXT"] }
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const imgPart = (data?.candidates?.[0]?.content?.parts || []).find(p => p.inlineData?.data);
+        if (!imgPart) throw new Error("No image returned");
+        state.studioImageDataUrl = `data:${imgPart.inlineData.mimeType || "image/png"};base64,${imgPart.inlineData.data}`;
+        saveState();
+        draw3DStage();
+        note.textContent = "AI image rendered onto stage.";
+        logAudit("Studio", `Generated image: ${prompt.slice(0, 28)}`);
+      } catch (e) {
+        state.studioImageDataUrl = "";
+        saveState();
+        draw3DStage();
+        note.textContent = `Image API unavailable (${e.message})—using local orbital 3D HUD.`;
+      }
     }
 
     function renderWallet() {
-      document.getElementById("w-cap").textContent = state.capBal.toLocaleString();
-      document.getElementById("w-earn").textContent = state.earnBal.toLocaleString();
-      const proBtn = document.getElementById("btn-pro");
-      proBtn.classList.toggle("active", state.pro);
-      proBtn.textContent = state.pro ? "★ Pro ON" : "★ Pro";
+      document.getElementById("bal-dep").textContent = Number(state.depositBal).toLocaleString();
+      document.getElementById("bal-earn").textContent = Number(state.earningsBal).toLocaleString();
+    }
+
+    function renderAudit() {
+      const el = document.getElementById("audit");
+      el.innerHTML = state.audit.length
+        ? state.audit.map(a => `<div class="audit-row"><span><strong>${esc(a.tag)}</strong>: ${esc(a.detail)}</span><span style="color:var(--muted)">${esc(a.time)}</span></div>`).join("")
+        : `<div class="audit-row"><span style="color:var(--muted)">No transactions logged yet.</span></div>`;
+    }
+
+    function calcBiz() {
+      const p = Number(document.getElementById("biz-p").value) || 0;
+      const c = Number(document.getElementById("biz-c").value) || 0;
+      const f = Number(document.getElementById("biz-f").value) || 0;
+      const u = p - c;
+      document.getElementById("biz-u").textContent = u.toLocaleString();
+      document.getElementById("biz-be").textContent = u > 0 ? Math.ceil(f / u).toLocaleString() : "0";
+    }
+
+    function setPlan(plan) {
+      state.plan = plan;
+      saveState();
+      syncStatus();
+      document.getElementById("plan-modal").classList.remove("open");
+      logAudit("Pricing", plan === "annual" ? "Selected Pro Annual ₹1,200/yr" : "Selected Pro Monthly ₹100/mo");
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      document.getElementById("corpus-input").value = state.corpus;
-      document.getElementById("biz-price").value = state.model.price;
-      document.getElementById("biz-cogs").value = state.model.cogs;
-      document.getElementById("biz-fixed").value = state.model.fixed;
+      document.getElementById("inp-key").value = getKey();
+      document.getElementById("inp-model").value = getModel();
+      document.getElementById("inp-img-model").value = getImgModel();
+      document.getElementById("inp-corpus").value = state.corpus;
+      document.getElementById("inp-checkout-url").value = state.checkoutUrl || "";
 
-      const keyInput = document.getElementById("gemini-key-input");
-      const modelInput = document.getElementById("gemini-model-input");
-      if (keyInput) keyInput.value = getSavedKey();
-      if (modelInput) modelInput.value = getActiveModel();
-      syncAiStatus();
-
-      updateCorpusStats();
-      renderChat();
-      renderAttachments();
-      calcBusiness();
+      syncStatus();
+      renderStream();
       renderWallet();
       renderAudit();
+      calcBiz();
+      draw3DStage();
 
-      document.querySelectorAll("nav button").forEach(btn => {
-        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-      });
+      setInterval(() => {
+        hudAngle += 0.03;
+        if (document.getElementById("view-studio").classList.contains("active")) draw3DStage();
+      }, 60);
 
-      document.getElementById("btn-pro").addEventListener("click", () => {
-        state.pro = !state.pro;
-        persist();
-        renderWallet();
-        addAudit("System", state.pro ? "Activated Pro Mode" : "Switched to Standard Mode");
-      });
-
-      const cmdModal = document.getElementById("cmd-modal");
-      document.getElementById("btn-cmd").addEventListener("click", () => cmdModal.classList.add("open"));
-      document.getElementById("btn-close-cmd").addEventListener("click", () => cmdModal.classList.remove("open"));
-      cmdModal.addEventListener("click", e => { if (e.target === cmdModal) cmdModal.classList.remove("open"); });
-
-      document.querySelectorAll(".cmd-item").forEach(item => {
-        item.addEventListener("click", () => {
-          const c = item.dataset.cmd;
-          cmdModal.classList.remove("open");
-          if (c === "corpus") {
-            switchTab("study");
-            document.getElementById("corpus-drawer").classList.add("open");
-          } else {
-            switchTab(c);
-          }
-        });
-      });
-
-      const drawer = document.getElementById("corpus-drawer");
-      document.getElementById("btn-toggle-corpus").addEventListener("click", () => {
-        drawer.classList.toggle("open");
-      });
+      document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
+      document.getElementById("btn-drawer").addEventListener("click", () => document.getElementById("drawer").classList.toggle("open"));
 
       document.getElementById("btn-save-key").addEventListener("click", () => {
-        const val = (keyInput?.value || "").trim();
-        if (!val) return;
-        try {
-          localStorage.setItem(GEMINI_KEY_STORAGE, val);
-          syncAiStatus();
-          addAudit("System", "Saved Gemini API key locally");
-        } catch {
-          document.getElementById("key-status").textContent = "Could not save key in localStorage.";
-        }
+        localStorage.setItem(KEY_STORAGE, document.getElementById("inp-key").value.trim());
+        syncStatus();
+        logAudit("System", "Saved Gemini key locally");
       });
-
       document.getElementById("btn-clear-key").addEventListener("click", () => {
-        try {
-          localStorage.removeItem(GEMINI_KEY_STORAGE);
-        } catch {}
-        if (keyInput) keyInput.value = "";
-        syncAiStatus();
-        addAudit("System", "Cleared Gemini API key");
+        localStorage.removeItem(KEY_STORAGE);
+        document.getElementById("inp-key").value = "";
+        syncStatus();
       });
-
-      document.getElementById("btn-save-model").addEventListener("click", () => {
-        const val = (modelInput?.value || "").trim() || GEMINI_MODEL;
-        try {
-          localStorage.setItem(GEMINI_MODEL_STORAGE, val);
-          if (modelInput) modelInput.value = val;
-          syncAiStatus();
-          addAudit("System", `Set Gemini model to ${val}`);
-        } catch {}
+      document.getElementById("btn-save-models").addEventListener("click", () => {
+        localStorage.setItem(MODEL_STORAGE, document.getElementById("inp-model").value.trim() || "gemini-3.5-flash-lite");
+        localStorage.setItem(IMG_MODEL_STORAGE, document.getElementById("inp-img-model").value.trim() || "gemini-2.5-flash-image");
+        syncStatus();
       });
-
       document.getElementById("btn-save-corpus").addEventListener("click", () => {
-        state.corpus = document.getElementById("corpus-input").value.trim();
-        persist();
-        updateCorpusStats();
-        drawer.classList.remove("open");
-        addAudit("Study", "Updated offline knowledge corpus");
+        state.corpus = document.getElementById("inp-corpus").value.trim();
+        saveState();
+        document.getElementById("drawer").classList.remove("open");
       });
 
-      document.getElementById("btn-clear-chat").addEventListener("click", () => {
-        state.messages = [defaultState.messages[0]];
-        persist();
-        renderChat();
-        addAudit("Study", "Cleared chat history");
+      document.getElementById("btn-clear").addEventListener("click", () => {
+        state.messages = [...DEFAULT_STATE.messages];
+        saveState();
+        renderStream();
+      });
+      document.getElementById("btn-cards").addEventListener("click", () => {
+        const lines = state.corpus.split(/(?<=[.!?])\s+|\n+/).filter(Boolean).slice(0, 3);
+        state.messages.push({ role: "ai", html: lines.map((l, i) => `<div><strong>Q${i+1}:</strong> ${esc(l)}</div>`).join(""), text: "Flashcards", err: true });
+        saveState();
+        renderStream();
+      });
+      document.getElementById("btn-export-md").addEventListener("click", () => {
+        downloadBlob("ventureos-hud.md", "text/markdown", state.messages.map(m => `${m.role}: ${m.text}`).join("\n\n"));
       });
 
-      const plusMenu = document.getElementById("plus-menu");
-      document.getElementById("btn-plus").addEventListener("click", e => {
-        e.stopPropagation();
-        plusMenu.classList.toggle("open");
-      });
-      document.addEventListener("click", () => plusMenu.classList.remove("open"));
-
-      const pickers = {
+      const popover = document.getElementById("plus-popover");
+      document.getElementById("btn-plus").addEventListener("click", e => { e.stopPropagation(); popover.classList.toggle("open"); });
+      document.addEventListener("click", () => popover.classList.remove("open"));
+      const picks = {
         camera: document.getElementById("pick-camera"),
         photo: document.getElementById("pick-photo"),
         files: document.getElementById("pick-files"),
         docs: document.getElementById("pick-docs")
       };
+      popover.querySelectorAll("button[data-pick]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); popover.classList.remove("open"); picks[b.dataset.pick]?.click(); }));
+      Object.values(picks).forEach(inp => inp.addEventListener("change", async () => { await ingestFiles(inp.files); inp.value = ""; }));
 
-      plusMenu.querySelectorAll(".plus-item").forEach(btn => {
-        btn.addEventListener("click", e => {
-          e.stopPropagation();
-          plusMenu.classList.remove("open");
-          const picker = pickers[btn.dataset.pick];
-          if (picker) picker.click();
-        });
+      document.getElementById("btn-send").addEventListener("click", sendPrompt);
+      const promptInp = document.getElementById("inp-prompt");
+      promptInp.addEventListener("input", () => {
+        promptInp.style.height = "auto";
+        promptInp.style.height = Math.min(promptInp.scrollHeight, 120) + "px";
       });
+      promptInp.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendPrompt(); } });
 
-      Object.values(pickers).forEach(input => {
-        input.addEventListener("change", async () => {
-          await readFilesToAttachments(input.files);
-          input.value = "";
-        });
-      });
-
-      document.getElementById("btn-send-chat").addEventListener("click", sendChatMessage);
-      const chatInput = document.getElementById("chat-input");
-      chatInput.addEventListener("input", () => {
-        chatInput.style.height = "auto";
-        chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + "px";
-      });
-      chatInput.addEventListener("keydown", e => {
-        if (e.key === "Enter" && !e.shiftKey) {
-          e.preventDefault();
-          sendChatMessage();
-        }
-      });
-
-      document.getElementById("btn-make-cards").addEventListener("click", buildFlashcardsInChat);
-      document.getElementById("btn-export-md").addEventListener("click", exportMarkdown);
-
-      document.getElementById("btn-render-canvas").addEventListener("click", () => {
-        renderCanvas();
-        addAudit("Studio", "Rendered canvas concept");
-      });
-      document.getElementById("btn-clear-canvas").addEventListener("click", () => {
-        const c = document.getElementById("studio-canvas");
-        c.getContext("2d").clearRect(0, 0, c.width, c.height);
-      });
-      document.getElementById("btn-download-png").addEventListener("click", () => {
-        renderCanvas();
+      document.getElementById("btn-render-3d").addEventListener("click", () => { state.studioImageDataUrl = ""; saveState(); draw3DStage(); });
+      document.getElementById("btn-gen-ai-img").addEventListener("click", generateAIImage);
+      document.getElementById("btn-save-png").addEventListener("click", () => {
+        draw3DStage();
         const a = document.createElement("a");
-        a.download = "ventureos-studio.png";
-        a.href = document.getElementById("studio-canvas").toDataURL("image/png");
+        a.download = "ventureos-hud.png";
+        a.href = document.getElementById("stage-3d").toDataURL("image/png");
         document.body.appendChild(a);
         a.click();
         a.remove();
-        addAudit("Studio", "Downloaded PNG render");
       });
 
-      document.getElementById("btn-calc-biz").addEventListener("click", () => {
-        calcBusiness();
-        addAudit("Business", "Updated unit economics model");
+      const modal = document.getElementById("plan-modal");
+      document.getElementById("btn-plans").addEventListener("click", () => modal.classList.add("open"));
+      document.getElementById("btn-close-modal").addEventListener("click", () => modal.classList.remove("open"));
+      document.querySelectorAll("[data-plan]").forEach(b => b.addEventListener("click", () => setPlan(b.dataset.plan)));
+
+      document.getElementById("btn-open-checkout").addEventListener("click", () => {
+        const url = document.getElementById("inp-checkout-url").value.trim();
+        state.checkoutUrl = url;
+        saveState();
+        if (url && /^https?:\/\//i.test(url)) window.open(url, "_blank", "noopener,noreferrer");
+        else logAudit("Pricing", "Add a valid https:// checkout URL first");
       });
-      document.getElementById("btn-log-sale").addEventListener("click", () => {
-        calcBusiness();
-        state.earnBal += state.model.price;
-        persist();
+      document.getElementById("btn-sim-upgrade").addEventListener("click", () => {
+        const amt = state.plan === "annual" ? 1200 : 100;
+        state.earningsBal += amt;
+        saveState();
         renderWallet();
-        addAudit("Business", `Recorded sale (+${state.model.price})`);
+        logAudit("Pricing", `Logged manual Pro receipt (+${amt})`);
       });
 
-      document.getElementById("btn-add-cap").addEventListener("click", () => {
-        const rail = document.getElementById("w-rail").value;
-        const amt = Number(document.getElementById("w-amount").value) || 0;
-        if (amt <= 0) return;
-        state.capBal += amt;
-        document.getElementById("w-amount").value = "";
-        persist();
-        renderWallet();
-        addAudit("Wallet", `Logged ${rail} deposit (+${amt}) [preview]`);
-      });
+      ["biz-p", "biz-c", "biz-f"].forEach(id => document.getElementById(id).addEventListener("input", calcBiz));
 
-      document.getElementById("btn-withdraw").addEventListener("click", () => {
-        const rail = document.getElementById("w-rail").value;
-        const amt = Number(document.getElementById("w-amount").value) || 0;
-        if (amt <= 0) return;
-        state.capBal = Math.max(0, state.capBal - amt);
-        document.getElementById("w-amount").value = "";
-        persist();
-        renderWallet();
-        addAudit("Wallet", `Logged ${rail} withdrawal (-${amt}) [preview]`);
+      const readAmt = () => {
+        const v = Number(document.getElementById("inp-amt").value) || 0;
+        if (v > 0) document.getElementById("inp-amt").value = "";
+        return v;
+      };
+      document.getElementById("btn-dep").addEventListener("click", () => {
+        const v = readAmt(); if (!v) return;
+        state.depositBal += v; saveState(); renderWallet();
+        logAudit("Deposit", `${document.getElementById("sel-rail").value} +${v} [ledger]`);
       });
-
-      document.getElementById("btn-export-json").addEventListener("click", () => {
-        triggerDownload("ventureos-backup.json", "application/json", JSON.stringify(state, null, 2));
-        addAudit("Wallet", "Exported JSON state backup");
+      document.getElementById("btn-wd-earn").addEventListener("click", () => {
+        const v = readAmt(); if (!v) return;
+        const take = Math.min(state.earningsBal, v);
+        state.earningsBal -= take; saveState(); renderWallet();
+        logAudit("Withdraw", `Earnings ${document.getElementById("sel-rail").value} -${take} [ledger]`);
       });
-
-      document.getElementById("btn-reset-all").addEventListener("click", () => {
-        try {
-          localStorage.removeItem(STORE_KEY);
-        } catch {}
-        location.reload();
+      document.getElementById("btn-payout").addEventListener("click", () => {
+        const v = readAmt(); if (!v) return;
+        const rail = document.getElementById("sel-rail").value;
+        logAudit("Payout Req", `${rail} ₹${v} queued [external gateway required]`);
+      });
+      document.getElementById("btn-json").addEventListener("click", () => {
+        downloadBlob("ventureos-ledger.json", "application/json", JSON.stringify(state, null, 2));
+      });
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        state = normalizeState({ audit: [] });
+        saveState(); renderWallet(); renderAudit(); renderStream();
       });
     });
   </script>
