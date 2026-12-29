@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="description" content="VentureOS HUD v7 — Voice-enabled study HUD, 3D spatial studio, unit-economics simulator, and hosted checkout bridge by Tengring N Marak." />
-  <title>VentureOS — HUD v7</title>
+  <meta name="description" content="MARAK HUD v9 — Frontier-routed study HUD, SM-2 flashcards, 3D spatial studio, unit-economics simulator, and hosted checkout bridge by Tengring N Marak." />
+  <title>MARAK — HUD v9</title>
   <style>
     :root {
       --bg: #05080f;
@@ -19,259 +19,96 @@
       --header-h: 56px;
       --nav-h: 64px;
     }
-
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      background:
-        radial-gradient(circle at 50% -12%, rgba(34, 211, 238, 0.18), transparent 48%),
-        radial-gradient(circle at 85% 90%, rgba(16, 185, 129, 0.09), transparent 42%),
-        var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+      background: radial-gradient(circle at 50% -12%, rgba(34, 211, 238, 0.18), transparent 48%), radial-gradient(circle at 85% 90%, rgba(16, 185, 129, 0.09), transparent 42%), var(--bg);
+      color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-
     .hud-shell { display: flex; flex-direction: column; height: 100dvh; }
-
     header {
-      height: var(--header-h);
-      padding: 0 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--line);
-      background: rgba(5, 8, 15, 0.95);
-      backdrop-filter: blur(12px);
-      z-index: 40;
+      height: var(--header-h); padding: 0 14px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--line); background: rgba(5, 8, 15, 0.95); backdrop-filter: blur(12px); z-index: 40;
     }
-
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: 0.05em; font-size: 15px; }
     .pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
     .pulse.live { background: var(--emerald); box-shadow: 0 0 14px var(--emerald); }
     .tag { font-size: 10px; padding: 2px 7px; border-radius: 999px; border: 1px solid rgba(34, 211, 238, 0.35); color: var(--cyan); background: rgba(34, 211, 238, 0.08); }
     .hdr-actions { display: flex; gap: 6px; align-items: center; }
-
     button, select, input, textarea { font-family: inherit; }
     button {
-      cursor: pointer;
-      border: 1px solid var(--line);
-      background: rgba(16, 26, 44, 0.92);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 7px 11px;
-      font-size: 12px;
-      font-weight: 700;
-      touch-action: manipulation;
+      cursor: pointer; border: 1px solid var(--line); background: rgba(16, 26, 44, 0.92); color: var(--text);
+      border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 700; touch-action: manipulation;
     }
     button:active { transform: scale(0.97); }
     button.primary { background: var(--cyan); color: #04131c; border-color: var(--cyan); }
     button.emerald { background: var(--emerald); color: #042117; border-color: var(--emerald); }
     button.amber { background: var(--amber); color: #1b1102; border-color: var(--amber); }
     button.recording { background: var(--rose); color: #fff; border-color: var(--rose); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-
     main { flex: 1; overflow: hidden; position: relative; }
     .view { display: none; height: 100%; overflow-y: auto; padding: 14px 14px 24px; }
     .view.active { display: flex; flex-direction: column; }
     #view-hud { padding: 0; overflow: hidden; }
-
     .telemetry-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding: 8px 12px;
-      border-bottom: 1px solid var(--line);
-      background: rgba(8, 13, 24, 0.93);
-      font-size: 11px;
-      color: var(--muted);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 8px 12px; border-bottom: 1px solid var(--line); background: rgba(8, 13, 24, 0.93); font-size: 11px; color: var(--muted);
     }
-
+    .thread-bar {
+      display: flex; gap: 6px; align-items: center; overflow-x: auto; padding: 6px 12px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.14); background: rgba(6, 10, 19, 0.92);
+    }
+    .thread-bar button { white-space: nowrap; font-size: 11px; padding: 4px 9px; border-radius: 999px; }
+    .thread-bar button.active { border-color: var(--emerald); color: #a7f3d0; background: rgba(16, 185, 129, 0.14); }
     .voice-strip {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 7px 12px;
-      border-bottom: 1px solid rgba(16, 185, 129, 0.25);
-      background: rgba(16, 185, 129, 0.08);
-      font-size: 12px;
-      color: #a7f3d0;
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 7px 12px; border-bottom: 1px solid rgba(16, 185, 129, 0.25); background: rgba(16, 185, 129, 0.08); font-size: 12px; color: #a7f3d0;
     }
     .voice-strip.active { display: flex; }
-
     .drawer {
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--line);
-      background: var(--panel);
-      max-height: 58dvh;
-      overflow-y: auto;
+      display: none; flex-direction: column; gap: 8px; padding: 12px 14px;
+      border-bottom: 1px solid var(--line); background: var(--panel); max-height: 60dvh; overflow-y: auto;
     }
     .drawer.open { display: flex; }
-
-    .stream {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px 16px 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .line-user {
-      align-self: flex-end;
-      max-width: 86%;
-      color: var(--cyan);
-      font-size: 14px;
-      border-right: 2px solid var(--cyan);
-      padding-right: 12px;
-      text-align: right;
-    }
-
-    .line-ai {
-      align-self: flex-start;
-      max-width: 96%;
-      font-size: 15px;
-      line-height: 1.65;
-      color: var(--text);
-      border-left: 2px solid rgba(16, 185, 129, 0.78);
-      padding-left: 12px;
-    }
-
+    .stream { flex: 1; overflow-y: auto; padding: 16px 16px 22px; display: flex; flex-direction: column; gap: 16px; }
+    .line-user { align-self: flex-end; max-width: 86%; color: var(--cyan); font-size: 14px; border-right: 2px solid var(--cyan); padding-right: 12px; text-align: right; }
+    .line-ai { align-self: flex-start; max-width: 96%; font-size: 15px; line-height: 1.65; color: var(--text); border-left: 2px solid rgba(16, 185, 129, 0.78); padding-left: 12px; }
     .line-ai p { margin: 0 0 10px; }
     .line-ai p:last-child { margin-bottom: 0; }
-
-    .line-ai pre {
-      background: #04070e;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 10px;
-      overflow-x: auto;
-      font-size: 12px;
-      color: #bae6fd;
-    }
-
-    .line-ai code {
-      background: rgba(34, 211, 238, 0.12);
-      padding: 1px 5px;
-      border-radius: 5px;
-      font-size: 13px;
-    }
-
-    .line-meta {
-      font-size: 10px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--emerald);
-      margin-bottom: 4px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .speak-btn {
-      padding: 2px 7px;
-      font-size: 10px;
-      border-radius: 999px;
-      background: rgba(34, 211, 238, 0.12);
-      color: var(--cyan);
-    }
-
-    .line-img {
-      max-width: 240px;
-      max-height: 190px;
-      border-radius: 10px;
-      margin-top: 8px;
-      border: 1px solid var(--line);
-      display: block;
-    }
-
-    .quick-cmds {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding: 6px 12px;
-      border-top: 1px solid rgba(56, 189, 248, 0.14);
-      background: rgba(7, 12, 22, 0.9);
-    }
+    .line-ai pre { background: #04070e; border: 1px solid var(--line); border-radius: 10px; padding: 10px; overflow-x: auto; font-size: 12px; color: #bae6fd; }
+    .line-ai code { background: rgba(34, 211, 238, 0.12); padding: 1px 5px; border-radius: 5px; font-size: 13px; }
+    .line-meta { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--emerald); margin-bottom: 4px; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .speak-btn { padding: 2px 7px; font-size: 10px; border-radius: 999px; background: rgba(34, 211, 238, 0.12); color: var(--cyan); }
+    .line-img { max-width: 240px; max-height: 190px; border-radius: 10px; margin-top: 8px; border: 1px solid var(--line); display: block; }
+    .quick-cmds { display: flex; gap: 6px; overflow-x: auto; padding: 6px 12px; border-top: 1px solid rgba(56, 189, 248, 0.14); background: rgba(7, 12, 22, 0.9); }
     .quick-cmds button { white-space: nowrap; font-size: 11px; padding: 5px 9px; border-radius: 999px; }
-
-    .composer-wrap {
-      position: relative;
-      padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
-      border-top: 1px solid var(--line);
-      background: rgba(5, 8, 15, 0.97);
-    }
-
-    .plus-popover {
-      display: none;
-      position: absolute;
-      left: 12px;
-      bottom: calc(100% + 8px);
-      flex-direction: column;
-      gap: 4px;
-      min-width: 235px;
-      padding: 6px;
-      border-radius: 14px;
-      background: #0c1424;
-      border: 1px solid var(--line);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
-      z-index: 30;
-    }
+    .composer-wrap { position: relative; padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: rgba(5, 8, 15, 0.97); }
+    .plus-popover { display: none; position: absolute; left: 12px; bottom: calc(100% + 8px); flex-direction: column; gap: 4px; min-width: 235px; padding: 6px; border-radius: 14px; background: #0c1424; border: 1px solid var(--line); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75); z-index: 30; }
     .plus-popover.open { display: flex; }
-
     .chips { display: none; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
     .chips.show { display: flex; }
     .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; padding: 4px 10px; border-radius: 999px; background: rgba(34, 211, 238, 0.12); border: 1px solid var(--line); }
-
-    .composer {
-      display: flex;
-      align-items: flex-end;
-      gap: 8px;
-      padding: 6px 8px;
-      border-radius: 24px;
-      background: var(--panel);
-      border: 1px solid var(--line);
-    }
+    .composer { display: flex; align-items: flex-end; gap: 8px; padding: 6px 8px; border-radius: 24px; background: var(--panel); border: 1px solid var(--line); }
     .composer textarea { flex: 1; background: transparent; border: none; color: var(--text); outline: none; resize: none; font-size: 15px; line-height: 1.4; max-height: 120px; padding: 6px 4px; }
     .circle-btn { width: 38px; height: 38px; border-radius: 50%; padding: 0; display: grid; place-items: center; font-size: 16px; flex-shrink: 0; }
-
     .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 15px; margin-bottom: 12px; }
     label { display: block; margin: 10px 0 5px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
     input, select, textarea.field { width: 100%; background: #060a13; color: var(--text); border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; font-size: 14px; }
-
     canvas.stage { width: 100%; height: 290px; border-radius: 14px; border: 1px solid var(--line); background: #04070e; display: block; margin-top: 10px; touch-action: none; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .stat { background: #060a13; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
     .stat .k { font-size: 11px; color: var(--muted); }
     .stat .v { font-size: 19px; font-weight: 800; color: var(--cyan); margin-top: 4px; }
-
     .plan-card { border: 1px solid var(--line); border-radius: 14px; padding: 13px; background: #060a13; }
     .plan-card.active { border-color: var(--emerald); box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35); }
-
     .card-item { border: 1px solid var(--line); border-radius: 12px; padding: 11px; background: #060a13; margin-top: 8px; }
-    .card-item.mastered { border-color: rgba(16, 185, 129, 0.55); }
-
+    .card-item.due { border-color: rgba(245, 158, 11, 0.65); }
     .audit-row { display: flex; justify-content: space-between; gap: 10px; padding: 9px 4px; border-bottom: 1px solid rgba(56, 189, 248, 0.12); font-size: 12px; }
     .warn { font-size: 12px; line-height: 1.45; padding: 10px 12px; border-radius: 12px; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.38); color: #fde68a; margin-bottom: 10px; }
-
     nav { height: var(--nav-h); display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); background: rgba(5, 8, 15, 0.97); padding-bottom: env(safe-area-inset-bottom); z-index: 40; }
     nav button { border: none; border-top: 2px solid transparent; border-radius: 0; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; }
     nav button.active { color: var(--cyan); border-top-color: var(--cyan); background: rgba(34, 211, 238, 0.08); }
-
     .modal { display: none; position: fixed; inset: 0; background: rgba(3, 6, 12, 0.82); z-index: 100; padding: 24px 14px; align-items: center; justify-content: center; }
     .modal.open { display: flex; }
     .modal-box { width: 100%; max-width: 470px; background: #0c1424; border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
@@ -282,8 +119,8 @@
     <header>
       <div class="brand">
         <span id="hdr-pulse" class="pulse"></span>
-        <span>VENTURE<span style="color:var(--cyan)">OS</span></span>
-        <span class="tag">HUD v7</span>
+        <span>MA<span style="color:var(--cyan)">RAK</span></span>
+        <span class="tag">HUD v9</span>
       </div>
       <div class="hdr-actions">
         <button id="btn-plans" type="button">Pro Plans</button>
@@ -296,6 +133,11 @@
         <div class="telemetry-bar">
           <span id="hud-status">● Offline Engine</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <select id="sel-route" style="width:auto;padding:4px 8px;font-size:11px;border-radius:8px;">
+              <option value="auto">Route: Auto (Flash-Lite)</option>
+              <option value="frontier">Route: Frontier (Carbon)</option>
+              <option value="lite">Route: Lite (3.5 Flash-Lite)</option>
+            </select>
             <button id="btn-auto-voice" type="button">Auto-Voice: OFF</button>
             <button id="btn-drawer" type="button">Key &amp; Notes</button>
             <button id="btn-export-md" type="button">.MD</button>
@@ -303,9 +145,11 @@
           </div>
         </div>
 
+        <div id="thread-bar" class="thread-bar"></div>
+
         <div id="voice-strip" class="voice-strip">
           <span id="voice-status">Voice channel ready</span>
-          <button id="btn-stop-voice" type="button">Stop Voice</button>
+          <button id="btn-stop-voice" type="button">Stop</button>
         </div>
 
         <div id="drawer" class="drawer">
@@ -317,12 +161,12 @@
           </div>
           <div class="grid-2">
             <div>
-              <label>Text / Multimodal Model</label>
-              <input id="inp-model" type="text" placeholder="gemini-3.5-flash-lite" />
+              <label>Frontier Model Override</label>
+              <input id="inp-model" type="text" placeholder="gemini-4-carbon" />
             </div>
             <div>
               <label>Image Model (BYOK)</label>
-              <input id="inp-img-model" type="text" placeholder="gemini-3.1-flash-image" />
+              <input id="inp-img-model" type="text" placeholder="gemini-nano-banana-3" />
             </div>
           </div>
           <div class="grid-2">
@@ -340,9 +184,14 @@
             <button id="btn-verify-entitlement" type="button">Verify Entitlement</button>
             <span id="key-hint" style="font-size:11px;color:var(--muted);align-self:center;"></span>
           </div>
-          <label>Student Study Corpus</label>
+          <label>Student Study Corpus (Filterable)</label>
+          <input id="inp-corpus-filter" type="text" placeholder="Filter corpus lines by keyword..." />
           <textarea id="inp-corpus" class="field" rows="3" placeholder="Paste notes for offline synthesis & context..."></textarea>
-          <button id="btn-save-corpus" type="button" class="emerald">Save Corpus</button>
+          <div class="grid-2">
+            <button id="btn-save-corpus" type="button" class="emerald">Save Corpus</button>
+            <button id="btn-import-json" type="button">Import Backup JSON</button>
+          </div>
+          <input id="pick-backup-json" type="file" accept=".json,application/json" hidden />
         </div>
 
         <div id="stream" class="stream"></div>
@@ -352,13 +201,13 @@
           <button type="button" data-cmd="Write a short story in paragraphs">Story Mode</button>
           <button type="button" data-cmd="Make 3 numbered question and answer items from my corpus">Q&amp;A Numbers</button>
           <button type="button" data-cmd="open studio">3D Studio</button>
-          <button type="button" data-cmd="open cards">Flashcards</button>
+          <button type="button" data-cmd="open cards">SM-2 Cards</button>
           <button type="button" data-cmd="Who created you?">Creator Check</button>
         </div>
 
         <div class="composer-wrap">
           <div id="plus-popover" class="plus-popover">
-            <button type="button" data-pick="camera">📷 Camera (Solve Problem)</button>
+            <button type="button" data-pick="camera">📷 Camera (Auto-Compressed)</button>
             <button type="button" data-pick="photo">🖼️ Photo Library</button>
             <button type="button" data-pick="files">📁 Files</button>
             <button type="button" data-pick="docs">📄 Documents (.txt, .md, .csv, .json)</button>
@@ -382,7 +231,7 @@
         <div class="panel">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <strong>3D Spatial HUD &amp; Image Forge</strong>
-            <span class="tag">CANVAS 3D PRO</span>
+            <span class="tag">CANVAS 3D v9</span>
           </div>
           <label>Prompt / Telemetry Label</label>
           <input id="img-prompt" type="text" placeholder="e.g. Microeconomics Elasticity & Orbital Telemetry" />
@@ -398,7 +247,7 @@
           </div>
           <canvas id="stage-3d" class="stage" width="960" height="520"></canvas>
           <div id="studio-note" style="font-size:12px;color:var(--muted);margin-top:8px;">
-            Drag across the 3D stage to tilt. If Gemini returns HTTP 429, a cooldown timer prevents spam and Spatial HUD stays active.
+            Drag across the 3D stage to tilt. Uses 60s HTTP 429 cooldown and falls back cleanly to Spatial HUD.
           </div>
         </div>
       </section>
@@ -406,8 +255,8 @@
       <section id="view-cards" class="view">
         <div class="panel">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong>Active Recall Flashcard Deck</strong>
-            <span id="cards-stats" class="tag">0 / 0 Mastered</span>
+            <strong>SM-2 Spaced Repetition Deck</strong>
+            <span id="cards-stats" class="tag">0 Due</span>
           </div>
           <label>Topic / Question</label>
           <input id="card-q" type="text" placeholder="e.g. Price elasticity of demand formula?" />
@@ -437,15 +286,14 @@
             </div>
           </div>
           <label>Monthly Hosted Checkout URL (₹100)</label>
-          <input id="inp-checkout-monthly" type="text" placeholder="https://pages.razorpay.com/ventureos-monthly" />
+          <input id="inp-checkout-monthly" type="text" placeholder="https://pages.razorpay.com/marak-monthly" />
           <label>Annual Hosted Checkout URL (₹1,200)</label>
-          <input id="inp-checkout-annual" type="text" placeholder="https://pages.razorpay.com/ventureos-annual" />
+          <input id="inp-checkout-annual" type="text" placeholder="https://pages.razorpay.com/marak-annual" />
           <div style="display:flex;gap:8px;margin-top:10px;">
             <button id="btn-open-checkout" type="button" class="amber" style="flex:1;">Open Active Plan Checkout</button>
             <button id="btn-sim-upgrade" type="button" style="flex:1;">Log Unverified Receipt</button>
           </div>
         </div>
-
         <div class="panel">
           <strong>Break-Even Simulator</strong>
           <div class="grid-3">
@@ -488,7 +336,6 @@
             <button id="btn-reset" type="button">Reset Ledger Only</button>
           </div>
         </div>
-
         <div class="panel">
           <strong>Ledger &amp; Payout Audit</strong>
           <div id="audit"></div>
@@ -512,7 +359,7 @@
         <button id="btn-close-modal" type="button">✕</button>
       </div>
       <p style="font-size:13px;color:var(--muted);line-height:1.5;">
-        Monthly: <strong>₹100/mo</strong> • Annual: <strong>₹1,200/yr</strong>. Use <strong>Open Active Plan Checkout</strong> for real payments; manual receipts are marked unverified in client storage.
+        Monthly: <strong>₹100/mo</strong> • Annual: <strong>₹1,200/yr</strong>. Real entitlements require server/webhook verification.
       </p>
       <div class="grid-2">
         <button type="button" class="primary" data-plan="monthly">Choose ₹100/mo</button>
@@ -522,47 +369,58 @@
   </div>
 
   <script>
+    const BRAND = "MARAK";
     const CREATOR = "Tengring N Marak";
-    const STATE_KEY = "ventureos_hud_v7";
-    const KEY_STORAGE = "ventureos_gemini_key";
-    const MODEL_STORAGE = "ventureos_gemini_model";
-    const IMG_MODEL_STORAGE = "ventureos_gemini_img_model";
-    const VOICE_RATE_STORAGE = "ventureos_voice_rate";
-    const VERIFY_URL_STORAGE = "ventureos_verify_url";
+    const STATE_KEY = "marak_hud_v9";
+    const KEY_STORAGE = "marak_gemini_key";
+    const MODEL_STORAGE = "marak_gemini_frontier_model";
+    const IMG_MODEL_STORAGE = "marak_gemini_img_model";
+    const VOICE_RATE_STORAGE = "marak_voice_rate";
+    const VERIFY_URL_STORAGE = "marak_verify_url";
+
+    const DAY_MS = 86400000;
+    const DEFAULT_THREADS = [
+      { id: "study", title: "Study HUD", messages: [{ role: "ai", text: "MARAK HUD v9 online. Stories use paragraphs; Q&A uses numbers." }] },
+      { id: "song", title: "Lyrics Lab", messages: [{ role: "ai", text: "Lyrics Lab ready. Simple conversational lines, no nature clichés." }] },
+      { id: "biz", title: "MARAK Ops", messages: [{ role: "ai", text: "MARAK Ops ready. Model routing: Auto (Flash-Lite) / Frontier (Carbon)." }] }
+    ];
 
     const DEFAULT_STATE = {
-      plan: "free",
-      verifiedPro: false,
-      autoVoice: false,
-      checkoutMonthly: "",
-      checkoutAnnual: "",
+      plan: "free", verifiedPro: false, autoVoice: false, routeMode: "auto",
+      checkoutMonthly: "", checkoutAnnual: "",
       corpus: "Active recall and spaced repetition outperform passive rereading. Architect: Tengring N Marak.",
-      cards: [
-        { q: "What is opportunity cost?", a: "The value of the next best alternative forgone." }
-      ],
-      messages: [
-        { role: "ai", text: "VentureOS HUD v7 online. Ask for a story in paragraphs, numbered Q&A, or tap Mic." }
-      ],
-      depositBal: 500,
-      earningsBal: 1200,
-      audit: [],
-      studioImageDataUrl: ""
+      activeThread: "study",
+      threads: DEFAULT_THREADS,
+      cards: [{ q: "What is opportunity cost?", a: "The value of the next best alternative forgone.", ease: 2.5, interval: 1, reps: 0, dueAt: 0 }],
+      depositBal: 500, earningsBal: 1200, audit: [], studioImageDataUrl: ""
     };
 
     function normalizeState(raw) {
       const s = raw && typeof raw === "object" ? raw : {};
+      const threads = Array.isArray(s.threads) && s.threads.length
+        ? s.threads.slice(0, 8).map(t => ({
+            id: String(t.id || "t"),
+            title: String(t.title || "Thread").slice(0, 24),
+            messages: Array.isArray(t.messages) && t.messages.length ? t.messages.slice(-50) : [{ role: "ai", text: "Thread ready." }]
+          }))
+        : DEFAULT_THREADS.map(t => ({ ...t, messages: [...t.messages] }));
+      const activeThread = threads.some(t => t.id === s.activeThread) ? s.activeThread : threads[0].id;
       return {
         plan: ["free", "monthly", "annual"].includes(s.plan) ? s.plan : "free",
         verifiedPro: Boolean(s.verifiedPro),
         autoVoice: Boolean(s.autoVoice),
+        routeMode: ["auto", "frontier", "lite"].includes(s.routeMode) ? s.routeMode : "auto",
         checkoutMonthly: typeof s.checkoutMonthly === "string" ? s.checkoutMonthly : "",
         checkoutAnnual: typeof s.checkoutAnnual === "string" ? s.checkoutAnnual : "",
         corpus: typeof s.corpus === "string" ? s.corpus : DEFAULT_STATE.corpus,
-        cards: Array.isArray(s.cards) ? s.cards.filter(c => c && c.q && c.a).slice(0, 100) : [...DEFAULT_STATE.cards],
-        messages: Array.isArray(s.messages) && s.messages.length ? s.messages : [...DEFAULT_STATE.messages],
+        activeThread, threads,
+        cards: Array.isArray(s.cards) ? s.cards.filter(c => c && c.q && c.a).slice(0, 150).map(c => ({
+          q: String(c.q), a: String(c.a),
+          ease: Number(c.ease) || 2.5, interval: Number(c.interval) || 1, reps: Number(c.reps) || 0, dueAt: Number(c.dueAt) || 0
+        })) : [...DEFAULT_STATE.cards],
         depositBal: Number.isFinite(Number(s.depositBal)) ? Number(s.depositBal) : DEFAULT_STATE.depositBal,
         earningsBal: Number.isFinite(Number(s.earningsBal)) ? Number(s.earningsBal) : DEFAULT_STATE.earningsBal,
-        audit: Array.isArray(s.audit) ? s.audit : [],
+        audit: Array.isArray(s.audit) ? s.audit.slice(0, 60) : [],
         studioImageDataUrl: typeof s.studioImageDataUrl === "string" ? s.studioImageDataUrl : ""
       };
     }
@@ -572,124 +430,108 @@
       catch { return normalizeState(null); }
     })();
 
-    let pendingFiles = [];
-    let hudAngle = 0;
-    let tiltX = 0.28;
-    let tiltY = 0;
-    let orbitEnabled = true;
-    let dragging = false;
-    let lastPtr = { x: 0, y: 0 };
-    let recognition = null;
-    let listening = false;
-    let speaking = false;
-    let cooldownUntil = 0;
+    let pendingFiles = [], hudAngle = 0, tiltX = 0.28, tiltY = 0, orbitEnabled = true, dragging = false, lastPtr = { x: 0, y: 0 };
+    let recognition = null, listening = false, speaking = false, cooldownUntil = 0, activeController = null;
+    const particles = Array.from({ length: 84 }, (_, i) => ({ x: Math.cos((i * 2.39996) % (Math.PI * 2)) * (42 + (i % 9) * 18), y: ((i % 7) - 3) * 20, z: Math.sin((i * 2.39996) % (Math.PI * 2)) * (42 + (i % 9) * 18) }));
 
-    const particles = Array.from({ length: 84 }, (_, i) => {
-      const theta = (i * 2.39996) % (Math.PI * 2);
-      const r = 42 + (i % 9) * 18;
-      return { x: Math.cos(theta) * r, y: ((i % 7) - 3) * 20, z: Math.sin(theta) * r };
-    });
+    function saveState() { try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch {} }
+    function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+    function currentThread() { return state.threads.find(t => t.id === state.activeThread) || state.threads[0]; }
+    function getKey() { try { return (localStorage.getItem(KEY_STORAGE) || "").trim(); } catch { return ""; } }
+    function getFrontierModel() { try { return (localStorage.getItem(MODEL_STORAGE) || "").trim() || "gemini-4-carbon"; } catch { return "gemini-4-carbon"; } }
+    function getImgModel() { try { return (localStorage.getItem(IMG_MODEL_STORAGE) || "").trim() || "gemini-nano-banana-3"; } catch { return "gemini-nano-banana-3"; } }
+    function getVoiceRate() { try { const v = Number(localStorage.getItem(VOICE_RATE_STORAGE)); return Number.isFinite(v) && v >= 0.7 && v <= 1.4 ? v : 1.02; } catch { return 1.02; } }
+    function getVerifyUrl() { try { return (localStorage.getItem(VERIFY_URL_STORAGE) || "").trim(); } catch { return ""; } }
 
-    function saveState() {
-      try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch {}
-    }
-
-    function esc(s) {
-      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-    }
-
-    function formatRichText(text) {
-      const parts = String(text).split(/(```[\s\S]*?```)/g);
-      return parts.map(part => {
-        if (part.startsWith("```") && part.endsWith("```")) {
-          const code = part.slice(3, -3).replace(/^[a-zA-Z0-9_-]+\n/, "");
-          return `<pre><code>${esc(code)}</code></pre>`;
-        }
-        const blocks = part.trim().split(/\n\s*\n/).filter(Boolean);
-        return blocks.map(blk => {
-          const formatted = esc(blk)
-            .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-            .replace(/`([^`]+)`/g, "<code>$1</code>")
-            .replace(/\n/g, "<br>");
-          return `<p>${formatted}</p>`;
-        }).join("");
-      }).join("");
+    function resolveModel(prompt) {
+      if (state.routeMode === "lite") return "gemini-3.5-flash-lite";
+      if (state.routeMode === "frontier") return getFrontierModel();
+      const needsHeavyReasoning = /\b(prove|derive|architecture|debug|refactor|compare|contract)\b/i.test(prompt);
+      return needsHeavyReasoning ? getFrontierModel() : "gemini-3.5-flash-lite";
     }
 
     function detectFormatMode(prompt) {
       const q = String(prompt || "").toLowerCase();
-      if (/\b(q\s*&\s*a|question\s*(and|&)\s*answer|questions|quiz|numbered|list|steps|bullet)\b/.test(q) && !/\b(story|tale|fiction|novel|paragraph)\b/.test(q)) {
-        return "numbered_qa";
-      }
-      if (/\b(story|tale|poem|essay|paragraph|narrative|write about)\b/.test(q)) {
-        return "paragraph_story";
-      }
+      if (/\b(q\s*&\s*a|question\s*(and|&)\s*answer|questions|quiz|numbered|list|steps|bullet)\b/.test(q) && !/\b(story|tale|fiction|novel|paragraph)\b/.test(q)) return "numbered_qa";
+      if (/\b(story|tale|poem|essay|paragraph|narrative|write about)\b/.test(q)) return "paragraph_story";
       return "adaptive";
+    }
+
+    function enforceModeOutput(text, mode) {
+      let out = String(text || "").replace(/\*\s*\*/g, "**").trim();
+      if (mode === "paragraph_story") {
+        out = out.replace(/^\s*(?:\d+[.)]\s*|[-*•]\s*|(?:step\s*\d+\s*[:.-]?)\s*)/gim, "").replace(/\n{3,}/g, "\n\n");
+      }
+      return out;
+    }
+
+    function formatRichText(text) {
+      return String(text).split(/(```[\s\S]*?```)/g).map(part => {
+        if (part.startsWith("```") && part.endsWith("```")) {
+          return `<pre><code>${esc(part.slice(3, -3).replace(/^[a-zA-Z0-9_-]+\n/, ""))}</code></pre>`;
+        }
+        return part.trim().split(/\n\s*\n/).filter(Boolean).map(blk =>
+          `<p>${esc(blk).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\n/g, "<br>")}</p>`
+        ).join("");
+      }).join("");
     }
 
     function downloadBlob(name, mime, content) {
       const blob = new Blob([content], { type: mime });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = name;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    function getKey() {
-      try { return (localStorage.getItem(KEY_STORAGE) || "").trim(); } catch { return ""; }
-    }
-    function getModel() {
-      try { return (localStorage.getItem(MODEL_STORAGE) || "").trim() || "gemini-3.5-flash-lite"; } catch { return "gemini-3.5-flash-lite"; }
-    }
-    function getImgModel() {
-      try { return (localStorage.getItem(IMG_MODEL_STORAGE) || "").trim() || "gemini-3.1-flash-image"; } catch { return "gemini-3.1-flash-image"; }
-    }
-    function getVoiceRate() {
-      try { const v = Number(localStorage.getItem(VOICE_RATE_STORAGE)); return Number.isFinite(v) && v >= 0.7 && v <= 1.4 ? v : 1.02; } catch { return 1.02; }
-    }
-    function getVerifyUrl() {
-      try { return (localStorage.getItem(VERIFY_URL_STORAGE) || "").trim(); } catch { return ""; }
+    function logAudit(tag, detail) {
+      state.audit.unshift({ tag, detail, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+      state.audit = state.audit.slice(0, 60);
+      saveState(); renderAudit();
     }
 
-    function logAudit(tag, detail) {
-      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      state.audit.unshift({ tag, detail, time });
-      state.audit = state.audit.slice(0, 50);
-      saveState();
-      renderAudit();
+    async function compressImageFile(file) {
+      const url = await new Promise(res => { const r = new FileReader(); r.onload = () => res(String(r.result || "")); r.readAsDataURL(file); });
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+      const maxDim = 1280;
+      const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.width * scale));
+      c.height = Math.max(1, Math.round(img.height * scale));
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      const outUrl = c.toDataURL("image/jpeg", 0.82);
+      const match = outUrl.match(/^data:([^;]+);base64,(.+)$/);
+      return match ? { kind: "image", name: file.name, mimeType: match[1], base64: match[2], url: outUrl } : null;
+    }
+
+    async function ingestFiles(fileList) {
+      for (const file of Array.from(fileList || [])) {
+        if (file.size > 10 * 1024 * 1024) continue;
+        if (file.type.startsWith("image/")) {
+          try { const item = await compressImageFile(file); if (item) pendingFiles.push(item); } catch {}
+        } else {
+          pendingFiles.push({ kind: "text", name: file.name, text: (await file.text()).slice(0, 6000) });
+        }
+      }
+      renderChips();
     }
 
     function updateVoiceBar(interim = "") {
-      const strip = document.getElementById("voice-strip");
-      const status = document.getElementById("voice-status");
-      const pulse = document.getElementById("hdr-pulse");
-      const micBtn = document.getElementById("btn-mic");
-      micBtn.classList.toggle("recording", listening);
-      pulse.classList.toggle("live", listening || speaking);
-
-      if (listening) {
-        strip.classList.add("active");
-        status.textContent = interim ? `Hearing: "${interim}"` : "Listening for voice command or question...";
-      } else if (speaking) {
-        strip.classList.add("active");
-        status.textContent = "Speaking VentureOS reply...";
-      } else {
-        strip.classList.remove("active");
-      }
+      const strip = document.getElementById("voice-strip"), status = document.getElementById("voice-status"), pulse = document.getElementById("hdr-pulse");
+      document.getElementById("btn-mic").classList.toggle("recording", listening);
+      pulse.classList.toggle("live", listening || speaking || Boolean(activeController));
+      if (listening) { strip.classList.add("active"); status.textContent = interim ? `Hearing: "${interim}"` : "Listening..."; }
+      else if (activeController) { strip.classList.add("active"); status.textContent = "Streaming Gemini request..."; }
+      else if (speaking) { strip.classList.add("active"); status.textContent = "Speaking reply..."; }
+      else strip.classList.remove("active");
       document.getElementById("btn-auto-voice").textContent = `Auto-Voice: ${state.autoVoice ? "ON" : "OFF"}`;
     }
 
     function stopVoice() {
-      listening = false;
-      speaking = false;
+      listening = false; speaking = false;
       try { recognition?.stop(); } catch {}
-      if ("speechSynthesis" in window) {
-        try { window.speechSynthesis.cancel(); } catch {}
-      }
+      if (activeController) { try { activeController.abort(); } catch {} activeController = null; }
+      if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch {} }
       updateVoiceBar();
     }
 
@@ -708,80 +550,64 @@
     function handleVoiceCommand(text) {
       const q = text.trim().toLowerCase();
       if (/^(open|switch to|go to)\s+(3d|studio)/.test(q)) { switchView("studio"); return "Switched to 3D Studio."; }
-      if (/^(open|switch to|go to)\s+(cards|flashcards)/.test(q)) { switchView("cards"); return "Switched to Flashcards."; }
+      if (/^(open|switch to|go to)\s+(cards|flashcards)/.test(q)) { switchView("cards"); return "Switched to SM-2 Cards."; }
       if (/^(open|switch to|go to)\s+(pro biz|business|pricing)/.test(q)) { switchView("business"); return "Switched to Pro Biz."; }
       if (/^(open|switch to|go to)\s+wallet/.test(q)) { switchView("wallet"); return "Switched to Wallet."; }
-      if (/^clear(\s+chat)?$/.test(q)) {
-        state.messages = [...DEFAULT_STATE.messages];
-        saveState();
-        renderStream();
-        return "Cleared HUD stream.";
-      }
+      if (/^clear(\s+chat)?$/.test(q)) { currentThread().messages = [{ role: "ai", text: "Thread cleared." }]; saveState(); renderStream(); return "Cleared thread."; }
       return null;
     }
 
     function appendNavConfirmation(cmd, navReply) {
-      state.messages.push({ role: "user", text: cmd });
-      state.messages.push({ role: "ai", text: navReply, html: `<p>${esc(navReply)}</p>` });
-      state.messages = state.messages.slice(-50);
-      saveState();
-      renderStream();
+      const t = currentThread();
+      t.messages.push({ role: "user", text: cmd }, { role: "ai", text: navReply, html: `<p>${esc(navReply)}</p>` });
+      t.messages = t.messages.slice(-50);
+      saveState(); renderStream();
       if (state.autoVoice) speakText(navReply);
     }
 
     function toggleVoiceInput() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        logAudit("Voice", "SpeechRecognition unsupported in this browser");
-        return;
-      }
+      if (!SR) { logAudit("Voice", "SpeechRecognition unsupported"); return; }
       if (listening) { stopVoice(); return; }
       stopVoice();
-      recognition = new SR();
-      recognition.lang = "en-IN";
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 1;
-      listening = true;
-      updateVoiceBar();
-
+      recognition = new SR(); recognition.lang = "en-IN"; recognition.interimResults = true; listening = true; updateVoiceBar();
       let finalTranscript = "";
       recognition.onresult = e => {
         let interim = "";
         for (let i = e.resultIndex; i < e.results.length; i++) {
-          const t = e.results[i][0]?.transcript || "";
-          if (e.results[i].isFinal) finalTranscript += t;
-          else interim += t;
+          const tx = e.results[i][0]?.transcript || "";
+          if (e.results[i].isFinal) finalTranscript += tx; else interim += tx;
         }
         updateVoiceBar(interim || finalTranscript);
       };
       recognition.onerror = () => { listening = false; updateVoiceBar(); };
       recognition.onend = () => {
-        listening = false;
-        updateVoiceBar();
-        const cmd = finalTranscript.trim();
-        if (!cmd) return;
+        listening = false; updateVoiceBar();
+        const cmd = finalTranscript.trim(); if (!cmd) return;
         const navReply = handleVoiceCommand(cmd);
         if (navReply) { appendNavConfirmation(cmd, navReply); return; }
-        const inp = document.getElementById("inp-prompt");
-        inp.value = cmd;
-        inp.dispatchEvent(new Event("input"));
-        sendPrompt();
+        const inp = document.getElementById("inp-prompt"); inp.value = cmd; inp.dispatchEvent(new Event("input")); sendPrompt();
       };
       recognition.start();
     }
 
     function syncStatus() {
       const k = getKey();
-      document.getElementById("hud-status").textContent = k ? `● Live (${getModel()})` : "● Offline Engine";
+      document.getElementById("sel-route").value = state.routeMode;
+      document.getElementById("hud-status").textContent = k ? `● Live (${state.routeMode.toUpperCase()})` : "● Offline Engine";
       document.getElementById("key-hint").textContent = k ? "BYOK saved locally" : "No key saved";
       const badge = document.getElementById("btn-tier-badge");
       const vTag = state.verifiedPro ? "✓ " : "Preview ";
-      if (state.plan === "annual") badge.textContent = `${vTag}₹1,200/yr`;
-      else if (state.plan === "monthly") badge.textContent = `${vTag}₹100/mo`;
-      else badge.textContent = "Free";
+      badge.textContent = state.plan === "annual" ? `${vTag}₹1,200/yr` : state.plan === "monthly" ? `${vTag}₹100/mo` : "Free";
       document.getElementById("plan-monthly").classList.toggle("active", state.plan === "monthly");
       document.getElementById("plan-annual").classList.toggle("active", state.plan === "annual");
-      updateVoiceBar();
+      renderThreads(); updateVoiceBar();
+    }
+
+    function renderThreads() {
+      const bar = document.getElementById("thread-bar");
+      bar.innerHTML = state.threads.map(t => `<button type="button" class="${t.id === state.activeThread ? "active" : ""}" data-thread="${esc(t.id)}">${esc(t.title)}</button>`).join("");
+      bar.querySelectorAll("[data-thread]").forEach(b => b.addEventListener("click", () => { state.activeThread = b.dataset.thread; saveState(); renderThreads(); renderStream(); }));
     }
 
     function switchView(id) {
@@ -794,169 +620,99 @@
     }
 
     function renderStream() {
+      const msgs = currentThread().messages;
       const el = document.getElementById("stream");
-      el.innerHTML = state.messages.map((m, idx) => {
+      el.innerHTML = msgs.map((m, idx) => {
         if (m.role === "user") {
           const imgs = (m.images || []).map(u => `<img class="line-img" src="${esc(u)}" alt="Attachment" />`).join("");
           return `<div class="line-user">${esc(m.text || "")}${imgs}</div>`;
         }
-        return `<div class="line-ai"><div class="line-meta">VentureOS <button type="button" class="speak-btn" data-speak="${idx}">Listen</button></div>${m.html || formatRichText(m.text || "")}</div>`;
+        return `<div class="line-ai"><div class="line-meta">${BRAND}${m.model ? ` · ${esc(m.model)}` : ""} <button type="button" class="speak-btn" data-speak="${idx}">Listen</button></div>${m.html || formatRichText(m.text || "")}</div>`;
       }).join("");
-      el.querySelectorAll("button[data-speak]").forEach(b => {
-        b.addEventListener("click", () => speakText(state.messages[Number(b.dataset.speak)]?.text || ""));
-      });
+      el.querySelectorAll("button[data-speak]").forEach(b => b.addEventListener("click", () => speakText(msgs[Number(b.dataset.speak)]?.text || "")));
       el.scrollTop = el.scrollHeight;
     }
 
     function renderChips() {
       const c = document.getElementById("chips");
       c.classList.toggle("show", pendingFiles.length > 0);
-      c.innerHTML = pendingFiles.map((f, i) =>
-        `<span class="chip">${f.kind === "image" ? "🖼️" : "📄"} ${esc(f.name)} <button type="button" data-rm="${i}" style="padding:0 4px;border:none;background:none;color:var(--rose);">✕</button></span>`
-      ).join("");
-      c.querySelectorAll("button[data-rm]").forEach(b => {
-        b.addEventListener("click", () => { pendingFiles.splice(Number(b.dataset.rm), 1); renderChips(); });
-      });
-    }
-
-    async function ingestFiles(fileList) {
-      for (const file of Array.from(fileList || [])) {
-        if (file.size > 6 * 1024 * 1024) continue;
-        if (file.type.startsWith("image/")) {
-          const url = await new Promise(res => {
-            const r = new FileReader();
-            r.onload = () => res(String(r.result || ""));
-            r.readAsDataURL(file);
-          });
-          const match = url.match(/^data:([^;]+);base64,(.+)$/);
-          if (match) pendingFiles.push({ kind: "image", name: file.name, mimeType: match[1], base64: match[2], url });
-        } else {
-          pendingFiles.push({ kind: "text", name: file.name, text: (await file.text()).slice(0, 6000) });
-        }
-      }
-      renderChips();
+      c.innerHTML = pendingFiles.map((f, i) => `<span class="chip">${f.kind === "image" ? "🖼️" : "📄"} ${esc(f.name)} <button type="button" data-rm="${i}" style="padding:0 4px;border:none;background:none;color:var(--rose);">✕</button></span>`).join("");
+      c.querySelectorAll("button[data-rm]").forEach(b => b.addEventListener("click", () => { pendingFiles.splice(Number(b.dataset.rm), 1); renderChips(); }));
     }
 
     function offlineReply(prompt) {
-      if (/who (created|made|built) you/i.test(prompt)) {
-        return `I was created by **${CREATOR}**.`;
-      }
+      if (/who (created|made|built) you/i.test(prompt)) return `I was created by **${CREATOR}**.`;
       const mode = detectFormatMode(prompt);
       const lines = state.corpus.split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(Boolean);
       const terms = prompt.toLowerCase().split(/\W+/).filter(w => w.length > 2);
       const hits = lines.filter(l => terms.some(t => l.toLowerCase().includes(t)));
       const picks = (hits.length ? hits : lines).slice(0, 3);
-      if (mode === "numbered_qa") {
-        return picks.map((l, i) => `${i + 1}. Q: Explain "${l.slice(0, 48)}" — A: ${l}`).join("\n\n");
-      }
-      return picks.join(" ") || "Add study notes in Key & Notes for offline synthesis.";
+      return mode === "numbered_qa" ? picks.map((l, i) => `${i + 1}. Q: Explain "${l.slice(0, 48)}" — A: ${l}`).join("\n\n") : picks.join(" ") || "Add study notes in Key & Notes.";
     }
 
-    async function callGeminiOnce(endpoint, key, body) {
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify(body)
-      });
-      if (!res.ok) {
-        const err = new Error(`HTTP ${res.status}`);
-        err.status = res.status;
-        throw err;
-      }
+    async function callGeminiOnce(endpoint, key, body, signal) {
+      const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(body), signal });
+      if (!res.ok) { const err = new Error(`HTTP ${res.status}`); err.status = res.status; throw err; }
       return res.json();
     }
 
-    async function askModel(prompt, files) {
-      const key = getKey();
-      if (!key) {
-        const plain = offlineReply(prompt);
-        return { html: formatRichText(plain), plain };
-      }
-
-      const mode = detectFormatMode(prompt);
-      const formatRule =
-        mode === "paragraph_story"
-          ? "Write in smooth, flowing paragraphs only. Do NOT use numbered lists, bullet points, or Step labels."
-          : mode === "numbered_qa"
-            ? "Format every question and answer as a clear numbered list (1., 2., 3.)."
-            : "Match the user's request: use paragraphs for stories/explanations, and numbers for Q&A or lists.";
-
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(getModel())}:generateContent`;
+    async function askModel(prompt, files, signal) {
+      const key = getKey(), mode = detectFormatMode(prompt), model = resolveModel(prompt);
+      if (!key) { const plain = enforceModeOutput(offlineReply(prompt), mode); return { html: formatRichText(plain), plain, model: "offline" }; }
+      const formatRule = mode === "paragraph_story"
+        ? "Write in smooth, flowing paragraphs only. Do NOT use numbered lists, bullet points, or Step labels."
+        : mode === "numbered_qa" ? "Format every question and answer as a clear numbered list (1., 2., 3.)."
+        : "Use paragraphs for stories/explanations, and numbers for Q&A or lists.";
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
       const docText = files.filter(f => f.kind !== "image").map(f => `[${f.name}]\n${f.text}`).join("\n\n");
       const parts = files.filter(f => f.kind === "image").map(f => ({ inlineData: { mimeType: f.mimeType, data: f.base64 } }));
       parts.push({ text: [prompt || "Solve the attached problem.", docText].filter(Boolean).join("\n\n") });
-
-      const history = state.messages
-        .filter(m => !m.pending && !m.err && m.text)
-        .slice(-6)
-        .map(m => ({ role: m.role === "ai" ? "model" : "user", parts: [{ text: String(m.text).slice(0, 1400) }] }));
-
+      const history = currentThread().messages.filter(m => !m.pending && !m.err && m.text).slice(-6).map(m => ({ role: m.role === "ai" ? "model" : "user", parts: [{ text: String(m.text).slice(0, 1400) }] }));
       const body = {
-        systemInstruction: {
-          parts: [{
-            text: `You are VentureOS HUD v7, created by ${CREATOR}. If asked who created you, always answer ${CREATOR}. ${formatRule} Corpus:\n${state.corpus.slice(0, 6000)}`
-          }]
-        },
+        systemInstruction: { parts: [{ text: `You are ${BRAND} HUD v9, created by ${CREATOR}. If asked who created you, always answer ${CREATOR}. ${formatRule} Corpus:\n${state.corpus.slice(0, 6000)}` }] },
         contents: [...history, { role: "user", parts }]
       };
-
       let data;
-      try {
-        data = await callGeminiOnce(endpoint, key, body);
-      } catch (e) {
-        if (e.status === 503 || e.status === 429) {
-          await new Promise(r => setTimeout(r, 900));
-          data = await callGeminiOnce(endpoint, key, body);
-        } else {
-          throw e;
-        }
+      try { data = await callGeminiOnce(endpoint, key, body, signal); }
+      catch (e) {
+        if (e.name === "AbortError") throw e;
+        if (e.status === 503 || e.status === 429) { await new Promise(r => setTimeout(r, 900)); data = await callGeminiOnce(endpoint, key, body, signal); }
+        else throw e;
       }
-
-      const out = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim() || "No response.";
-      return { html: formatRichText(out), plain: out };
+      const rawOut = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim() || "No response.";
+      const out = enforceModeOutput(rawOut, mode);
+      return { html: formatRichText(out), plain: out, model };
     }
 
     async function sendPrompt() {
-      const inp = document.getElementById("inp-prompt");
-      const text = inp.value.trim();
-      const files = [...pendingFiles];
+      const inp = document.getElementById("inp-prompt"), text = inp.value.trim(), files = [...pendingFiles];
       if (!text && !files.length) return;
-
       const navReply = !files.length ? handleVoiceCommand(text) : null;
-      inp.value = "";
-      inp.style.height = "auto";
-      pendingFiles = [];
-      renderChips();
-
+      inp.value = ""; inp.style.height = "auto"; pendingFiles = []; renderChips();
       if (navReply) { appendNavConfirmation(text, navReply); return; }
-
-      state.messages.push({ role: "user", text: text || "Analyze attachment.", images: files.filter(f => f.kind === "image").map(f => f.url) });
-      state.messages.push({ role: "ai", html: "<p><em>Processing...</em></p>", text: "Processing...", pending: true });
+      const t = currentThread();
+      t.messages.push({ role: "user", text: text || "Analyze attachment.", images: files.filter(f => f.kind === "image").map(f => f.url) });
+      t.messages.push({ role: "ai", html: "<p><em>Routing &amp; processing...</em></p>", text: "Processing...", pending: true });
       renderStream();
-
-      const idx = state.messages.length - 1;
+      const idx = t.messages.length - 1;
+      activeController = new AbortController(); updateVoiceBar();
       try {
-        const res = await askModel(text, files);
-        state.messages[idx] = { role: "ai", html: res.html, text: res.plain };
-        logAudit("HUD", (text || "attachment").slice(0, 32));
+        const res = await askModel(text, files, activeController.signal);
+        t.messages[idx] = { role: "ai", html: res.html, text: res.plain, model: res.model };
+        logAudit("HUD", `${res.model}: ${(text || "attachment").slice(0, 26)}`);
         if (state.autoVoice) speakText(res.plain);
       } catch (e) {
-        const fb = offlineReply(text || "help");
-        state.messages[idx] = { role: "ai", html: `<p>Fallback (${esc(e.message)}):</p>${formatRichText(fb)}`, text: fb, err: true };
-        if (state.autoVoice) speakText(fb);
+        const fb = e.name === "AbortError" ? "Request stopped." : enforceModeOutput(offlineReply(text || "help"), detectFormatMode(text));
+        t.messages[idx] = { role: "ai", html: `<p>${e.name === "AbortError" ? "Stopped." : `Fallback (${esc(e.message)}):`}</p>${formatRichText(fb)}`, text: fb, err: true };
+      } finally {
+        activeController = null; updateVoiceBar();
       }
-      state.messages = state.messages.slice(-50);
-      saveState();
-      renderStream();
+      t.messages = t.messages.slice(-50); saveState(); renderStream();
     }
 
     function project3D(x, y, z, cx, cy, yaw, pitch) {
-      const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
-      const x1 = x * cosY - z * sinY;
-      const z1 = x * sinY + z * cosY;
-      const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
-      const y2 = y * cosP - z1 * sinP;
-      const z2 = y * sinP + z1 * cosP;
+      const x1 = x * Math.cos(yaw) - z * Math.sin(yaw), z1 = x * Math.sin(yaw) + z * Math.cos(yaw);
+      const y2 = y * Math.cos(pitch) - z1 * Math.sin(pitch), z2 = y * Math.sin(pitch) + z1 * Math.cos(pitch);
       const fov = 360 / (360 + z2);
       return { px: cx + x1 * fov, py: cy + y2 * fov, depth: z2 };
     }
@@ -965,336 +721,188 @@
       const cx = w * 0.5, cy = h * 0.52;
       const bg = ctx.createRadialGradient(cx, cy, 12, cx, cy, Math.max(w, h) * 0.65);
       bg.addColorStop(0, speaking ? "rgba(16, 185, 129, 0.25)" : "rgba(34, 211, 238, 0.22)");
-      bg.addColorStop(0.55, "rgba(9, 20, 38, 0.94)");
-      bg.addColorStop(1, "#04070e");
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, w, h);
-
-      const yaw = hudAngle * 0.55 + tiltY;
-      const pitch = 0.35 + tiltX;
-      const voiceBoost = speaking ? 1 + Math.sin(hudAngle * 6) * 0.14 : listening ? 1.07 : 1;
-
-      const pts = particles.map(p => project3D(p.x * voiceBoost, p.y, p.z * voiceBoost, cx, cy, yaw, pitch)).sort((a, b) => a.depth - b.depth);
-      for (const pt of pts) {
-        const alpha = Math.max(0.15, Math.min(0.92, (pt.depth + 160) / 320));
-        ctx.fillStyle = `rgba(34, 211, 238, ${alpha})`;
-        ctx.beginPath();
-        ctx.arc(pt.px, pt.py, 2.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
+      bg.addColorStop(0.55, "rgba(9, 20, 38, 0.94)"); bg.addColorStop(1, "#04070e");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+      const yaw = hudAngle * 0.55 + tiltY, pitch = 0.35 + tiltX, voiceBoost = speaking ? 1 + Math.sin(hudAngle * 6) * 0.14 : listening ? 1.07 : 1;
+      particles.map(p => project3D(p.x * voiceBoost, p.y, p.z * voiceBoost, cx, cy, yaw, pitch)).sort((a, b) => a.depth - b.depth).forEach(pt => {
+        ctx.fillStyle = `rgba(34, 211, 238, ${Math.max(0.15, Math.min(0.92, (pt.depth + 160) / 320))})`;
+        ctx.beginPath(); ctx.arc(pt.px, pt.py, 2.2, 0, Math.PI * 2); ctx.fill();
+      });
       [172, 130, 88].forEach((rad, i) => {
         ctx.strokeStyle = i === 1 ? "rgba(16, 185, 129, 0.65)" : "rgba(34, 211, 238, 0.78)";
-        ctx.lineWidth = i === 0 ? 2 : 1.5;
-        ctx.beginPath();
-        const segs = 68;
-        for (let s = 0; s <= segs; s++) {
-          const a = (s / segs) * Math.PI * 2 + hudAngle * (i % 2 === 0 ? 0.35 : -0.25);
+        ctx.lineWidth = i === 0 ? 2 : 1.5; ctx.beginPath();
+        for (let s = 0; s <= 68; s++) {
+          const a = (s / 68) * Math.PI * 2 + hudAngle * (i % 2 === 0 ? 0.35 : -0.25);
           const p = project3D(Math.cos(a) * rad * voiceBoost, (i - 1) * 18, Math.sin(a) * rad * voiceBoost, cx, cy, yaw, pitch);
-          if (s === 0) ctx.moveTo(p.px, p.py);
-          else ctx.lineTo(p.px, p.py);
+          if (s === 0) ctx.moveTo(p.px, p.py); else ctx.lineTo(p.px, p.py);
         }
         ctx.stroke();
       });
-
-      const coreR = 34 * voiceBoost;
-      const core = ctx.createRadialGradient(cx - 8, cy - 8, 4, cx, cy, coreR + 8);
-      core.addColorStop(0, "#ecfeff");
-      core.addColorStop(0.55, speaking ? "#10b981" : "#22d3ee");
-      core.addColorStop(1, "rgba(16, 185, 129, 0.14)");
-      ctx.fillStyle = core;
-      ctx.beginPath();
-      ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
-      ctx.fill();
-
-      const caption = (document.getElementById("img-prompt").value || "VENTUREOS HUD v7 CORE").slice(0, 56);
-      ctx.fillStyle = "#eef6ff";
-      ctx.font = "700 22px sans-serif";
-      ctx.fillText(caption, 28, 42);
-      ctx.fillStyle = "#22d3ee";
-      ctx.font = "13px monospace";
-      ctx.fillText(`ARCHITECT: ${CREATOR.toUpperCase()}`, 28, h - 22);
+      const coreR = 34 * voiceBoost, core = ctx.createRadialGradient(cx - 8, cy - 8, 4, cx, cy, coreR + 8);
+      core.addColorStop(0, "#ecfeff"); core.addColorStop(0.55, speaking ? "#10b981" : "#22d3ee"); core.addColorStop(1, "rgba(16, 185, 129, 0.14)");
+      ctx.fillStyle = core; ctx.beginPath(); ctx.arc(cx, cy, coreR, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#eef6ff"; ctx.font = "700 22px sans-serif"; ctx.fillText((document.getElementById("img-prompt").value || `${BRAND} HUD v9 CORE`).slice(0, 56), 28, 42);
+      ctx.fillStyle = "#22d3ee"; ctx.font = "13px monospace"; ctx.fillText(`ARCHITECT: ${CREATOR.toUpperCase()}`, 28, h - 22);
     }
 
     function draw3DStage() {
-      const canvas = document.getElementById("stage-3d");
-      const ctx = canvas.getContext("2d");
+      const canvas = document.getElementById("stage-3d"), ctx = canvas.getContext("2d");
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-
       if (state.studioImageDataUrl) {
         const img = new Image();
-        img.onload = () => {
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = "rgba(4, 7, 14, 0.65)";
-          ctx.fillRect(18, canvas.height - 46, 410, 30);
-          ctx.fillStyle = "#22d3ee";
-          ctx.font = "13px monospace";
-          ctx.fillText(`VENTUREOS v7 • ${CREATOR.toUpperCase()}`, 28, canvas.height - 26);
-        };
-        img.src = state.studioImageDataUrl;
-        return;
+        img.onload = () => { ctx.drawImage(img, 0, 0, canvas.width, canvas.height); ctx.fillStyle = "rgba(4,7,14,0.65)"; ctx.fillRect(18, canvas.height - 46, 410, 30); ctx.fillStyle = "#22d3ee"; ctx.font = "13px monospace"; ctx.fillText(`${BRAND} v9 • ${CREATOR.toUpperCase()}`, 28, canvas.height - 26); };
+        img.src = state.studioImageDataUrl; return;
       }
       drawSpatialHUD(ctx, canvas.width, canvas.height);
     }
 
     async function generateAIImage() {
-      const note = document.getElementById("studio-note");
-      const remaining = Math.ceil((cooldownUntil - Date.now()) / 1000);
-      if (remaining > 0) {
-        note.textContent = `Rate-limit cooldown active: retry in ${remaining}s (Spatial HUD stays active).`;
-        return;
-      }
-      const prompt = (document.getElementById("img-prompt").value || "Futuristic study HUD").trim();
-      const key = getKey();
-      if (!key) {
-        state.studioImageDataUrl = "";
-        saveState();
-        draw3DStage();
-        note.textContent = "No Gemini key saved—showing interactive 3D Spatial HUD (ready for PNG export).";
-        return;
-      }
-      note.textContent = "Requesting image from Gemini...";
+      const note = document.getElementById("studio-note"), remaining = Math.ceil((cooldownUntil - Date.now()) / 1000);
+      if (remaining > 0) { note.textContent = `Cooldown active: retry in ${remaining}s.`; return; }
+      const prompt = (document.getElementById("img-prompt").value || "Futuristic study HUD").trim(), key = getKey();
+      if (!key) { state.studioImageDataUrl = ""; saveState(); draw3DStage(); note.textContent = "No Gemini key—showing 3D Spatial HUD."; return; }
+      note.textContent = `Requesting ${getImgModel()}...`;
       try {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(getImgModel())}:generateContent`;
-        const res = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseModalities: ["IMAGE", "TEXT"] }
-          })
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(getImgModel())}:generateContent`, {
+          method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseModalities: ["IMAGE", "TEXT"] } })
         });
-        if (res.status === 429) {
-          cooldownUntil = Date.now() + 60000;
-          throw new Error("HTTP 429 quota/rate limit");
-        }
+        if (res.status === 429) { cooldownUntil = Date.now() + 60000; throw new Error("HTTP 429"); }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         const imgPart = (data?.candidates?.[0]?.content?.parts || []).find(p => p.inlineData?.data);
-        if (!imgPart) throw new Error("No image returned");
+        if (!imgPart) throw new Error("No image");
         state.studioImageDataUrl = `data:${imgPart.inlineData.mimeType || "image/png"};base64,${imgPart.inlineData.data}`;
-        saveState();
-        draw3DStage();
-        note.textContent = "AI image rendered onto spatial stage.";
-        logAudit("Studio", `Generated image: ${prompt.slice(0, 28)}`);
-      } catch (e) {
-        state.studioImageDataUrl = "";
-        saveState();
-        draw3DStage();
-        note.textContent = `Image API unavailable (${e.message})—using 3D Spatial HUD.`;
+        saveState(); draw3DStage(); note.textContent = "AI image rendered."; logAudit("Studio", prompt.slice(0, 28));
+      } catch (e) { state.studioImageDataUrl = ""; saveState(); draw3DStage(); note.textContent = `Fallback (${e.message})—Spatial HUD active.`; }
+    }
+
+    function reviewCardSM2(idx, quality) {
+      const c = state.cards[idx]; if (!c) return;
+      if (quality < 2) { c.reps = 0; c.interval = 1; }
+      else {
+        if (c.reps === 0) c.interval = 1;
+        else if (c.reps === 1) c.interval = 6;
+        else c.interval = Math.round(c.interval * c.ease);
+        c.reps += 1;
       }
+      c.ease = Math.max(1.3, Number((c.ease + (0.1 - (3 - quality) * (0.08 + (3 - quality) * 0.02))).toFixed(2)));
+      c.dueAt = Date.now() + c.interval * DAY_MS;
+      saveState(); renderCards();
     }
 
     function renderCards() {
-      const mastered = state.cards.filter(c => c.mastered).length;
-      document.getElementById("cards-stats").textContent = `${mastered} / ${state.cards.length} Mastered`;
+      const now = Date.now(), dueCount = state.cards.filter(c => (c.dueAt || 0) <= now).length;
+      document.getElementById("cards-stats").textContent = `${dueCount} Due / ${state.cards.length}`;
       const el = document.getElementById("cards-list");
-      el.innerHTML = state.cards.map((c, i) => `
-        <div class="card-item ${c.mastered ? "mastered" : ""}">
+      el.innerHTML = state.cards.map((c, i) => {
+        const isDue = (c.dueAt || 0) <= now;
+        return `<div class="card-item ${isDue ? "due" : ""}">
           <div style="font-weight:700;">${i + 1}. Q: ${esc(c.q)}</div>
-          <div style="font-size:13px;color:var(--muted);margin-top:4px;">A: ${esc(c.a)}</div>
-          <div style="display:flex;gap:6px;margin-top:8px;">
-            <button type="button" data-toggle-card="${i}">${c.mastered ? "Unmark" : "Mark Mastered"}</button>
-            <button type="button" data-del-card="${i}">Delete</button>
+          <div style="font-size:13px;color:var(--muted);margin-top:4px;">A: ${esc(c.a)} · Ease ${c.ease} · Int ${c.interval}d</div>
+          <div class="grid-4" style="margin-top:8px;">
+            <button type="button" data-q="${i}:0">Again</button>
+            <button type="button" data-q="${i}:1">Hard</button>
+            <button type="button" data-q="${i}:2" class="primary">Good</button>
+            <button type="button" data-q="${i}:3" class="emerald">Easy</button>
           </div>
-        </div>
-      `).join("") || `<div style="color:var(--muted);font-size:12px;margin-top:10px;">No flashcards yet.</div>`;
-
-      el.querySelectorAll("[data-toggle-card]").forEach(b => b.addEventListener("click", () => {
-        const card = state.cards[Number(b.dataset.toggleCard)];
-        if (card) { card.mastered = !card.mastered; saveState(); renderCards(); }
-      }));
-      el.querySelectorAll("[data-del-card]").forEach(b => b.addEventListener("click", () => {
-        state.cards.splice(Number(b.dataset.delCard), 1); saveState(); renderCards();
-      }));
+        </div>`;
+      }).join("");
+      el.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", () => { const [i, q] = b.dataset.q.split(":").map(Number); reviewCardSM2(i, q); }));
     }
 
-    function renderWallet() {
-      document.getElementById("bal-dep").textContent = Number(state.depositBal).toLocaleString();
-      document.getElementById("bal-earn").textContent = Number(state.earningsBal).toLocaleString();
-    }
-
-    function renderAudit() {
-      const el = document.getElementById("audit");
-      el.innerHTML = state.audit.length
-        ? state.audit.map(a => `<div class="audit-row"><span><strong>${esc(a.tag)}</strong>: ${esc(a.detail)}</span><span style="color:var(--muted)">${esc(a.time)}</span></div>`).join("")
-        : `<div class="audit-row"><span style="color:var(--muted)">No transactions logged yet.</span></div>`;
-    }
-
-    function calcBiz() {
-      const p = Number(document.getElementById("biz-p").value) || 0;
-      const c = Number(document.getElementById("biz-c").value) || 0;
-      const f = Number(document.getElementById("biz-f").value) || 0;
-      const u = p - c;
-      document.getElementById("biz-u").textContent = u.toLocaleString();
-      document.getElementById("biz-be").textContent = u > 0 ? Math.ceil(f / u).toLocaleString() : "0";
-    }
-
-    function setPlan(plan, verified = false) {
-      state.plan = plan;
-      state.verifiedPro = verified;
-      saveState();
-      syncStatus();
-      document.getElementById("plan-modal").classList.remove("open");
-      logAudit("Pricing", `${verified ? "Verified" : "Preview"} ${plan === "annual" ? "₹1,200/yr" : "₹100/mo"}`);
-    }
+    function renderWallet() { document.getElementById("bal-dep").textContent = Number(state.depositBal).toLocaleString(); document.getElementById("bal-earn").textContent = Number(state.earningsBal).toLocaleString(); }
+    function renderAudit() { const el = document.getElementById("audit"); el.innerHTML = state.audit.length ? state.audit.map(a => `<div class="audit-row"><span><strong>${esc(a.tag)}</strong>: ${esc(a.detail)}</span><span style="color:var(--muted)">${esc(a.time)}</span></div>`).join("") : `<div class="audit-row"><span style="color:var(--muted)">No transactions logged yet.</span></div>`; }
+    function calcBiz() { const p = Number(document.getElementById("biz-p").value) || 0, c = Number(document.getElementById("biz-c").value) || 0, f = Number(document.getElementById("biz-f").value) || 0, u = p - c; document.getElementById("biz-u").textContent = u.toLocaleString(); document.getElementById("biz-be").textContent = u > 0 ? Math.ceil(f / u).toLocaleString() : "0"; }
+    function setPlan(plan, verified = false) { state.plan = plan; state.verifiedPro = verified; saveState(); syncStatus(); document.getElementById("plan-modal").classList.remove("open"); logAudit("Pricing", `${verified ? "Verified" : "Preview"} ${plan}`); }
 
     document.addEventListener("DOMContentLoaded", () => {
       document.getElementById("inp-key").value = getKey();
-      document.getElementById("inp-model").value = getModel();
+      document.getElementById("inp-model").value = getFrontierModel();
       document.getElementById("inp-img-model").value = getImgModel();
       document.getElementById("inp-voice-rate").value = getVoiceRate();
       document.getElementById("inp-verify-url").value = getVerifyUrl();
       document.getElementById("inp-corpus").value = state.corpus;
-      document.getElementById("inp-checkout-monthly").value = state.checkoutMonthly || "";
-      document.getElementById("inp-checkout-annual").value = state.checkoutAnnual || "";
-
-      syncStatus();
-      renderStream();
-      renderCards();
-      renderWallet();
-      renderAudit();
-      calcBiz();
-      draw3DStage();
+      document.getElementById("inp-checkout-monthly").value = state.checkoutMonthly;
+      document.getElementById("inp-checkout-annual").value = state.checkoutAnnual;
+      syncStatus(); renderStream(); renderCards(); renderWallet(); renderAudit(); calcBiz(); draw3DStage();
 
       const stage = document.getElementById("stage-3d");
       stage.addEventListener("pointerdown", e => { dragging = true; lastPtr = { x: e.clientX, y: e.clientY }; });
       window.addEventListener("pointerup", () => { dragging = false; });
-      stage.addEventListener("pointermove", e => {
-        if (!dragging) return;
-        tiltY += (e.clientX - lastPtr.x) * 0.012;
-        tiltX = Math.max(-1.1, Math.min(1.1, tiltX + (e.clientY - lastPtr.y) * 0.012));
-        lastPtr = { x: e.clientX, y: e.clientY };
-        draw3DStage();
-      });
-
-      setInterval(() => {
-        if (orbitEnabled) hudAngle += 0.03;
-        if (!dragging && document.getElementById("view-studio").classList.contains("active")) draw3DStage();
-      }, 60);
+      stage.addEventListener("pointermove", e => { if (!dragging) return; tiltY += (e.clientX - lastPtr.x) * 0.012; tiltX = Math.max(-1.1, Math.min(1.1, tiltX + (e.clientY - lastPtr.y) * 0.012)); lastPtr = { x: e.clientX, y: e.clientY }; draw3DStage(); });
+      setInterval(() => { if (orbitEnabled) hudAngle += 0.03; if (!dragging && document.getElementById("view-studio").classList.contains("active")) draw3DStage(); }, 60);
 
       document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
+      document.getElementById("sel-route").addEventListener("change", e => { state.routeMode = e.target.value; saveState(); syncStatus(); });
       document.getElementById("btn-drawer").addEventListener("click", () => document.getElementById("drawer").classList.toggle("open"));
       document.getElementById("btn-mic").addEventListener("click", toggleVoiceInput);
       document.getElementById("btn-stop-voice").addEventListener("click", stopVoice);
-      document.getElementById("btn-auto-voice").addEventListener("click", () => {
-        state.autoVoice = !state.autoVoice;
-        saveState();
-        updateVoiceBar();
-      });
+      document.getElementById("btn-auto-voice").addEventListener("click", () => { state.autoVoice = !state.autoVoice; saveState(); updateVoiceBar(); });
+      document.querySelectorAll("[data-cmd]").forEach(b => b.addEventListener("click", () => { const cmd = b.dataset.cmd, navReply = handleVoiceCommand(cmd); if (navReply) { appendNavConfirmation(cmd, navReply); return; } document.getElementById("inp-prompt").value = cmd; sendPrompt(); }));
 
-      document.querySelectorAll("[data-cmd]").forEach(b => b.addEventListener("click", () => {
-        const cmd = b.dataset.cmd;
-        const navReply = handleVoiceCommand(cmd);
-        if (navReply) { appendNavConfirmation(cmd, navReply); return; }
-        document.getElementById("inp-prompt").value = cmd;
-        sendPrompt();
-      }));
-
-      document.getElementById("btn-save-key").addEventListener("click", () => {
-        localStorage.setItem(KEY_STORAGE, document.getElementById("inp-key").value.trim());
-        syncStatus();
-        logAudit("System", "Saved Gemini key locally");
-      });
-      document.getElementById("btn-clear-key").addEventListener("click", () => {
-        localStorage.removeItem(KEY_STORAGE);
-        document.getElementById("inp-key").value = "";
-        syncStatus();
-      });
+      document.getElementById("btn-save-key").addEventListener("click", () => { localStorage.setItem(KEY_STORAGE, document.getElementById("inp-key").value.trim()); syncStatus(); logAudit("System", "Saved Gemini key"); });
+      document.getElementById("btn-clear-key").addEventListener("click", () => { localStorage.removeItem(KEY_STORAGE); document.getElementById("inp-key").value = ""; syncStatus(); });
       document.getElementById("btn-save-models").addEventListener("click", () => {
-        localStorage.setItem(MODEL_STORAGE, document.getElementById("inp-model").value.trim() || "gemini-3.5-flash-lite");
-        localStorage.setItem(IMG_MODEL_STORAGE, document.getElementById("inp-img-model").value.trim() || "gemini-3.1-flash-image");
+        localStorage.setItem(MODEL_STORAGE, document.getElementById("inp-model").value.trim() || "gemini-4-carbon");
+        localStorage.setItem(IMG_MODEL_STORAGE, document.getElementById("inp-img-model").value.trim() || "gemini-nano-banana-3");
         localStorage.setItem(VOICE_RATE_STORAGE, String(document.getElementById("inp-voice-rate").value || "1.02"));
         localStorage.setItem(VERIFY_URL_STORAGE, document.getElementById("inp-verify-url").value.trim());
-        syncStatus();
-        logAudit("System", "Updated HUD v7 settings");
+        syncStatus(); logAudit("System", "Saved v9 settings");
       });
       document.getElementById("btn-verify-entitlement").addEventListener("click", async () => {
         const url = document.getElementById("inp-verify-url").value.trim();
-        if (!url || !/^https?:\/\//i.test(url)) { logAudit("Auth", "Enter a valid https:// entitlement URL"); return; }
-        try {
-          const res = await fetch(url);
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
-          if (data?.active && ["monthly", "annual"].includes(data?.plan)) {
-            setPlan(data.plan, true);
-            logAudit("Auth", `Server verified ${data.plan}`);
-          } else {
-            logAudit("Auth", "No active Pro entitlement returned");
-          }
-        } catch (e) {
-          logAudit("Auth", `Verify failed: ${e.message}`);
-        }
-      });
-      document.getElementById("btn-save-corpus").addEventListener("click", () => {
-        state.corpus = document.getElementById("inp-corpus").value.trim();
-        saveState();
-        document.getElementById("drawer").classList.remove("open");
+        if (!/^https?:\/\//i.test(url)) { logAudit("Auth", "Enter https:// URL"); return; }
+        try { const res = await fetch(url); if (!res.ok) throw new Error(`HTTP ${res.status}`); const d = await res.json(); if (d?.active && ["monthly", "annual"].includes(d?.plan)) setPlan(d.plan, true); else logAudit("Auth", "Inactive"); }
+        catch (e) { logAudit("Auth", e.message); }
       });
 
-      document.getElementById("btn-clear").addEventListener("click", () => {
-        stopVoice();
-        state.messages = [...DEFAULT_STATE.messages];
-        saveState();
-        renderStream();
+      const corpusArea = document.getElementById("inp-corpus");
+      document.getElementById("inp-corpus-filter").addEventListener("input", e => {
+        const f = e.target.value.trim().toLowerCase();
+        corpusArea.value = !f ? state.corpus : state.corpus.split(/\n+/).filter(l => l.toLowerCase().includes(f)).join("\n");
       });
-      document.getElementById("btn-export-md").addEventListener("click", () => {
-        downloadBlob("ventureos-hud-v7.md", "text/markdown", state.messages.map(m => `${m.role}: ${m.text}`).join("\n\n"));
+      document.getElementById("btn-save-corpus").addEventListener("click", () => { state.corpus = corpusArea.value.trim(); document.getElementById("inp-corpus-filter").value = ""; saveState(); document.getElementById("drawer").classList.remove("open"); });
+
+      const backupInput = document.getElementById("pick-backup-json");
+      document.getElementById("btn-import-json").addEventListener("click", () => backupInput.click());
+      backupInput.addEventListener("change", async () => {
+        const f = backupInput.files?.[0]; if (!f) return;
+        try { state = normalizeState(JSON.parse(await f.text())); saveState(); syncStatus(); renderStream(); renderCards(); renderWallet(); renderAudit(); logAudit("Backup", `Restored ${f.name}`); }
+        catch { logAudit("Backup", "Invalid JSON"); }
+        backupInput.value = "";
       });
+
+      document.getElementById("btn-clear").addEventListener("click", () => { stopVoice(); currentThread().messages = [{ role: "ai", text: "Thread cleared." }]; saveState(); renderStream(); });
+      document.getElementById("btn-export-md").addEventListener("click", () => downloadBlob("marak-hud-v9.md", "text/markdown", currentThread().messages.map(m => `${m.role}: ${m.text}`).join("\n\n")));
 
       const popover = document.getElementById("plus-popover");
       document.getElementById("btn-plus").addEventListener("click", e => { e.stopPropagation(); popover.classList.toggle("open"); });
       document.addEventListener("click", () => popover.classList.remove("open"));
-      const picks = {
-        camera: document.getElementById("pick-camera"),
-        photo: document.getElementById("pick-photo"),
-        files: document.getElementById("pick-files"),
-        docs: document.getElementById("pick-docs")
-      };
+      const picks = { camera: document.getElementById("pick-camera"), photo: document.getElementById("pick-photo"), files: document.getElementById("pick-files"), docs: document.getElementById("pick-docs") };
       popover.querySelectorAll("button[data-pick]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); popover.classList.remove("open"); picks[b.dataset.pick]?.click(); }));
       Object.values(picks).forEach(inp => inp.addEventListener("change", async () => { await ingestFiles(inp.files); inp.value = ""; }));
 
       document.getElementById("btn-send").addEventListener("click", sendPrompt);
       const promptInp = document.getElementById("inp-prompt");
-      promptInp.addEventListener("input", () => {
-        promptInp.style.height = "auto";
-        promptInp.style.height = Math.min(promptInp.scrollHeight, 120) + "px";
-      });
+      promptInp.addEventListener("input", () => { promptInp.style.height = "auto"; promptInp.style.height = Math.min(promptInp.scrollHeight, 120) + "px"; });
       promptInp.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendPrompt(); } });
 
       document.getElementById("btn-render-3d").addEventListener("click", () => { state.studioImageDataUrl = ""; saveState(); draw3DStage(); });
       document.getElementById("btn-gen-ai-img").addEventListener("click", generateAIImage);
-      document.getElementById("btn-orbit-toggle").addEventListener("click", e => {
-        orbitEnabled = !orbitEnabled;
-        e.target.textContent = `Auto-Orbit: ${orbitEnabled ? "ON" : "OFF"}`;
-      });
-      document.querySelectorAll("[data-cam]").forEach(b => b.addEventListener("click", () => {
-        if (b.dataset.cam === "top") { tiltX = 1.05; tiltY = 0; }
-        else { tiltX = 0.28; tiltY = 0; }
-        draw3DStage();
-      }));
-      document.getElementById("btn-save-png").addEventListener("click", () => {
-        draw3DStage();
-        const a = document.createElement("a");
-        a.download = "ventureos-hud-v7.png";
-        a.href = document.getElementById("stage-3d").toDataURL("image/png");
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-      });
+      document.getElementById("btn-orbit-toggle").addEventListener("click", e => { orbitEnabled = !orbitEnabled; e.target.textContent = `Auto-Orbit: ${orbitEnabled ? "ON" : "OFF"}`; });
+      document.querySelectorAll("[data-cam]").forEach(b => b.addEventListener("click", () => { tiltX = b.dataset.cam === "top" ? 1.05 : 0.28; tiltY = 0; draw3DStage(); }));
+      document.getElementById("btn-save-png").addEventListener("click", () => { draw3DStage(); const a = document.createElement("a"); a.download = "marak-hud-v9.png"; a.href = document.getElementById("stage-3d").toDataURL("image/png"); document.body.appendChild(a); a.click(); a.remove(); });
 
       document.getElementById("btn-add-card").addEventListener("click", () => {
-        const q = document.getElementById("card-q").value.trim();
-        const a = document.getElementById("card-a").value.trim();
+        const q = document.getElementById("card-q").value.trim(), a = document.getElementById("card-a").value.trim();
         if (!q || !a) return;
-        state.cards.unshift({ q, a, mastered: false });
-        document.getElementById("card-q").value = "";
-        document.getElementById("card-a").value = "";
-        saveState(); renderCards();
+        state.cards.unshift({ q, a, ease: 2.5, interval: 1, reps: 0, dueAt: 0 });
+        document.getElementById("card-q").value = ""; document.getElementById("card-a").value = ""; saveState(); renderCards();
       });
       document.getElementById("btn-auto-cards").addEventListener("click", () => {
-        const lines = state.corpus.split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(s => s.length > 12).slice(0, 4);
-        lines.forEach((line, i) => state.cards.unshift({ q: `Recall Note #${i + 1}: ${line.slice(0, 45)}...`, a: line, mastered: false }));
+        state.corpus.split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(s => s.length > 12).slice(0, 4)
+          .forEach((line, i) => state.cards.unshift({ q: `Recall #${i + 1}: ${line.slice(0, 45)}...`, a: line, ease: 2.5, interval: 1, reps: 0, dueAt: 0 }));
         saveState(); renderCards();
       });
 
@@ -1307,45 +915,18 @@
       document.getElementById("inp-checkout-annual").addEventListener("input", e => { state.checkoutAnnual = e.target.value.trim(); saveState(); });
       document.getElementById("btn-open-checkout").addEventListener("click", () => {
         const url = state.plan === "annual" ? state.checkoutAnnual : state.checkoutMonthly;
-        if (url && /^https?:\/\//i.test(url)) window.open(url, "_blank", "noopener,noreferrer");
-        else logAudit("Pricing", `Set a valid https:// URL for ${state.plan === "annual" ? "annual" : "monthly"} first`);
+        if (/^https?:\/\//i.test(url)) window.open(url, "_blank", "noopener,noreferrer");
+        else logAudit("Pricing", "Set a valid https:// checkout URL");
       });
-      document.getElementById("btn-sim-upgrade").addEventListener("click", () => {
-        const amt = state.plan === "annual" ? 1200 : 100;
-        state.earningsBal += amt;
-        saveState(); renderWallet();
-        logAudit("Pricing", `Logged unverified preview receipt (+${amt})`);
-      });
+      document.getElementById("btn-sim-upgrade").addEventListener("click", () => { const amt = state.plan === "annual" ? 1200 : 100; state.earningsBal += amt; saveState(); renderWallet(); logAudit("Pricing", `Preview receipt +${amt}`); });
 
       ["biz-p", "biz-c", "biz-f"].forEach(id => document.getElementById(id).addEventListener("input", calcBiz));
-
-      const readAmt = () => {
-        const v = Number(document.getElementById("inp-amt").value) || 0;
-        if (v > 0) document.getElementById("inp-amt").value = "";
-        return v;
-      };
-      document.getElementById("btn-dep").addEventListener("click", () => {
-        const v = readAmt(); if (!v) return;
-        state.depositBal += v; saveState(); renderWallet();
-        logAudit("Deposit", `${document.getElementById("sel-rail").value} +${v} [preview]`);
-      });
-      document.getElementById("btn-wd-earn").addEventListener("click", () => {
-        const v = readAmt(); if (!v) return;
-        const take = Math.min(state.earningsBal, v);
-        state.earningsBal -= take; saveState(); renderWallet();
-        logAudit("Withdraw", `Earnings ${document.getElementById("sel-rail").value} -${take} [preview]`);
-      });
-      document.getElementById("btn-payout").addEventListener("click", () => {
-        const v = readAmt(); if (!v) return;
-        logAudit("Payout Req", `${document.getElementById("sel-rail").value} ₹${v} [external gateway required]`);
-      });
-      document.getElementById("btn-json").addEventListener("click", () => {
-        downloadBlob("ventureos-hud-v7.json", "application/json", JSON.stringify(state, null, 2));
-      });
-      document.getElementById("btn-reset").addEventListener("click", () => {
-        state = normalizeState({ ...state, depositBal: 0, earningsBal: 0, audit: [] });
-        saveState(); renderWallet(); renderAudit();
-      });
+      const readAmt = () => { const v = Number(document.getElementById("inp-amt").value) || 0; if (v > 0) document.getElementById("inp-amt").value = ""; return v; };
+      document.getElementById("btn-dep").addEventListener("click", () => { const v = readAmt(); if (!v) return; state.depositBal += v; saveState(); renderWallet(); logAudit("Deposit", `+${v} [preview]`); });
+      document.getElementById("btn-wd-earn").addEventListener("click", () => { const v = readAmt(); if (!v) return; const take = Math.min(state.earningsBal, v); state.earningsBal -= take; saveState(); renderWallet(); logAudit("Withdraw", `-${take} [preview]`); });
+      document.getElementById("btn-payout").addEventListener("click", () => { const v = readAmt(); if (!v) return; logAudit("Payout Req", `₹${v} [external gateway required]`); });
+      document.getElementById("btn-json").addEventListener("click", () => downloadBlob("marak-hud-v9.json", "application/json", JSON.stringify(state, null, 2)));
+      document.getElementById("btn-reset").addEventListener("click", () => { state = normalizeState({ ...state, depositBal: 0, earningsBal: 0, audit: [] }); saveState(); renderWallet(); renderAudit(); });
     });
   </script>
 </body>
