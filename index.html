@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>VentureOS — HUD v6</title>
+  <meta name="description" content="VentureOS HUD v7 — Voice-enabled study HUD, 3D spatial studio, unit-economics simulator, and hosted checkout bridge by Tengring N Marak." />
+  <title>VentureOS — HUD v7</title>
   <style>
     :root {
       --bg: #05080f;
-      --panel: rgba(10, 17, 30, 0.92);
+      --panel: rgba(10, 17, 30, 0.94);
       --line: rgba(56, 189, 248, 0.24);
       --text: #eef6ff;
       --muted: #8aa4bd;
@@ -28,7 +29,8 @@
       height: 100dvh;
       overflow: hidden;
       background:
-        radial-gradient(circle at 50% -10%, rgba(34, 211, 238, 0.16), transparent 48%),
+        radial-gradient(circle at 50% -12%, rgba(34, 211, 238, 0.18), transparent 48%),
+        radial-gradient(circle at 85% 90%, rgba(16, 185, 129, 0.09), transparent 42%),
         var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -43,7 +45,7 @@
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid var(--line);
-      background: rgba(5, 8, 15, 0.94);
+      background: rgba(5, 8, 15, 0.95);
       backdrop-filter: blur(12px);
       z-index: 40;
     }
@@ -71,6 +73,7 @@
     button.emerald { background: var(--emerald); color: #042117; border-color: var(--emerald); }
     button.amber { background: var(--amber); color: #1b1102; border-color: var(--amber); }
     button.recording { background: var(--rose); color: #fff; border-color: var(--rose); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
 
     main { flex: 1; overflow: hidden; position: relative; }
     .view { display: none; height: 100%; overflow-y: auto; padding: 14px 14px 24px; }
@@ -85,7 +88,7 @@
       flex-wrap: wrap;
       padding: 8px 12px;
       border-bottom: 1px solid var(--line);
-      background: rgba(8, 13, 24, 0.92);
+      background: rgba(8, 13, 24, 0.93);
       font-size: 11px;
       color: var(--muted);
     }
@@ -110,7 +113,7 @@
       padding: 12px 14px;
       border-bottom: 1px solid var(--line);
       background: var(--panel);
-      max-height: 54dvh;
+      max-height: 58dvh;
       overflow-y: auto;
     }
     .drawer.open { display: flex; }
@@ -118,10 +121,10 @@
     .stream {
       flex: 1;
       overflow-y: auto;
-      padding: 18px 16px 24px;
+      padding: 16px 16px 22px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
 
     .line-user {
@@ -140,8 +143,28 @@
       font-size: 15px;
       line-height: 1.65;
       color: var(--text);
-      border-left: 2px solid rgba(16, 185, 129, 0.72);
+      border-left: 2px solid rgba(16, 185, 129, 0.78);
       padding-left: 12px;
+    }
+
+    .line-ai p { margin: 0 0 10px; }
+    .line-ai p:last-child { margin-bottom: 0; }
+
+    .line-ai pre {
+      background: #04070e;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      overflow-x: auto;
+      font-size: 12px;
+      color: #bae6fd;
+    }
+
+    .line-ai code {
+      background: rgba(34, 211, 238, 0.12);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 13px;
     }
 
     .line-meta {
@@ -154,6 +177,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .speak-btn {
@@ -173,11 +197,21 @@
       display: block;
     }
 
+    .quick-cmds {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 6px 12px;
+      border-top: 1px solid rgba(56, 189, 248, 0.14);
+      background: rgba(7, 12, 22, 0.9);
+    }
+    .quick-cmds button { white-space: nowrap; font-size: 11px; padding: 5px 9px; border-radius: 999px; }
+
     .composer-wrap {
       position: relative;
-      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
       border-top: 1px solid var(--line);
-      background: rgba(5, 8, 15, 0.96);
+      background: rgba(5, 8, 15, 0.97);
     }
 
     .plus-popover {
@@ -187,12 +221,12 @@
       bottom: calc(100% + 8px);
       flex-direction: column;
       gap: 4px;
-      min-width: 225px;
+      min-width: 235px;
       padding: 6px;
       border-radius: 14px;
       background: #0c1424;
       border: 1px solid var(--line);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
       z-index: 30;
     }
     .plus-popover.open { display: flex; }
@@ -228,16 +262,19 @@
     .plan-card { border: 1px solid var(--line); border-radius: 14px; padding: 13px; background: #060a13; }
     .plan-card.active { border-color: var(--emerald); box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35); }
 
+    .card-item { border: 1px solid var(--line); border-radius: 12px; padding: 11px; background: #060a13; margin-top: 8px; }
+    .card-item.mastered { border-color: rgba(16, 185, 129, 0.55); }
+
     .audit-row { display: flex; justify-content: space-between; gap: 10px; padding: 9px 4px; border-bottom: 1px solid rgba(56, 189, 248, 0.12); font-size: 12px; }
     .warn { font-size: 12px; line-height: 1.45; padding: 10px 12px; border-radius: 12px; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.38); color: #fde68a; margin-bottom: 10px; }
 
-    nav { height: var(--nav-h); display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); background: rgba(5, 8, 15, 0.96); padding-bottom: env(safe-area-inset-bottom); z-index: 40; }
-    nav button { border: none; border-top: 2px solid transparent; border-radius: 0; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; }
+    nav { height: var(--nav-h); display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); background: rgba(5, 8, 15, 0.97); padding-bottom: env(safe-area-inset-bottom); z-index: 40; }
+    nav button { border: none; border-top: 2px solid transparent; border-radius: 0; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; }
     nav button.active { color: var(--cyan); border-top-color: var(--cyan); background: rgba(34, 211, 238, 0.08); }
 
-    .modal { display: none; position: fixed; inset: 0; background: rgba(3, 6, 12, 0.8); z-index: 100; padding: 24px 14px; align-items: center; justify-content: center; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(3, 6, 12, 0.82); z-index: 100; padding: 24px 14px; align-items: center; justify-content: center; }
     .modal.open { display: flex; }
-    .modal-box { width: 100%; max-width: 460px; background: #0c1424; border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+    .modal-box { width: 100%; max-width: 470px; background: #0c1424; border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
   </style>
 </head>
 <body>
@@ -246,7 +283,7 @@
       <div class="brand">
         <span id="hdr-pulse" class="pulse"></span>
         <span>VENTURE<span style="color:var(--cyan)">OS</span></span>
-        <span class="tag">HUD v6</span>
+        <span class="tag">HUD v7</span>
       </div>
       <div class="hdr-actions">
         <button id="btn-plans" type="button">Pro Plans</button>
@@ -257,11 +294,10 @@
     <main>
       <section id="view-hud" class="view active">
         <div class="telemetry-bar">
-          <span id="hud-status">● Offline Fallback</span>
+          <span id="hud-status">● Offline Engine</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button id="btn-auto-voice" type="button">Auto-Voice: OFF</button>
             <button id="btn-drawer" type="button">Key &amp; Notes</button>
-            <button id="btn-cards" type="button">Flashcards</button>
             <button id="btn-export-md" type="button">.MD</button>
             <button id="btn-clear" type="button">Clear</button>
           </div>
@@ -286,11 +322,22 @@
             </div>
             <div>
               <label>Image Model (BYOK)</label>
-              <input id="inp-img-model" type="text" placeholder="gemini-2.5-flash-image" />
+              <input id="inp-img-model" type="text" placeholder="gemini-3.1-flash-image" />
             </div>
           </div>
-          <div style="display:flex;gap:6px;">
-            <button id="btn-save-models" type="button" class="primary">Save Models</button>
+          <div class="grid-2">
+            <div>
+              <label>Voice Rate</label>
+              <input id="inp-voice-rate" type="number" step="0.05" min="0.7" max="1.4" value="1.02" />
+            </div>
+            <div>
+              <label>Entitlement Check URL (Optional)</label>
+              <input id="inp-verify-url" type="text" placeholder="https://worker.example.com/status" />
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="btn-save-models" type="button" class="primary">Save Settings</button>
+            <button id="btn-verify-entitlement" type="button">Verify Entitlement</button>
             <span id="key-hint" style="font-size:11px;color:var(--muted);align-self:center;"></span>
           </div>
           <label>Student Study Corpus</label>
@@ -300,22 +347,31 @@
 
         <div id="stream" class="stream"></div>
 
+        <div class="quick-cmds">
+          <button type="button" data-cmd="Summarize my study corpus">Summarize Notes</button>
+          <button type="button" data-cmd="Write a short story in paragraphs">Story Mode</button>
+          <button type="button" data-cmd="Make 3 numbered question and answer items from my corpus">Q&amp;A Numbers</button>
+          <button type="button" data-cmd="open studio">3D Studio</button>
+          <button type="button" data-cmd="open cards">Flashcards</button>
+          <button type="button" data-cmd="Who created you?">Creator Check</button>
+        </div>
+
         <div class="composer-wrap">
           <div id="plus-popover" class="plus-popover">
             <button type="button" data-pick="camera">📷 Camera (Solve Problem)</button>
             <button type="button" data-pick="photo">🖼️ Photo Library</button>
             <button type="button" data-pick="files">📁 Files</button>
-            <button type="button" data-pick="docs">📄 Documents (.txt, .md, .csv, .pdf)</button>
+            <button type="button" data-pick="docs">📄 Documents (.txt, .md, .csv, .json)</button>
           </div>
           <input id="pick-camera" type="file" accept="image/*" capture="environment" hidden />
           <input id="pick-photo" type="file" accept="image/*" multiple hidden />
           <input id="pick-files" type="file" multiple hidden />
-          <input id="pick-docs" type="file" accept=".txt,.md,.csv,.json,.pdf,.doc,.docx" multiple hidden />
+          <input id="pick-docs" type="file" accept=".txt,.md,.csv,.json,.log" multiple hidden />
 
           <div id="chips" class="chips"></div>
           <div class="composer">
             <button id="btn-plus" type="button" class="circle-btn" aria-label="Attach">+</button>
-            <textarea id="inp-prompt" rows="1" placeholder="Speak with Mic, ask a question, or attach a photo..."></textarea>
+            <textarea id="inp-prompt" rows="1" placeholder="Ask for a paragraph story, numbered Q&A, or speak..."></textarea>
             <button id="btn-mic" type="button" class="circle-btn" aria-label="Voice chat">🎙️</button>
             <button id="btn-send" type="button" class="circle-btn primary" aria-label="Send">↑</button>
           </div>
@@ -326,7 +382,7 @@
         <div class="panel">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <strong>3D Spatial HUD &amp; Image Forge</strong>
-            <span class="tag">CANVAS 3D</span>
+            <span class="tag">CANVAS 3D PRO</span>
           </div>
           <label>Prompt / Telemetry Label</label>
           <input id="img-prompt" type="text" placeholder="e.g. Microeconomics Elasticity & Orbital Telemetry" />
@@ -335,16 +391,39 @@
             <button id="btn-render-3d" type="button" class="emerald">Spatial HUD</button>
             <button id="btn-save-png" type="button">Download PNG</button>
           </div>
+          <div class="grid-3" style="margin-top:8px;">
+            <button type="button" data-cam="orbital">Cam: Orbital</button>
+            <button type="button" data-cam="top">Cam: Top Scan</button>
+            <button id="btn-orbit-toggle" type="button">Auto-Orbit: ON</button>
+          </div>
           <canvas id="stage-3d" class="stage" width="960" height="520"></canvas>
           <div id="studio-note" style="font-size:12px;color:var(--muted);margin-top:8px;">
-            Drag across the 3D stage to tilt the rings; AI Image uses your Gemini image key when available.
+            Drag across the 3D stage to tilt. If Gemini returns HTTP 429, a cooldown timer prevents spam and Spatial HUD stays active.
           </div>
+        </div>
+      </section>
+
+      <section id="view-cards" class="view">
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>Active Recall Flashcard Deck</strong>
+            <span id="cards-stats" class="tag">0 / 0 Mastered</span>
+          </div>
+          <label>Topic / Question</label>
+          <input id="card-q" type="text" placeholder="e.g. Price elasticity of demand formula?" />
+          <label>Answer</label>
+          <input id="card-a" type="text" placeholder="e.g. % change in quantity / % change in price" />
+          <div class="grid-2" style="margin-top:10px;">
+            <button id="btn-add-card" type="button" class="primary">Add Card</button>
+            <button id="btn-auto-cards" type="button" class="emerald">Generate From Corpus</button>
+          </div>
+          <div id="cards-list"></div>
         </div>
       </section>
 
       <section id="view-business" class="view">
         <div class="panel">
-          <strong>Pro Business Pricing &amp; Unit Economics</strong>
+          <strong>Pro Business Pricing &amp; Checkout Bridge</strong>
           <div class="grid-2" style="margin-top:10px;">
             <div id="plan-monthly" class="plan-card">
               <div style="font-size:12px;color:var(--muted);">MONTHLY</div>
@@ -357,11 +436,13 @@
               <button type="button" class="emerald" style="margin-top:8px;width:100%;" data-plan="annual">Select Annual</button>
             </div>
           </div>
-          <label>Hosted Checkout URL (Razorpay / Stripe / Payment Link)</label>
-          <input id="inp-checkout-url" type="text" placeholder="https://checkout.example.com/ventureos" />
+          <label>Monthly Hosted Checkout URL (₹100)</label>
+          <input id="inp-checkout-monthly" type="text" placeholder="https://pages.razorpay.com/ventureos-monthly" />
+          <label>Annual Hosted Checkout URL (₹1,200)</label>
+          <input id="inp-checkout-annual" type="text" placeholder="https://pages.razorpay.com/ventureos-annual" />
           <div style="display:flex;gap:8px;margin-top:10px;">
-            <button id="btn-open-checkout" type="button" class="amber" style="flex:1;">Open Hosted Checkout</button>
-            <button id="btn-sim-upgrade" type="button" style="flex:1;">Log Manual Receipt</button>
+            <button id="btn-open-checkout" type="button" class="amber" style="flex:1;">Open Active Plan Checkout</button>
+            <button id="btn-sim-upgrade" type="button" style="flex:1;">Log Unverified Receipt</button>
           </div>
         </div>
 
@@ -382,7 +463,7 @@
       <section id="view-wallet" class="view">
         <div class="panel">
           <div class="warn">
-            Static GitHub Pages builds cannot settle real money. Deposits, earnings withdrawals, and payouts below are local ledger entries + JSON backup.
+            Static GitHub Pages builds cannot settle real money. Balances below are local preview ledgers; real Pro entitlements require webhook verification.
           </div>
           <div class="grid-2">
             <div class="stat"><div class="k">Deposit Balance</div><div id="bal-dep" class="v">0</div></div>
@@ -390,11 +471,10 @@
           </div>
           <label>Payment Rail</label>
           <select id="sel-rail">
-            <option value="Bank Transfer">Bank Transfer</option>
-            <option value="PayPal">PayPal</option>
+            <option value="UPI / Bank Transfer">UPI / Bank Transfer</option>
+            <option value="Razorpay Settlement">Razorpay Settlement</option>
+            <option value="Stripe Payout">Stripe Payout</option>
             <option value="Card">Card</option>
-            <option value="Paytm">Paytm</option>
-            <option value="Google Pay">Google Pay</option>
           </select>
           <label>Amount</label>
           <input id="inp-amt" type="number" placeholder="Enter positive amount" />
@@ -405,7 +485,7 @@
           </div>
           <div class="grid-2" style="margin-top:8px;">
             <button id="btn-json" type="button">Export JSON</button>
-            <button id="btn-reset" type="button">Reset Ledger</button>
+            <button id="btn-reset" type="button">Reset Ledger Only</button>
           </div>
         </div>
 
@@ -418,7 +498,8 @@
 
     <nav>
       <button type="button" class="active" data-view="hud"><span>◎</span><span>HUD</span></button>
-      <button type="button" data-view="studio"><span>◈</span><span>3D Studio</span></button>
+      <button type="button" data-view="studio"><span>◈</span><span>3D</span></button>
+      <button type="button" data-view="cards"><span>🗂️</span><span>Cards</span></button>
       <button type="button" data-view="business"><span>₹</span><span>Pro Biz</span></button>
       <button type="button" data-view="wallet"><span>▣</span><span>Wallet</span></button>
     </nav>
@@ -431,7 +512,7 @@
         <button id="btn-close-modal" type="button">✕</button>
       </div>
       <p style="font-size:13px;color:var(--muted);line-height:1.5;">
-        Monthly: <strong>₹100/mo</strong> • Annual: <strong>₹1,200/yr</strong>. Route real payments through your hosted gateway URL in <strong>Pro Biz</strong>.
+        Monthly: <strong>₹100/mo</strong> • Annual: <strong>₹1,200/yr</strong>. Use <strong>Open Active Plan Checkout</strong> for real payments; manual receipts are marked unverified in client storage.
       </p>
       <div class="grid-2">
         <button type="button" class="primary" data-plan="monthly">Choose ₹100/mo</button>
@@ -442,18 +523,25 @@
 
   <script>
     const CREATOR = "Tengring N Marak";
-    const STATE_KEY = "ventureos_hud_v6";
+    const STATE_KEY = "ventureos_hud_v7";
     const KEY_STORAGE = "ventureos_gemini_key";
     const MODEL_STORAGE = "ventureos_gemini_model";
     const IMG_MODEL_STORAGE = "ventureos_gemini_img_model";
+    const VOICE_RATE_STORAGE = "ventureos_voice_rate";
+    const VERIFY_URL_STORAGE = "ventureos_verify_url";
 
     const DEFAULT_STATE = {
       plan: "free",
+      verifiedPro: false,
       autoVoice: false,
-      checkoutUrl: "",
-      corpus: "Active recall and spaced repetition outperform passive rereading. Creator: Tengring N Marak.",
+      checkoutMonthly: "",
+      checkoutAnnual: "",
+      corpus: "Active recall and spaced repetition outperform passive rereading. Architect: Tengring N Marak.",
+      cards: [
+        { q: "What is opportunity cost?", a: "The value of the next best alternative forgone." }
+      ],
       messages: [
-        { role: "ai", text: "VentureOS voice HUD online. Tap the mic to talk, attach a photo with +, or open 3D Studio." }
+        { role: "ai", text: "VentureOS HUD v7 online. Ask for a story in paragraphs, numbered Q&A, or tap Mic." }
       ],
       depositBal: 500,
       earningsBal: 1200,
@@ -465,9 +553,12 @@
       const s = raw && typeof raw === "object" ? raw : {};
       return {
         plan: ["free", "monthly", "annual"].includes(s.plan) ? s.plan : "free",
+        verifiedPro: Boolean(s.verifiedPro),
         autoVoice: Boolean(s.autoVoice),
-        checkoutUrl: typeof s.checkoutUrl === "string" ? s.checkoutUrl : "",
+        checkoutMonthly: typeof s.checkoutMonthly === "string" ? s.checkoutMonthly : "",
+        checkoutAnnual: typeof s.checkoutAnnual === "string" ? s.checkoutAnnual : "",
         corpus: typeof s.corpus === "string" ? s.corpus : DEFAULT_STATE.corpus,
+        cards: Array.isArray(s.cards) ? s.cards.filter(c => c && c.q && c.a).slice(0, 100) : [...DEFAULT_STATE.cards],
         messages: Array.isArray(s.messages) && s.messages.length ? s.messages : [...DEFAULT_STATE.messages],
         depositBal: Number.isFinite(Number(s.depositBal)) ? Number(s.depositBal) : DEFAULT_STATE.depositBal,
         earningsBal: Number.isFinite(Number(s.earningsBal)) ? Number(s.earningsBal) : DEFAULT_STATE.earningsBal,
@@ -485,16 +576,18 @@
     let hudAngle = 0;
     let tiltX = 0.28;
     let tiltY = 0;
+    let orbitEnabled = true;
     let dragging = false;
     let lastPtr = { x: 0, y: 0 };
     let recognition = null;
     let listening = false;
     let speaking = false;
+    let cooldownUntil = 0;
 
-    const particles = Array.from({ length: 72 }, (_, i) => {
+    const particles = Array.from({ length: 84 }, (_, i) => {
       const theta = (i * 2.39996) % (Math.PI * 2);
-      const r = 45 + (i % 9) * 18;
-      return { x: Math.cos(theta) * r, y: ((i % 7) - 3) * 22, z: Math.sin(theta) * r };
+      const r = 42 + (i % 9) * 18;
+      return { x: Math.cos(theta) * r, y: ((i % 7) - 3) * 20, z: Math.sin(theta) * r };
     });
 
     function saveState() {
@@ -503,6 +596,35 @@
 
     function esc(s) {
       return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    function formatRichText(text) {
+      const parts = String(text).split(/(```[\s\S]*?```)/g);
+      return parts.map(part => {
+        if (part.startsWith("```") && part.endsWith("```")) {
+          const code = part.slice(3, -3).replace(/^[a-zA-Z0-9_-]+\n/, "");
+          return `<pre><code>${esc(code)}</code></pre>`;
+        }
+        const blocks = part.trim().split(/\n\s*\n/).filter(Boolean);
+        return blocks.map(blk => {
+          const formatted = esc(blk)
+            .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+            .replace(/`([^`]+)`/g, "<code>$1</code>")
+            .replace(/\n/g, "<br>");
+          return `<p>${formatted}</p>`;
+        }).join("");
+      }).join("");
+    }
+
+    function detectFormatMode(prompt) {
+      const q = String(prompt || "").toLowerCase();
+      if (/\b(q\s*&\s*a|question\s*(and|&)\s*answer|questions|quiz|numbered|list|steps|bullet)\b/.test(q) && !/\b(story|tale|fiction|novel|paragraph)\b/.test(q)) {
+        return "numbered_qa";
+      }
+      if (/\b(story|tale|poem|essay|paragraph|narrative|write about)\b/.test(q)) {
+        return "paragraph_story";
+      }
+      return "adaptive";
     }
 
     function downloadBlob(name, mime, content) {
@@ -517,7 +639,31 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    function updateVoiceBar() {
+    function getKey() {
+      try { return (localStorage.getItem(KEY_STORAGE) || "").trim(); } catch { return ""; }
+    }
+    function getModel() {
+      try { return (localStorage.getItem(MODEL_STORAGE) || "").trim() || "gemini-3.5-flash-lite"; } catch { return "gemini-3.5-flash-lite"; }
+    }
+    function getImgModel() {
+      try { return (localStorage.getItem(IMG_MODEL_STORAGE) || "").trim() || "gemini-3.1-flash-image"; } catch { return "gemini-3.1-flash-image"; }
+    }
+    function getVoiceRate() {
+      try { const v = Number(localStorage.getItem(VOICE_RATE_STORAGE)); return Number.isFinite(v) && v >= 0.7 && v <= 1.4 ? v : 1.02; } catch { return 1.02; }
+    }
+    function getVerifyUrl() {
+      try { return (localStorage.getItem(VERIFY_URL_STORAGE) || "").trim(); } catch { return ""; }
+    }
+
+    function logAudit(tag, detail) {
+      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      state.audit.unshift({ tag, detail, time });
+      state.audit = state.audit.slice(0, 50);
+      saveState();
+      renderAudit();
+    }
+
+    function updateVoiceBar(interim = "") {
       const strip = document.getElementById("voice-strip");
       const status = document.getElementById("voice-status");
       const pulse = document.getElementById("hdr-pulse");
@@ -527,7 +673,7 @@
 
       if (listening) {
         strip.classList.add("active");
-        status.textContent = "Listening for your voice...";
+        status.textContent = interim ? `Hearing: "${interim}"` : "Listening for voice command or question...";
       } else if (speaking) {
         strip.classList.add("active");
         status.textContent = "Speaking VentureOS reply...";
@@ -549,79 +695,89 @@
 
     function speakText(text) {
       if (!("speechSynthesis" in window)) return;
-      const clean = String(text).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 600);
+      const clean = String(text).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 700);
       if (!clean) return;
       try { window.speechSynthesis.cancel(); } catch {}
       const u = new SpeechSynthesisUtterance(clean);
-      u.rate = 1.02;
+      u.rate = getVoiceRate();
       u.onstart = () => { speaking = true; updateVoiceBar(); };
       u.onend = u.onerror = () => { speaking = false; updateVoiceBar(); };
       window.speechSynthesis.speak(u);
     }
 
+    function handleVoiceCommand(text) {
+      const q = text.trim().toLowerCase();
+      if (/^(open|switch to|go to)\s+(3d|studio)/.test(q)) { switchView("studio"); return "Switched to 3D Studio."; }
+      if (/^(open|switch to|go to)\s+(cards|flashcards)/.test(q)) { switchView("cards"); return "Switched to Flashcards."; }
+      if (/^(open|switch to|go to)\s+(pro biz|business|pricing)/.test(q)) { switchView("business"); return "Switched to Pro Biz."; }
+      if (/^(open|switch to|go to)\s+wallet/.test(q)) { switchView("wallet"); return "Switched to Wallet."; }
+      if (/^clear(\s+chat)?$/.test(q)) {
+        state.messages = [...DEFAULT_STATE.messages];
+        saveState();
+        renderStream();
+        return "Cleared HUD stream.";
+      }
+      return null;
+    }
+
+    function appendNavConfirmation(cmd, navReply) {
+      state.messages.push({ role: "user", text: cmd });
+      state.messages.push({ role: "ai", text: navReply, html: `<p>${esc(navReply)}</p>` });
+      state.messages = state.messages.slice(-50);
+      saveState();
+      renderStream();
+      if (state.autoVoice) speakText(navReply);
+    }
+
     function toggleVoiceInput() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
-        logAudit("Voice", "SpeechRecognition not supported in this browser");
+        logAudit("Voice", "SpeechRecognition unsupported in this browser");
         return;
       }
-      if (listening) {
-        stopVoice();
-        return;
-      }
+      if (listening) { stopVoice(); return; }
       stopVoice();
       recognition = new SR();
       recognition.lang = "en-IN";
-      recognition.interimResults = false;
+      recognition.interimResults = true;
       recognition.maxAlternatives = 1;
       listening = true;
       updateVoiceBar();
 
+      let finalTranscript = "";
       recognition.onresult = e => {
-        const transcript = e.results?.[0]?.[0]?.transcript || "";
-        const inp = document.getElementById("inp-prompt");
-        inp.value = transcript;
-        inp.dispatchEvent(new Event("input"));
-        if (transcript.trim()) sendPrompt();
+        let interim = "";
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const t = e.results[i][0]?.transcript || "";
+          if (e.results[i].isFinal) finalTranscript += t;
+          else interim += t;
+        }
+        updateVoiceBar(interim || finalTranscript);
       };
-      recognition.onerror = () => {
-        listening = false;
-        updateVoiceBar();
-      };
+      recognition.onerror = () => { listening = false; updateVoiceBar(); };
       recognition.onend = () => {
         listening = false;
         updateVoiceBar();
+        const cmd = finalTranscript.trim();
+        if (!cmd) return;
+        const navReply = handleVoiceCommand(cmd);
+        if (navReply) { appendNavConfirmation(cmd, navReply); return; }
+        const inp = document.getElementById("inp-prompt");
+        inp.value = cmd;
+        inp.dispatchEvent(new Event("input"));
+        sendPrompt();
       };
       recognition.start();
     }
 
-    function getKey() {
-      try { return (localStorage.getItem(KEY_STORAGE) || "").trim(); } catch { return ""; }
-    }
-
-    function getModel() {
-      try { return (localStorage.getItem(MODEL_STORAGE) || "").trim() || "gemini-3.5-flash-lite"; } catch { return "gemini-3.5-flash-lite"; }
-    }
-
-    function getImgModel() {
-      try { return (localStorage.getItem(IMG_MODEL_STORAGE) || "").trim() || "gemini-2.5-flash-image"; } catch { return "gemini-2.5-flash-image"; }
-    }
-
-    function logAudit(tag, detail) {
-      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      state.audit.unshift({ tag, detail, time });
-      state.audit = state.audit.slice(0, 40);
-      saveState();
-      renderAudit();
-    }
-
     function syncStatus() {
       const k = getKey();
-      document.getElementById("hud-status").textContent = k ? `● Live (${getModel()})` : "● Offline Fallback";
-      document.getElementById("key-hint").textContent = k ? "Key saved locally" : "No key saved";
+      document.getElementById("hud-status").textContent = k ? `● Live (${getModel()})` : "● Offline Engine";
+      document.getElementById("key-hint").textContent = k ? "BYOK saved locally" : "No key saved";
       const badge = document.getElementById("btn-tier-badge");
-      if (state.plan === "annual") badge.textContent = "Pro ₹1,200/yr";
-      else if (state.plan === "monthly") badge.textContent = "Pro ₹100/mo";
+      const vTag = state.verifiedPro ? "✓ " : "Preview ";
+      if (state.plan === "annual") badge.textContent = `${vTag}₹1,200/yr`;
+      else if (state.plan === "monthly") badge.textContent = `${vTag}₹100/mo`;
       else badge.textContent = "Free";
       document.getElementById("plan-monthly").classList.toggle("active", state.plan === "monthly");
       document.getElementById("plan-annual").classList.toggle("active", state.plan === "annual");
@@ -634,6 +790,7 @@
       document.getElementById("view-" + id)?.classList.add("active");
       document.querySelector(`nav button[data-view="${id}"]`)?.classList.add("active");
       if (id === "studio") draw3DStage();
+      if (id === "cards") renderCards();
     }
 
     function renderStream() {
@@ -643,7 +800,7 @@
           const imgs = (m.images || []).map(u => `<img class="line-img" src="${esc(u)}" alt="Attachment" />`).join("");
           return `<div class="line-user">${esc(m.text || "")}${imgs}</div>`;
         }
-        return `<div class="line-ai"><div class="line-meta">VentureOS <button type="button" class="speak-btn" data-speak="${idx}">Listen</button></div>${m.html || esc(m.text || "")}</div>`;
+        return `<div class="line-ai"><div class="line-meta">VentureOS <button type="button" class="speak-btn" data-speak="${idx}">Listen</button></div>${m.html || formatRichText(m.text || "")}</div>`;
       }).join("");
       el.querySelectorAll("button[data-speak]").forEach(b => {
         b.addEventListener("click", () => speakText(state.messages[Number(b.dataset.speak)]?.text || ""));
@@ -673,10 +830,8 @@
           });
           const match = url.match(/^data:([^;]+);base64,(.+)$/);
           if (match) pendingFiles.push({ kind: "image", name: file.name, mimeType: match[1], base64: match[2], url });
-        } else if (/\.(txt|md|csv|json|log)$/i.test(file.name) || file.type.startsWith("text/")) {
-          pendingFiles.push({ kind: "text", name: file.name, text: (await file.text()).slice(0, 6000) });
         } else {
-          pendingFiles.push({ kind: "doc", name: file.name, text: `[Binary doc: ${file.name}]` });
+          pendingFiles.push({ kind: "text", name: file.name, text: (await file.text()).slice(0, 6000) });
         }
       }
       renderChips();
@@ -684,45 +839,81 @@
 
     function offlineReply(prompt) {
       if (/who (created|made|built) you/i.test(prompt)) {
-        return `I was created by <strong>${CREATOR}</strong>.`;
+        return `I was created by **${CREATOR}**.`;
       }
-      const lines = state.corpus.split(/(?<=[.!?])\s+|\n+/).filter(Boolean);
+      const mode = detectFormatMode(prompt);
+      const lines = state.corpus.split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(Boolean);
       const terms = prompt.toLowerCase().split(/\W+/).filter(w => w.length > 2);
       const hits = lines.filter(l => terms.some(t => l.toLowerCase().includes(t)));
-      return (hits.length ? hits : lines).slice(0, 3).map(esc).join("<br>") || "Add notes in Key & Notes for offline study synthesis.";
+      const picks = (hits.length ? hits : lines).slice(0, 3);
+      if (mode === "numbered_qa") {
+        return picks.map((l, i) => `${i + 1}. Q: Explain "${l.slice(0, 48)}" — A: ${l}`).join("\n\n");
+      }
+      return picks.join(" ") || "Add study notes in Key & Notes for offline synthesis.";
+    }
+
+    async function callGeminiOnce(endpoint, key, body) {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) {
+        const err = new Error(`HTTP ${res.status}`);
+        err.status = res.status;
+        throw err;
+      }
+      return res.json();
     }
 
     async function askModel(prompt, files) {
       const key = getKey();
       if (!key) {
-        const html = offlineReply(prompt);
-        return { html, plain: html.replace(/<[^>]+>/g, " ") };
+        const plain = offlineReply(prompt);
+        return { html: formatRichText(plain), plain };
       }
+
+      const mode = detectFormatMode(prompt);
+      const formatRule =
+        mode === "paragraph_story"
+          ? "Write in smooth, flowing paragraphs only. Do NOT use numbered lists, bullet points, or Step labels."
+          : mode === "numbered_qa"
+            ? "Format every question and answer as a clear numbered list (1., 2., 3.)."
+            : "Match the user's request: use paragraphs for stories/explanations, and numbers for Q&A or lists.";
 
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(getModel())}:generateContent`;
       const docText = files.filter(f => f.kind !== "image").map(f => `[${f.name}]\n${f.text}`).join("\n\n");
       const parts = files.filter(f => f.kind === "image").map(f => ({ inlineData: { mimeType: f.mimeType, data: f.base64 } }));
-      parts.push({ text: [prompt || "Solve the attached problem step by step.", docText].filter(Boolean).join("\n\n") });
+      parts.push({ text: [prompt || "Solve the attached problem.", docText].filter(Boolean).join("\n\n") });
 
       const history = state.messages
         .filter(m => !m.pending && !m.err && m.text)
         .slice(-6)
         .map(m => ({ role: m.role === "ai" ? "model" : "user", parts: [{ text: String(m.text).slice(0, 1400) }] }));
 
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: `You are VentureOS. If asked who created you, always answer that you were created by ${CREATOR}. Give concise, step-by-step student answers. Corpus:\n${state.corpus.slice(0, 6000)}` }]
-          },
-          contents: [...history, { role: "user", parts }]
-        })
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      const body = {
+        systemInstruction: {
+          parts: [{
+            text: `You are VentureOS HUD v7, created by ${CREATOR}. If asked who created you, always answer ${CREATOR}. ${formatRule} Corpus:\n${state.corpus.slice(0, 6000)}`
+          }]
+        },
+        contents: [...history, { role: "user", parts }]
+      };
+
+      let data;
+      try {
+        data = await callGeminiOnce(endpoint, key, body);
+      } catch (e) {
+        if (e.status === 503 || e.status === 429) {
+          await new Promise(r => setTimeout(r, 900));
+          data = await callGeminiOnce(endpoint, key, body);
+        } else {
+          throw e;
+        }
+      }
+
       const out = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim() || "No response.";
-      return { html: esc(out).replace(/\n/g, "<br>"), plain: out };
+      return { html: formatRichText(out), plain: out };
     }
 
     async function sendPrompt() {
@@ -730,13 +921,17 @@
       const text = inp.value.trim();
       const files = [...pendingFiles];
       if (!text && !files.length) return;
+
+      const navReply = !files.length ? handleVoiceCommand(text) : null;
       inp.value = "";
       inp.style.height = "auto";
       pendingFiles = [];
       renderChips();
 
+      if (navReply) { appendNavConfirmation(text, navReply); return; }
+
       state.messages.push({ role: "user", text: text || "Analyze attachment.", images: files.filter(f => f.kind === "image").map(f => f.url) });
-      state.messages.push({ role: "ai", html: "<em>Processing...</em>", text: "Processing...", pending: true });
+      state.messages.push({ role: "ai", html: "<p><em>Processing...</em></p>", text: "Processing...", pending: true });
       renderStream();
 
       const idx = state.messages.length - 1;
@@ -747,11 +942,10 @@
         if (state.autoVoice) speakText(res.plain);
       } catch (e) {
         const fb = offlineReply(text || "help");
-        const plain = fb.replace(/<[^>]+>/g, " ");
-        state.messages[idx] = { role: "ai", html: `Fallback (${esc(e.message)}):<br>${fb}`, text: plain, err: true };
-        if (state.autoVoice) speakText(plain);
+        state.messages[idx] = { role: "ai", html: `<p>Fallback (${esc(e.message)}):</p>${formatRichText(fb)}`, text: fb, err: true };
+        if (state.autoVoice) speakText(fb);
       }
-      state.messages = state.messages.slice(-40);
+      state.messages = state.messages.slice(-50);
       saveState();
       renderStream();
     }
@@ -782,18 +976,18 @@
 
       const pts = particles.map(p => project3D(p.x * voiceBoost, p.y, p.z * voiceBoost, cx, cy, yaw, pitch)).sort((a, b) => a.depth - b.depth);
       for (const pt of pts) {
-        const alpha = Math.max(0.15, Math.min(0.9, (pt.depth + 160) / 320));
+        const alpha = Math.max(0.15, Math.min(0.92, (pt.depth + 160) / 320));
         ctx.fillStyle = `rgba(34, 211, 238, ${alpha})`;
         ctx.beginPath();
-        ctx.arc(pt.px, pt.py, 2.1, 0, Math.PI * 2);
+        ctx.arc(pt.px, pt.py, 2.2, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      [165, 125, 86].forEach((rad, i) => {
-        ctx.strokeStyle = i === 1 ? "rgba(16, 185, 129, 0.62)" : "rgba(34, 211, 238, 0.75)";
+      [172, 130, 88].forEach((rad, i) => {
+        ctx.strokeStyle = i === 1 ? "rgba(16, 185, 129, 0.65)" : "rgba(34, 211, 238, 0.78)";
         ctx.lineWidth = i === 0 ? 2 : 1.5;
         ctx.beginPath();
-        const segs = 64;
+        const segs = 68;
         for (let s = 0; s <= segs; s++) {
           const a = (s / segs) * Math.PI * 2 + hudAngle * (i % 2 === 0 ? 0.35 : -0.25);
           const p = project3D(Math.cos(a) * rad * voiceBoost, (i - 1) * 18, Math.sin(a) * rad * voiceBoost, cx, cy, yaw, pitch);
@@ -813,7 +1007,7 @@
       ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
       ctx.fill();
 
-      const caption = (document.getElementById("img-prompt").value || "VENTUREOS SPATIAL CORE").slice(0, 56);
+      const caption = (document.getElementById("img-prompt").value || "VENTUREOS HUD v7 CORE").slice(0, 56);
       ctx.fillStyle = "#eef6ff";
       ctx.font = "700 22px sans-serif";
       ctx.fillText(caption, 28, 42);
@@ -831,11 +1025,11 @@
         const img = new Image();
         img.onload = () => {
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = "rgba(4, 7, 14, 0.6)";
-          ctx.fillRect(18, canvas.height - 46, 390, 30);
+          ctx.fillStyle = "rgba(4, 7, 14, 0.65)";
+          ctx.fillRect(18, canvas.height - 46, 410, 30);
           ctx.fillStyle = "#22d3ee";
           ctx.font = "13px monospace";
-          ctx.fillText(`VENTUREOS • ${CREATOR.toUpperCase()}`, 28, canvas.height - 26);
+          ctx.fillText(`VENTUREOS v7 • ${CREATOR.toUpperCase()}`, 28, canvas.height - 26);
         };
         img.src = state.studioImageDataUrl;
         return;
@@ -844,14 +1038,19 @@
     }
 
     async function generateAIImage() {
+      const note = document.getElementById("studio-note");
+      const remaining = Math.ceil((cooldownUntil - Date.now()) / 1000);
+      if (remaining > 0) {
+        note.textContent = `Rate-limit cooldown active: retry in ${remaining}s (Spatial HUD stays active).`;
+        return;
+      }
       const prompt = (document.getElementById("img-prompt").value || "Futuristic study HUD").trim();
       const key = getKey();
-      const note = document.getElementById("studio-note");
       if (!key) {
         state.studioImageDataUrl = "";
         saveState();
         draw3DStage();
-        note.textContent = "No Gemini key saved—showing interactive 3D spatial HUD.";
+        note.textContent = "No Gemini key saved—showing interactive 3D Spatial HUD (ready for PNG export).";
         return;
       }
       note.textContent = "Requesting image from Gemini...";
@@ -865,6 +1064,10 @@
             generationConfig: { responseModalities: ["IMAGE", "TEXT"] }
           })
         });
+        if (res.status === 429) {
+          cooldownUntil = Date.now() + 60000;
+          throw new Error("HTTP 429 quota/rate limit");
+        }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         const imgPart = (data?.candidates?.[0]?.content?.parts || []).find(p => p.inlineData?.data);
@@ -878,8 +1081,32 @@
         state.studioImageDataUrl = "";
         saveState();
         draw3DStage();
-        note.textContent = `Image API unavailable (${e.message})—using interactive 3D spatial HUD.`;
+        note.textContent = `Image API unavailable (${e.message})—using 3D Spatial HUD.`;
       }
+    }
+
+    function renderCards() {
+      const mastered = state.cards.filter(c => c.mastered).length;
+      document.getElementById("cards-stats").textContent = `${mastered} / ${state.cards.length} Mastered`;
+      const el = document.getElementById("cards-list");
+      el.innerHTML = state.cards.map((c, i) => `
+        <div class="card-item ${c.mastered ? "mastered" : ""}">
+          <div style="font-weight:700;">${i + 1}. Q: ${esc(c.q)}</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:4px;">A: ${esc(c.a)}</div>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <button type="button" data-toggle-card="${i}">${c.mastered ? "Unmark" : "Mark Mastered"}</button>
+            <button type="button" data-del-card="${i}">Delete</button>
+          </div>
+        </div>
+      `).join("") || `<div style="color:var(--muted);font-size:12px;margin-top:10px;">No flashcards yet.</div>`;
+
+      el.querySelectorAll("[data-toggle-card]").forEach(b => b.addEventListener("click", () => {
+        const card = state.cards[Number(b.dataset.toggleCard)];
+        if (card) { card.mastered = !card.mastered; saveState(); renderCards(); }
+      }));
+      el.querySelectorAll("[data-del-card]").forEach(b => b.addEventListener("click", () => {
+        state.cards.splice(Number(b.dataset.delCard), 1); saveState(); renderCards();
+      }));
     }
 
     function renderWallet() {
@@ -903,23 +1130,28 @@
       document.getElementById("biz-be").textContent = u > 0 ? Math.ceil(f / u).toLocaleString() : "0";
     }
 
-    function setPlan(plan) {
+    function setPlan(plan, verified = false) {
       state.plan = plan;
+      state.verifiedPro = verified;
       saveState();
       syncStatus();
       document.getElementById("plan-modal").classList.remove("open");
-      logAudit("Pricing", plan === "annual" ? "Selected Pro Annual ₹1,200/yr" : "Selected Pro Monthly ₹100/mo");
+      logAudit("Pricing", `${verified ? "Verified" : "Preview"} ${plan === "annual" ? "₹1,200/yr" : "₹100/mo"}`);
     }
 
     document.addEventListener("DOMContentLoaded", () => {
       document.getElementById("inp-key").value = getKey();
       document.getElementById("inp-model").value = getModel();
       document.getElementById("inp-img-model").value = getImgModel();
+      document.getElementById("inp-voice-rate").value = getVoiceRate();
+      document.getElementById("inp-verify-url").value = getVerifyUrl();
       document.getElementById("inp-corpus").value = state.corpus;
-      document.getElementById("inp-checkout-url").value = state.checkoutUrl || "";
+      document.getElementById("inp-checkout-monthly").value = state.checkoutMonthly || "";
+      document.getElementById("inp-checkout-annual").value = state.checkoutAnnual || "";
 
       syncStatus();
       renderStream();
+      renderCards();
       renderWallet();
       renderAudit();
       calcBiz();
@@ -937,7 +1169,7 @@
       });
 
       setInterval(() => {
-        hudAngle += 0.03;
+        if (orbitEnabled) hudAngle += 0.03;
         if (!dragging && document.getElementById("view-studio").classList.contains("active")) draw3DStage();
       }, 60);
 
@@ -951,6 +1183,14 @@
         updateVoiceBar();
       });
 
+      document.querySelectorAll("[data-cmd]").forEach(b => b.addEventListener("click", () => {
+        const cmd = b.dataset.cmd;
+        const navReply = handleVoiceCommand(cmd);
+        if (navReply) { appendNavConfirmation(cmd, navReply); return; }
+        document.getElementById("inp-prompt").value = cmd;
+        sendPrompt();
+      }));
+
       document.getElementById("btn-save-key").addEventListener("click", () => {
         localStorage.setItem(KEY_STORAGE, document.getElementById("inp-key").value.trim());
         syncStatus();
@@ -963,8 +1203,28 @@
       });
       document.getElementById("btn-save-models").addEventListener("click", () => {
         localStorage.setItem(MODEL_STORAGE, document.getElementById("inp-model").value.trim() || "gemini-3.5-flash-lite");
-        localStorage.setItem(IMG_MODEL_STORAGE, document.getElementById("inp-img-model").value.trim() || "gemini-2.5-flash-image");
+        localStorage.setItem(IMG_MODEL_STORAGE, document.getElementById("inp-img-model").value.trim() || "gemini-3.1-flash-image");
+        localStorage.setItem(VOICE_RATE_STORAGE, String(document.getElementById("inp-voice-rate").value || "1.02"));
+        localStorage.setItem(VERIFY_URL_STORAGE, document.getElementById("inp-verify-url").value.trim());
         syncStatus();
+        logAudit("System", "Updated HUD v7 settings");
+      });
+      document.getElementById("btn-verify-entitlement").addEventListener("click", async () => {
+        const url = document.getElementById("inp-verify-url").value.trim();
+        if (!url || !/^https?:\/\//i.test(url)) { logAudit("Auth", "Enter a valid https:// entitlement URL"); return; }
+        try {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (data?.active && ["monthly", "annual"].includes(data?.plan)) {
+            setPlan(data.plan, true);
+            logAudit("Auth", `Server verified ${data.plan}`);
+          } else {
+            logAudit("Auth", "No active Pro entitlement returned");
+          }
+        } catch (e) {
+          logAudit("Auth", `Verify failed: ${e.message}`);
+        }
       });
       document.getElementById("btn-save-corpus").addEventListener("click", () => {
         state.corpus = document.getElementById("inp-corpus").value.trim();
@@ -978,14 +1238,8 @@
         saveState();
         renderStream();
       });
-      document.getElementById("btn-cards").addEventListener("click", () => {
-        const lines = state.corpus.split(/(?<=[.!?])\s+|\n+/).filter(Boolean).slice(0, 3);
-        state.messages.push({ role: "ai", html: lines.map((l, i) => `<div><strong>Q${i+1}:</strong> ${esc(l)}</div>`).join(""), text: "Flashcards", err: true });
-        saveState();
-        renderStream();
-      });
       document.getElementById("btn-export-md").addEventListener("click", () => {
-        downloadBlob("ventureos-hud.md", "text/markdown", state.messages.map(m => `${m.role}: ${m.text}`).join("\n\n"));
+        downloadBlob("ventureos-hud-v7.md", "text/markdown", state.messages.map(m => `${m.role}: ${m.text}`).join("\n\n"));
       });
 
       const popover = document.getElementById("plus-popover");
@@ -1010,34 +1264,57 @@
 
       document.getElementById("btn-render-3d").addEventListener("click", () => { state.studioImageDataUrl = ""; saveState(); draw3DStage(); });
       document.getElementById("btn-gen-ai-img").addEventListener("click", generateAIImage);
+      document.getElementById("btn-orbit-toggle").addEventListener("click", e => {
+        orbitEnabled = !orbitEnabled;
+        e.target.textContent = `Auto-Orbit: ${orbitEnabled ? "ON" : "OFF"}`;
+      });
+      document.querySelectorAll("[data-cam]").forEach(b => b.addEventListener("click", () => {
+        if (b.dataset.cam === "top") { tiltX = 1.05; tiltY = 0; }
+        else { tiltX = 0.28; tiltY = 0; }
+        draw3DStage();
+      }));
       document.getElementById("btn-save-png").addEventListener("click", () => {
         draw3DStage();
         const a = document.createElement("a");
-        a.download = "ventureos-hud.png";
+        a.download = "ventureos-hud-v7.png";
         a.href = document.getElementById("stage-3d").toDataURL("image/png");
         document.body.appendChild(a);
         a.click();
         a.remove();
       });
 
+      document.getElementById("btn-add-card").addEventListener("click", () => {
+        const q = document.getElementById("card-q").value.trim();
+        const a = document.getElementById("card-a").value.trim();
+        if (!q || !a) return;
+        state.cards.unshift({ q, a, mastered: false });
+        document.getElementById("card-q").value = "";
+        document.getElementById("card-a").value = "";
+        saveState(); renderCards();
+      });
+      document.getElementById("btn-auto-cards").addEventListener("click", () => {
+        const lines = state.corpus.split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(s => s.length > 12).slice(0, 4);
+        lines.forEach((line, i) => state.cards.unshift({ q: `Recall Note #${i + 1}: ${line.slice(0, 45)}...`, a: line, mastered: false }));
+        saveState(); renderCards();
+      });
+
       const modal = document.getElementById("plan-modal");
       document.getElementById("btn-plans").addEventListener("click", () => modal.classList.add("open"));
       document.getElementById("btn-close-modal").addEventListener("click", () => modal.classList.remove("open"));
-      document.querySelectorAll("[data-plan]").forEach(b => b.addEventListener("click", () => setPlan(b.dataset.plan)));
+      document.querySelectorAll("[data-plan]").forEach(b => b.addEventListener("click", () => setPlan(b.dataset.plan, false)));
 
+      document.getElementById("inp-checkout-monthly").addEventListener("input", e => { state.checkoutMonthly = e.target.value.trim(); saveState(); });
+      document.getElementById("inp-checkout-annual").addEventListener("input", e => { state.checkoutAnnual = e.target.value.trim(); saveState(); });
       document.getElementById("btn-open-checkout").addEventListener("click", () => {
-        const url = document.getElementById("inp-checkout-url").value.trim();
-        state.checkoutUrl = url;
-        saveState();
+        const url = state.plan === "annual" ? state.checkoutAnnual : state.checkoutMonthly;
         if (url && /^https?:\/\//i.test(url)) window.open(url, "_blank", "noopener,noreferrer");
-        else logAudit("Pricing", "Add a valid https:// checkout URL first");
+        else logAudit("Pricing", `Set a valid https:// URL for ${state.plan === "annual" ? "annual" : "monthly"} first`);
       });
       document.getElementById("btn-sim-upgrade").addEventListener("click", () => {
         const amt = state.plan === "annual" ? 1200 : 100;
         state.earningsBal += amt;
-        saveState();
-        renderWallet();
-        logAudit("Pricing", `Logged manual Pro receipt (+${amt})`);
+        saveState(); renderWallet();
+        logAudit("Pricing", `Logged unverified preview receipt (+${amt})`);
       });
 
       ["biz-p", "biz-c", "biz-f"].forEach(id => document.getElementById(id).addEventListener("input", calcBiz));
@@ -1050,26 +1327,24 @@
       document.getElementById("btn-dep").addEventListener("click", () => {
         const v = readAmt(); if (!v) return;
         state.depositBal += v; saveState(); renderWallet();
-        logAudit("Deposit", `${document.getElementById("sel-rail").value} +${v} [ledger]`);
+        logAudit("Deposit", `${document.getElementById("sel-rail").value} +${v} [preview]`);
       });
       document.getElementById("btn-wd-earn").addEventListener("click", () => {
         const v = readAmt(); if (!v) return;
         const take = Math.min(state.earningsBal, v);
         state.earningsBal -= take; saveState(); renderWallet();
-        logAudit("Withdraw", `Earnings ${document.getElementById("sel-rail").value} -${take} [ledger]`);
+        logAudit("Withdraw", `Earnings ${document.getElementById("sel-rail").value} -${take} [preview]`);
       });
       document.getElementById("btn-payout").addEventListener("click", () => {
         const v = readAmt(); if (!v) return;
-        const rail = document.getElementById("sel-rail").value;
-        logAudit("Payout Req", `${rail} ₹${v} queued [external gateway required]`);
+        logAudit("Payout Req", `${document.getElementById("sel-rail").value} ₹${v} [external gateway required]`);
       });
       document.getElementById("btn-json").addEventListener("click", () => {
-        downloadBlob("ventureos-ledger.json", "application/json", JSON.stringify(state, null, 2));
+        downloadBlob("ventureos-hud-v7.json", "application/json", JSON.stringify(state, null, 2));
       });
       document.getElementById("btn-reset").addEventListener("click", () => {
-        stopVoice();
-        state = normalizeState({ audit: [] });
-        saveState(); renderWallet(); renderAudit(); renderStream();
+        state = normalizeState({ ...state, depositBal: 0, earningsBal: 0, audit: [] });
+        saveState(); renderWallet(); renderAudit();
       });
     });
   </script>
