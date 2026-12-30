@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>MARAK v19 — Student &amp; Business AI OS</title>
+  <title>MARAK v20 — Student &amp; Business AI OS</title>
   <style>
     :root {
       --bg: #030711;
@@ -129,7 +129,7 @@
 <body>
   <div class="app">
     <header>
-      <div class="brand">MA<span>RAK</span> <small style="color:var(--muted);font-weight:600;">v19</small></div>
+      <div class="brand">MA<span>RAK</span> <small style="color:var(--muted);font-weight:600;">v20</small></div>
       <div class="row">
         <span id="tier-pill" class="pill">Student Free</span>
         <span id="engine-badge" class="pill">Router · Ready</span>
@@ -155,7 +155,7 @@
           <button type="button" data-q="Hello">Hello</button>
           <button type="button" data-q="Tell me a funny joke">Funny Joke</button>
           <button type="button" data-q="What can you do?">Capabilities</button>
-          <button type="button" data-q="2 multiplied by 9">2 × 9</button>
+          <button type="button" data-q="12 multiplied by 4">12 × 4</button>
           <button type="button" data-q="Give me a 1-hour study plan">Study Plan</button>
         </div>
       </section>
@@ -184,7 +184,7 @@
         <div class="card">
           <strong>Optional On-Device Neural Brain + Proxy Hook</strong>
           <p class="muted">
-            Default mode needs zero API keys. You can download a small model via <code>@huggingface/transformers@3.3.3</code>, or optionally point to your own backend proxy URL (never put secret API keys in GitHub Pages).
+            Default mode needs zero API keys. For deeper human-like reasoning on every question, either download a small browser model via <code>@huggingface/transformers@3.3.3</code> or connect your own backend proxy URL (never put secret API keys in GitHub Pages).
           </p>
           <div class="grid-2" style="margin-top:10px;">
             <div>
@@ -207,7 +207,7 @@
             </div>
           </div>
           <div style="margin-top:10px;">
-            <label class="muted">Optional Backend Proxy URL (POST JSON <code>{prompt}</code> → <code>{reply}</code>)</label>
+            <label class="muted">Optional Backend Proxy URL (POST JSON <code>{prompt, history}</code> → <code>{reply}</code>)</label>
             <input id="proxy-url" class="field" placeholder="https://your-worker.example.com/chat (leave blank for local)" />
           </div>
           <div class="row" style="margin-top:10px;">
@@ -247,7 +247,7 @@
             <div>
               <strong>Student Free</strong>
               <div class="price-tag">₹0</div>
-              <p class="muted">• Structured tutor replies, jokes &amp; math<br>• Study notes + 25 SM-2 cards<br>• Local IndexedDB storage</p>
+              <p class="muted">• Conversational router, jokes &amp; math<br>• Study notes + 25 SM-2 cards<br>• Local IndexedDB storage</p>
             </div>
             <button type="button" data-plan="free">Base Student Tier</button>
           </div>
@@ -313,7 +313,7 @@
       <div id="pending-attachment" style="margin-bottom:6px;"></div>
       <div class="composer">
         <button id="plus-btn" type="button" class="icon-btn" title="Attach">+</button>
-        <input id="prompt" type="text" placeholder="Ask anything—study, math, jokes, or next steps..." />
+        <input id="prompt" type="text" placeholder="Ask anything—study, math, follow-ups, or next steps..." />
         <button id="mic-btn" type="button" class="icon-btn" title="Voice input">🎤</button>
         <button id="send" type="button" class="primary">Send</button>
       </div>
@@ -322,7 +322,7 @@
 
   <script>
     const FOUNDER = "Tengring N Marak";
-    const DB_NAME = "marak_os_v19", STORE = "state", DAY = 86400000;
+    const DB_NAME = "marak_os_v20", STORE = "state", DAY = 86400000;
     const TRANSFORMERS_CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.3";
 
     const JOKES = [
@@ -348,7 +348,7 @@
         messages: [{
           role: "b",
           source: "System",
-          text: "Hey—MARAK v19 is ready. I'll keep answers direct, honest about offline limits, and structured for studying or business. What are we working on?"
+          text: "Hey—MARAK v20 is ready. I'll answer directly, handle follow-ups naturally, and tell you straight when a question needs a live backend model. What are we working on?"
         }]
       }],
       cards: [{ q: "What is photosynthesis?", a: "Converts light, water, and CO2 into glucose and oxygen.", ease: 2.5, interval: 1, reps: 0, dueAt: 0 }]
@@ -385,13 +385,13 @@
       });
     }
     async function saveState() {
-      try { localStorage.setItem("marak_v19_backup", JSON.stringify(state)); } catch {}
+      try { localStorage.setItem("marak_v20_backup", JSON.stringify(state)); } catch {}
       try {
         if (navigator.storage?.persist) await navigator.storage.persist();
         const db = await openDB();
         await new Promise((res, rej) => {
           const tx = db.transaction(STORE, "readwrite");
-          tx.objectStore(STORE).put(state, "v19");
+          tx.objectStore(STORE).put(state, "v20");
           tx.oncomplete = res; tx.onerror = () => rej(tx.error);
         });
       } catch {}
@@ -401,12 +401,12 @@
         const db = await openDB();
         const v = await new Promise((res, rej) => {
           const tx = db.transaction(STORE, "readonly");
-          const req = tx.objectStore(STORE).get("v19");
+          const req = tx.objectStore(STORE).get("v20");
           req.onsuccess = () => res(req.result || null); req.onerror = () => rej(req.error);
         });
         if (v) return v;
       } catch {}
-      try { return JSON.parse(localStorage.getItem("marak_v19_backup") || "null"); } catch { return null; }
+      try { return JSON.parse(localStorage.getItem("marak_v20_backup") || "null"); } catch { return null; }
     }
 
     function shapeReply(opener, bullets = [], followUp = "") {
@@ -455,13 +455,13 @@
         const b = eq[2] ? parseFloat(eq[2].replace(/\s+/g, "")) : 0, c = parseFloat(eq[3]);
         if (a !== 0 && [a, b, c].every(Number.isFinite)) {
           const x = (c - b) / a;
-          return shapeReply(`x = ${x}`, [`Start: ${clean}`, `Isolate x: ${a}x = ${c - b}`, `Divide by ${a}: x = ${x}`], "Want to check another equation or turn this into a flashcard?");
+          return shapeReply(`x = ${x}`, [`Start: ${clean}`, `Isolate x: ${a}x = ${c - b}`, `Divide by ${a}: x = ${x}`], "Want to check another equation or save this to flashcards?");
         }
       }
       if (/^[0-9+\-*/().%\s^]+$/.test(clean) && /[0-9]/.test(clean) && /[+\-*/%^]/.test(clean)) {
         try {
           const v = Function(`"use strict"; return (${clean.replace(/\^/g, "**")});`)();
-          if (Number.isFinite(v)) return shapeReply(`${clean} = ${v}`, [], "Need the steps broken down?");
+          if (Number.isFinite(v)) return shapeReply(`${clean} = ${v}`, [], "Need another calculation?");
         } catch {}
       }
       return null;
@@ -483,7 +483,7 @@
     }
 
     async function fetchWikipedia(prompt) {
-      if (!navigator.onLine) return { text: null, reason: "Offline (not in local dictionary)" };
+      if (!navigator.onLine) return { text: null, reason: "Offline" };
       const lang = detectWikiLang(prompt);
       const topic = prompt
         .replace(/^(what is|what are|who is|who was|explain|define|tell me about)\s+/i, "")
@@ -512,7 +512,7 @@
             }
           }
         }
-        return { text: null, reason: `Not in dictionary/Wikipedia for "${topic}"` };
+        return { text: null, reason: `No article for "${topic}"` };
       } catch (e) {
         return { text: null, reason: e?.name === "AbortError" ? "Timeout" : (e?.message || "Network error") };
       } finally { clearTimeout(timer); }
@@ -538,65 +538,79 @@
 
     async function routeQuestion(prompt, att, thread) {
       const q = prompt.trim();
+      const lower = q.toLowerCase();
+      const prevBot = [...thread.messages].reverse().find(m => m.role === "b")?.text || "";
+
       if (/\b(joke|funny|laugh|pun)\b/i.test(q)) {
         const joke = JOKES[jokeIndex % JOKES.length]; jokeIndex += 1;
-        return { text: shapeReply(joke, [], "Want another one or ready to jump back into study notes?"), source: "Humor Core" };
+        return { text: `${joke}\n\nWant another one, or ready to tackle a topic?`, source: "Humor Core" };
       }
       if (/^(hi|hello|hey|yo|namaste|good (morning|afternoon|evening))\b/i.test(q)) {
         return {
-          text: shapeReply("Hey! Good to see you.", [
-            "Ask in English, Hindi, Japanese, or Korean (Wikipedia + notes)",
-            "Solve math or word-math like '2 multiplied by 9'",
-            "Attach files/photos with +, or connect a proxy in Neural Brain for full LLM chat"
-          ], "What would you like to tackle first?"),
+          text: "Hey! Good to see you. Ask me math, study questions, notes, or talk through a follow-up.",
           source: "Conversational Core"
+        };
+      }
+      if (/^(thanks|thank you|thx|cool|nice|okay|ok|got it|makes sense)\b/i.test(lower)) {
+        return { text: "Anytime. What do you want to test next?", source: "Conversational Core" };
+      }
+      if (/\b(can you do any math|do all math|math now)\b/i.test(lower)) {
+        return {
+          text: "I can handle basic arithmetic, word math (like '12 multiplied by 4'), and simple linear equations like 2x + 10 = 26. Multi-step proofs or calculus still need Neural Brain or a backend proxy.",
+          source: "Honest Limits"
         };
       }
       if (/\b(what can you do|things can you do|capabilities|features|help me with)\b/i.test(q)) {
         return {
-          text: shapeReply("Here is what MARAK v19 can do right now:", [
-            "Greetings, jokes, founder info, and 1-hour study plans",
-            "Arithmetic, word-math ('2 multiplied by 9'), and linear equations",
-            "Study Notes (BM25), SM-2 flashcards, and multilingual Wikipedia lookup when online",
-            "Local PNG/4s WebM exports in Media Studio, plus optional Neural Brain or backend proxy"
-          ], "Which one should we try?"),
+          text: shapeReply("Here is what MARAK v20 can do right now:", [
+            "Chat, tell jokes, handle simple follow-ups, and build 1-hour study plans",
+            "Solve arithmetic, word math, and linear equations",
+            "Search Study Notes (BM25), track SM-2 flashcards, and look up Wikipedia (EN/HI/JA/KO/ES)",
+            "Export PNG / 4s WebM in Media Studio, or connect Neural Brain / a proxy for deeper reasoning"
+          ], "Which one should we try next?"),
           source: "Capabilities"
         };
       }
       if (/study plan|timetable|schedule/i.test(q)) {
         return {
-          text: shapeReply("Here is a clean 1-hour study block:", [
-            "00–25 min: Read one core concept and underline definitions",
-            "25–45 min: Close your notes and write 3 points from memory",
-            "45–60 min: Review due SM-2 flashcards, then take a 15-minute break"
-          ], "Which subject is next?"),
+          text: shapeReply("Try a 1-hour study block:", [
+            "00–25 min: Read one core concept and jot key terms",
+            "25–45 min: Recall it without looking at your notes",
+            "45–60 min: Review due flashcards, then take a 15-minute break"
+          ], "Which subject are you covering next?"),
           source: "Study Coach"
         };
       }
       if (/\b(founder|creator|who (made|built|created|owns) you)\b/i.test(q)) {
-        return { text: shapeReply(`MARAK was founded and built by ${FOUNDER}.`, ["Student tools, local backups, and business tier previews"], "Need help drafting your launch pitch?"), source: "Identity" };
+        return { text: `I was built by ${FOUNDER} as the MARAK student and business OS.`, source: "Identity" };
       }
       if (att?.type === "file" && att.text) {
         const lines = att.text.split(/\n+/).map(s => s.trim()).filter(Boolean).slice(0, 4);
-        return { text: shapeReply(`Saved "${att.name}" into Study Notes.`, lines, "Want me to generate flashcards from this file?"), source: "File Import" };
+        return { text: shapeReply(`Added "${att.name}" to your Study Notes.`, lines, "Want me to generate flashcards from it?"), source: "File Import" };
       }
       const math = solveMath(q) || parseWordMath(q);
       if (math) return { text: math, source: "Math Solver" };
 
       const notes = searchNotes(q, state.corpus, 3);
+      if (notes.length && q.split(/\s+/).length <= 6) {
+        return { text: shapeReply("From your Study Notes:", notes.map(n => n.text), "Want a shorter summary?"), source: "Study Notes" };
+      }
+
       const wiki = await fetchWikipedia(q);
       if (wiki.text) {
-        return { text: shapeReply(`${wiki.title}: ${wiki.text}`, notes.slice(0, 2).map(n => `Note match: ${n.text}`), "Want a shorter summary or 2 practice questions?"), source: wiki.reason };
+        return { text: `${wiki.title}: ${wiki.text}`, source: wiki.reason };
       }
-      if (notes.length) {
-        return { text: shapeReply("From your Study Notes:", notes.map(n => n.text), "Want to turn these into flashcards?"), source: "Study Notes" };
+
+      if (/^(so |and |but |why |how )/.test(lower) && prevBot) {
+        return {
+          text: "I don't have a live reasoning model connected for open follow-ups like that yet. Enable Neural Brain or add a backend proxy URL in that tab for fuller replies.",
+          source: "Router",
+          warn: true
+        };
       }
+
       return {
-        text: shapeReply(`Not in dictionary for "${q}" (${wiki.reason}).`, [
-          "Try a shorter topic or switch Reply / Lookup Language in Neural Brain",
-          "Paste your own definition in Study Notes",
-          "Connect a backend proxy URL if you want open-ended AI answers"
-        ], "What topic should we look up instead?"),
+        text: `Not in dictionary for "${q}" (${wiki.reason}). Try a shorter topic, add it to Study Notes, or connect a backend proxy in Neural Brain.`,
         source: "Not in Dictionary",
         warn: true
       };
@@ -753,7 +767,7 @@
         ]);
       } catch (err) {
         res = {
-          text: shapeReply(`Hit a snag answering "${text}" (${err?.message || "timeout"}).`, ["Local fallback stayed active so your thread didn't stall"], "Try a math problem, a saved note, or check your connection."),
+          text: `Hit a snag answering "${text}" (${err?.message || "timeout"}). Try a math query, a saved note, or check your connection.`,
           source: "Error Guard",
           warn: true
         };
@@ -859,7 +873,7 @@
 
     document.getElementById("exp-json").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = "marak-v19.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = "marak-v20.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
     const impFile = document.getElementById("imp-file");
     document.getElementById("imp-btn").addEventListener("click", () => impFile.click());
