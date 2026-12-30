@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>MARAK v18 — Student &amp; Business AI OS</title>
+  <title>MARAK v19 — Student &amp; Business AI OS</title>
   <style>
     :root {
       --bg: #030711;
@@ -129,7 +129,7 @@
 <body>
   <div class="app">
     <header>
-      <div class="brand">MA<span>RAK</span> <small style="color:var(--muted);font-weight:600;">v18</small></div>
+      <div class="brand">MA<span>RAK</span> <small style="color:var(--muted);font-weight:600;">v19</small></div>
       <div class="row">
         <span id="tier-pill" class="pill">Student Free</span>
         <span id="engine-badge" class="pill">Router · Ready</span>
@@ -154,8 +154,8 @@
         <div class="quick-row">
           <button type="button" data-q="Hello">Hello</button>
           <button type="button" data-q="Tell me a funny joke">Funny Joke</button>
-          <button type="button" data-q="Explain inflation simply for a student">Inflation</button>
-          <button type="button" data-q="Solve 2x + 10 = 26">Solve 2x+10=26</button>
+          <button type="button" data-q="What can you do?">Capabilities</button>
+          <button type="button" data-q="2 multiplied by 9">2 × 9</button>
           <button type="button" data-q="Give me a 1-hour study plan">Study Plan</button>
         </div>
       </section>
@@ -195,12 +195,11 @@
               </select>
             </div>
             <div>
-              <label class="muted">Reply Language</label>
+              <label class="muted">Reply / Lookup Language</label>
               <select id="reply-lang" class="field">
                 <option value="auto">Auto-Detect</option>
                 <option value="English">English</option>
                 <option value="Hindi">Hindi (हिन्दी)</option>
-                <option value="Garo">Garo (A·chik)</option>
                 <option value="Japanese">Japanese (日本語)</option>
                 <option value="Korean">Korean (한국어)</option>
                 <option value="Spanish">Spanish (Español)</option>
@@ -323,7 +322,7 @@
 
   <script>
     const FOUNDER = "Tengring N Marak";
-    const DB_NAME = "marak_os_v18", STORE = "state", DAY = 86400000;
+    const DB_NAME = "marak_os_v19", STORE = "state", DAY = 86400000;
     const TRANSFORMERS_CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.3";
 
     const JOKES = [
@@ -349,7 +348,7 @@
         messages: [{
           role: "b",
           source: "System",
-          text: "Hey—MARAK v18 is ready. I'll keep answers direct, honest about offline limits, and structured for studying or business. What are we working on?"
+          text: "Hey—MARAK v19 is ready. I'll keep answers direct, honest about offline limits, and structured for studying or business. What are we working on?"
         }]
       }],
       cards: [{ q: "What is photosynthesis?", a: "Converts light, water, and CO2 into glucose and oxygen.", ease: 2.5, interval: 1, reps: 0, dueAt: 0 }]
@@ -386,13 +385,13 @@
       });
     }
     async function saveState() {
-      try { localStorage.setItem("marak_v18_backup", JSON.stringify(state)); } catch {}
+      try { localStorage.setItem("marak_v19_backup", JSON.stringify(state)); } catch {}
       try {
         if (navigator.storage?.persist) await navigator.storage.persist();
         const db = await openDB();
         await new Promise((res, rej) => {
           const tx = db.transaction(STORE, "readwrite");
-          tx.objectStore(STORE).put(state, "v18");
+          tx.objectStore(STORE).put(state, "v19");
           tx.oncomplete = res; tx.onerror = () => rej(tx.error);
         });
       } catch {}
@@ -402,12 +401,12 @@
         const db = await openDB();
         const v = await new Promise((res, rej) => {
           const tx = db.transaction(STORE, "readonly");
-          const req = tx.objectStore(STORE).get("v18");
+          const req = tx.objectStore(STORE).get("v19");
           req.onsuccess = () => res(req.result || null); req.onerror = () => rej(req.error);
         });
         if (v) return v;
       } catch {}
-      try { return JSON.parse(localStorage.getItem("marak_v18_backup") || "null"); } catch { return null; }
+      try { return JSON.parse(localStorage.getItem("marak_v19_backup") || "null"); } catch { return null; }
     }
 
     function shapeReply(opener, bullets = [], followUp = "") {
@@ -415,6 +414,16 @@
       if (bullets.length) parts.push(bullets.map(b => `• ${b}`).join("\n"));
       if (followUp) parts.push(followUp);
       return parts.join("\n\n");
+    }
+
+    function detectWikiLang(prompt) {
+      const sel = (state.replyLang || "auto").toLowerCase();
+      const map = { hindi: "hi", japanese: "ja", korean: "ko", spanish: "es", english: "en" };
+      if (map[sel]) return map[sel];
+      if (/[\u0900-\u097F]/.test(prompt)) return "hi";
+      if (/[\u3040-\u30FF\u4E00-\u9FFF]/.test(prompt)) return "ja";
+      if (/[\uAC00-\uD7AF]/.test(prompt)) return "ko";
+      return "en";
     }
 
     const STOP = new Set(["what","is","are","the","of","and","in","to","a","an","for","how","why","who","explain","define","tell","me","about","can","you","do","your","my"]);
@@ -446,7 +455,7 @@
         const b = eq[2] ? parseFloat(eq[2].replace(/\s+/g, "")) : 0, c = parseFloat(eq[3]);
         if (a !== 0 && [a, b, c].every(Number.isFinite)) {
           const x = (c - b) / a;
-          return shapeReply(`x = ${x}`, [`Start: ${clean}`, `Isolate x: ${a}x = ${c - b}`, `Divide by ${a}: x = ${x}`], "Want to check a second equation or turn this into a flashcard?");
+          return shapeReply(`x = ${x}`, [`Start: ${clean}`, `Isolate x: ${a}x = ${c - b}`, `Divide by ${a}: x = ${x}`], "Want to check another equation or turn this into a flashcard?");
         }
       }
       if (/^[0-9+\-*/().%\s^]+$/.test(clean) && /[0-9]/.test(clean) && /[+\-*/%^]/.test(clean)) {
@@ -458,23 +467,52 @@
       return null;
     }
 
+    function parseWordMath(prompt) {
+      const s = prompt.toLowerCase()
+        .replace(/\b(i mean|please|calculate|what is|equals?)\b/g, " ")
+        .replace(/\b(multiplied by|times)\b/g, "*")
+        .replace(/\b(divided by|over)\b/g, "/")
+        .replace(/\b(plus|added to)\b/g, "+")
+        .replace(/\b(minus|subtracted from)\b/g, "-");
+      const m = s.match(/(-?\d+(?:\.\d+)?)\s*([+\-*/])\s*(-?\d+(?:\.\d+)?)/);
+      if (!m) return null;
+      const a = parseFloat(m[1]), op = m[2], b = parseFloat(m[3]);
+      const val = op === "+" ? a + b : op === "-" ? a - b : op === "*" ? a * b : (b !== 0 ? a / b : NaN);
+      if (!Number.isFinite(val)) return null;
+      return shapeReply(`${a} ${op} ${b} = ${val}`, [], "Need another calculation?");
+    }
+
     async function fetchWikipedia(prompt) {
-      if (!navigator.onLine) return { text: null, reason: "Offline" };
-      const topic = prompt.replace(/^(what is|what are|who is|who was|explain|define|tell me about)\s+/i, "").replace(/\b(simply|for a student|in short)\b/gi, "").replace(/[?!.]+$/g, "").trim();
+      if (!navigator.onLine) return { text: null, reason: "Offline (not in local dictionary)" };
+      const lang = detectWikiLang(prompt);
+      const topic = prompt
+        .replace(/^(what is|what are|who is|who was|explain|define|tell me about)\s+/i, "")
+        .replace(/\b(simply|for a student|in short)\b/gi, "")
+        .replace(/[?!.]+$/g, "")
+        .trim();
       if (topic.length < 2) return { text: null, reason: "Topic too short" };
+      const langsToTry = lang === "en" ? ["en"] : [lang, "en"];
       const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 10000);
       try {
-        const r = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`, { signal: ctrl.signal });
-        if (r.ok) { const d = await r.json(); if (d?.extract && d.type !== "disambiguation") return { text: d.extract, title: d.title, reason: "Wikipedia" }; }
-        const r2 = await fetch(`https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(topic)}&limit=1&namespace=0&format=json&origin=*`, { signal: ctrl.signal });
-        if (r2.ok) {
-          const [, titles] = await r2.json();
-          if (titles?.[0]) {
-            const r3 = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(titles[0])}`, { signal: ctrl.signal });
-            if (r3.ok) { const d3 = await r3.json(); if (d3?.extract) return { text: d3.extract, title: d3.title, reason: "Wikipedia search" }; }
+        for (const code of langsToTry) {
+          const r = await fetch(`https://${code}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`, { signal: ctrl.signal });
+          if (r.ok) {
+            const d = await r.json();
+            if (d?.extract && d.type !== "disambiguation") return { text: d.extract, title: d.title, reason: `Wikipedia (${code})` };
+          }
+          const r2 = await fetch(`https://${code}.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(topic)}&limit=1&namespace=0&format=json&origin=*`, { signal: ctrl.signal });
+          if (r2.ok) {
+            const [, titles] = await r2.json();
+            if (titles?.[0]) {
+              const r3 = await fetch(`https://${code}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(titles[0])}`, { signal: ctrl.signal });
+              if (r3.ok) {
+                const d3 = await r3.json();
+                if (d3?.extract) return { text: d3.extract, title: d3.title, reason: `Wikipedia (${code} search)` };
+              }
+            }
           }
         }
-        return { text: null, reason: `No article for "${topic}"` };
+        return { text: null, reason: `Not in dictionary/Wikipedia for "${topic}"` };
       } catch (e) {
         return { text: null, reason: e?.name === "AbortError" ? "Timeout" : (e?.message || "Network error") };
       } finally { clearTimeout(timer); }
@@ -506,39 +544,62 @@
       }
       if (/^(hi|hello|hey|yo|namaste|good (morning|afternoon|evening))\b/i.test(q)) {
         return {
-          text: shapeReply("Hey! Good to see you.", ["Ask a study question, solve math, or test a quick joke", "Attach notes or photos with +, or use 🎤 for voice", "Open Media Studio or Business & Pay when you need exports"], "What would you like to tackle first?"),
+          text: shapeReply("Hey! Good to see you.", [
+            "Ask in English, Hindi, Japanese, or Korean (Wikipedia + notes)",
+            "Solve math or word-math like '2 multiplied by 9'",
+            "Attach files/photos with +, or connect a proxy in Neural Brain for full LLM chat"
+          ], "What would you like to tackle first?"),
           source: "Conversational Core"
+        };
+      }
+      if (/\b(what can you do|things can you do|capabilities|features|help me with)\b/i.test(q)) {
+        return {
+          text: shapeReply("Here is what MARAK v19 can do right now:", [
+            "Greetings, jokes, founder info, and 1-hour study plans",
+            "Arithmetic, word-math ('2 multiplied by 9'), and linear equations",
+            "Study Notes (BM25), SM-2 flashcards, and multilingual Wikipedia lookup when online",
+            "Local PNG/4s WebM exports in Media Studio, plus optional Neural Brain or backend proxy"
+          ], "Which one should we try?"),
+          source: "Capabilities"
         };
       }
       if (/study plan|timetable|schedule/i.test(q)) {
         return {
-          text: shapeReply("Here is a clean 1-hour study block:", ["00–25 min: Read one core concept and underline definitions", "25–45 min: Close your notes and write 3 points from memory", "45–60 min: Review due SM-2 flashcards, then take a 15-minute break"], "Which subject are you covering in your next block?"),
+          text: shapeReply("Here is a clean 1-hour study block:", [
+            "00–25 min: Read one core concept and underline definitions",
+            "25–45 min: Close your notes and write 3 points from memory",
+            "45–60 min: Review due SM-2 flashcards, then take a 15-minute break"
+          ], "Which subject is next?"),
           source: "Study Coach"
         };
       }
       if (/\b(founder|creator|who (made|built|created|owns) you)\b/i.test(q)) {
-        return { text: shapeReply(`MARAK was founded and built by ${FOUNDER}.`, ["Focused on student workflows, local backups, and paid business tiers"], "Need help drafting your launch pitch?"), source: "Identity" };
+        return { text: shapeReply(`MARAK was founded and built by ${FOUNDER}.`, ["Student tools, local backups, and business tier previews"], "Need help drafting your launch pitch?"), source: "Identity" };
       }
       if (att?.type === "file" && att.text) {
         const lines = att.text.split(/\n+/).map(s => s.trim()).filter(Boolean).slice(0, 4);
         return { text: shapeReply(`Saved "${att.name}" into Study Notes.`, lines, "Want me to generate flashcards from this file?"), source: "File Import" };
       }
-      const math = solveMath(q);
+      const math = solveMath(q) || parseWordMath(q);
       if (math) return { text: math, source: "Math Solver" };
 
       const notes = searchNotes(q, state.corpus, 3);
-      if (/^(what|who|where|when|why|how|define|explain)\b/i.test(q)) {
-        const wiki = await fetchWikipedia(q);
-        if (wiki.text) {
-          return { text: shapeReply(`${wiki.title}: ${wiki.text}`, notes.slice(0, 2).map(n => `Note match: ${n.text}`), "Want a shorter exam summary or 2 practice questions?"), source: wiki.reason };
-        }
-        if (notes.length) return { text: shapeReply("From your Study Notes:", notes.map(n => n.text), "Want to expand this with the Neural Brain tab?"), source: "Study Notes" };
-        return { text: shapeReply(`I couldn't verify "${q}" (${wiki.reason}).`, ["Try a shorter topic name", "Paste your chapter into Study Notes", "Activate Neural Brain or a backend proxy for open-ended reasoning"], "What topic should we try instead?"), source: "Router Miss", warn: true };
-      }
-      if (notes.length) return { text: shapeReply("From your Study Notes:", notes.map(n => n.text), "Want to turn these into flashcards?"), source: "Study Notes" };
       const wiki = await fetchWikipedia(q);
-      if (wiki.text) return { text: shapeReply(`${wiki.title}: ${wiki.text}`, [], "Want to dig deeper into any part of this?"), source: wiki.reason };
-      return { text: shapeReply(`No direct match for "${q}" (${wiki.reason}).`, ["Check your connection or add relevant notes in Study Notes"], "Try rephrasing the question?"), source: "Router Miss", warn: true };
+      if (wiki.text) {
+        return { text: shapeReply(`${wiki.title}: ${wiki.text}`, notes.slice(0, 2).map(n => `Note match: ${n.text}`), "Want a shorter summary or 2 practice questions?"), source: wiki.reason };
+      }
+      if (notes.length) {
+        return { text: shapeReply("From your Study Notes:", notes.map(n => n.text), "Want to turn these into flashcards?"), source: "Study Notes" };
+      }
+      return {
+        text: shapeReply(`Not in dictionary for "${q}" (${wiki.reason}).`, [
+          "Try a shorter topic or switch Reply / Lookup Language in Neural Brain",
+          "Paste your own definition in Study Notes",
+          "Connect a backend proxy URL if you want open-ended AI answers"
+        ], "What topic should we look up instead?"),
+        source: "Not in Dictionary",
+        warn: true
+      };
     }
 
     async function bootNeural() {
@@ -798,7 +859,7 @@
 
     document.getElementById("exp-json").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = "marak-v18.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = "marak-v19.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
     const impFile = document.getElementById("imp-file");
     document.getElementById("imp-btn").addEventListener("click", () => impFile.click());
