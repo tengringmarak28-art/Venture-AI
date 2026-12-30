@@ -3,930 +3,639 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="description" content="MARAK HUD v9 — Frontier-routed study HUD, SM-2 flashcards, 3D spatial studio, unit-economics simulator, and hosted checkout bridge by Tengring N Marak." />
-  <title>MARAK — HUD v9</title>
+  <title>MARAK — HUD v10 // J.A.R.V.I.S. Autonomous OS</title>
   <style>
     :root {
-      --bg: #05080f;
-      --panel: rgba(10, 17, 30, 0.94);
-      --line: rgba(56, 189, 248, 0.24);
-      --text: #eef6ff;
-      --muted: #8aa4bd;
-      --cyan: #22d3ee;
+      --bg: #02070e;
+      --panel: rgba(6, 19, 34, 0.84);
+      --panel-solid: #071626;
+      --line: rgba(56, 189, 248, 0.34);
+      --line-strong: rgba(56, 189, 248, 0.68);
+      --text: #e6f7ff;
+      --muted: #7aa6c2;
+      --arc: #38bdf8;
+      --arc-bright: #bae6fd;
       --emerald: #10b981;
       --amber: #f59e0b;
-      --rose: #fb7185;
-      --header-h: 56px;
-      --nav-h: 64px;
+      --gold: #fbbf24;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; }
     html, body {
-      margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
-      background: radial-gradient(circle at 50% -12%, rgba(34, 211, 238, 0.18), transparent 48%), radial-gradient(circle at 85% 90%, rgba(16, 185, 129, 0.09), transparent 42%), var(--bg);
-      color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0; height: 100dvh; overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(14, 165, 233, 0.14), transparent 55%),
+        linear-gradient(180deg, #02060c 0%, #030b14 100%);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", system-ui, sans-serif;
     }
-    .hud-shell { display: flex; flex-direction: column; height: 100dvh; }
+
+    /* J.A.R.V.I.S. Arc Reactor + Telemetry Grid */
+    #jarvis-canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      z-index: 0; pointer-events: none; opacity: 0.72;
+    }
+    .scanlines {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(56, 189, 248, 0.03) 0px,
+        rgba(56, 189, 248, 0.03) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+    }
+
+    .app { position: relative; z-index: 2; display: flex; flex-direction: column; height: 100dvh; }
+
     header {
-      height: var(--header-h); padding: 0 14px; display: flex; align-items: center; justify-content: space-between;
-      border-bottom: 1px solid var(--line); background: rgba(5, 8, 15, 0.95); backdrop-filter: blur(12px); z-index: 40;
+      min-height: 58px; padding: 8px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      border-bottom: 1px solid var(--line-strong);
+      background: rgba(3, 10, 20, 0.92);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.12);
     }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: 0.05em; font-size: 15px; }
-    .pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
-    .pulse.live { background: var(--emerald); box-shadow: 0 0 14px var(--emerald); }
-    .tag { font-size: 10px; padding: 2px 7px; border-radius: 999px; border: 1px solid rgba(34, 211, 238, 0.35); color: var(--cyan); background: rgba(34, 211, 238, 0.08); }
-    .hdr-actions { display: flex; gap: 6px; align-items: center; }
-    button, select, input, textarea { font-family: inherit; }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 800; letter-spacing: 0.14em; font-size: 13px; text-transform: uppercase;
+    }
+    .reactor-dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--arc);
+      box-shadow: 0 0 10px var(--arc), 0 0 22px var(--arc);
+      animation: pulse 2.4s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(0.92); opacity: 0.85; }
+      50% { transform: scale(1.15); opacity: 1; }
+    }
+    .brand span { color: var(--arc); }
+
+    .pill {
+      font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700;
+      padding: 4px 9px; border-radius: 4px;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #a7f3d0; background: rgba(16, 185, 129, 0.12); white-space: nowrap;
+    }
+    .pill.neural {
+      border-color: var(--arc-bright); color: var(--arc-bright);
+      background: rgba(56, 189, 248, 0.16); box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+    }
+
+    .tabs {
+      display: flex; gap: 6px; padding: 8px 12px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(4, 13, 25, 0.9); overflow-x: auto;
+    }
+    button, textarea, input, select { font-family: inherit; }
     button {
-      cursor: pointer; border: 1px solid var(--line); background: rgba(16, 26, 44, 0.92); color: var(--text);
-      border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 700; touch-action: manipulation;
+      cursor: pointer; border: 1px solid var(--line);
+      background: rgba(10, 28, 48, 0.85); color: var(--text);
+      border-radius: 6px; padding: 7px 11px; font-size: 11px; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    button:active { transform: scale(0.97); }
-    button.primary { background: var(--cyan); color: #04131c; border-color: var(--cyan); }
-    button.emerald { background: var(--emerald); color: #042117; border-color: var(--emerald); }
-    button.amber { background: var(--amber); color: #1b1102; border-color: var(--amber); }
-    button.recording { background: var(--rose); color: #fff; border-color: var(--rose); }
-    main { flex: 1; overflow: hidden; position: relative; }
-    .view { display: none; height: 100%; overflow-y: auto; padding: 14px 14px 24px; }
-    .view.active { display: flex; flex-direction: column; }
-    #view-hud { padding: 0; overflow: hidden; }
-    .telemetry-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-      padding: 8px 12px; border-bottom: 1px solid var(--line); background: rgba(8, 13, 24, 0.93); font-size: 11px; color: var(--muted);
+    button:hover { border-color: var(--arc); box-shadow: 0 0 12px rgba(56, 189, 248, 0.2); }
+    button.primary { background: rgba(56, 189, 248, 0.22); border-color: var(--arc); color: var(--arc-bright); }
+    button.emerald { background: rgba(16, 185, 129, 0.22); border-color: var(--emerald); color: #a7f3d0; }
+    button.amber { background: rgba(245, 158, 11, 0.16); border-color: var(--amber); color: #fde68a; }
+    .tabs button.active {
+      border-color: var(--arc-bright); color: var(--arc-bright);
+      background: rgba(56, 189, 248, 0.18); box-shadow: inset 0 0 10px rgba(56, 189, 248, 0.25);
     }
-    .thread-bar {
-      display: flex; gap: 6px; align-items: center; overflow-x: auto; padding: 6px 12px;
-      border-bottom: 1px solid rgba(56, 189, 248, 0.14); background: rgba(6, 10, 19, 0.92);
+
+    main { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+    .panel { display: none; flex: 1; overflow-y: auto; padding: 14px; }
+    .panel.active { display: flex; flex-direction: column; gap: 12px; }
+
+    .thread-bar { display: flex; gap: 6px; align-items: center; overflow-x: auto; padding-bottom: 4px; }
+    .thread-chip { font-size: 10px; padding: 5px 10px; border-radius: 4px; }
+    .thread-chip.active { border-color: var(--arc-bright); color: var(--arc-bright); background: rgba(56, 189, 248, 0.16); }
+
+    .chat { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 6px; }
+
+    /* J.A.R.V.I.S. Holographic Chat Bubbles */
+    .msg-u {
+      align-self: flex-end; max-width: 84%;
+      background: linear-gradient(135deg, rgba(14, 116, 144, 0.34), rgba(7, 28, 49, 0.88));
+      border: 1px solid var(--arc);
+      border-right: 3px solid var(--arc-bright);
+      padding: 10px 13px; border-radius: 10px 2px 10px 10px;
+      font-size: 13.5px; line-height: 1.55; white-space: pre-wrap;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.12);
     }
-    .thread-bar button { white-space: nowrap; font-size: 11px; padding: 4px 9px; border-radius: 999px; }
-    .thread-bar button.active { border-color: var(--emerald); color: #a7f3d0; background: rgba(16, 185, 129, 0.14); }
-    .voice-strip {
-      display: none; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 7px 12px; border-bottom: 1px solid rgba(16, 185, 129, 0.25); background: rgba(16, 185, 129, 0.08); font-size: 12px; color: #a7f3d0;
+    .msg-u::before {
+      content: "OPERATOR // INPUT";
+      display: block; font-size: 9px; letter-spacing: 0.14em; color: var(--arc); margin-bottom: 4px;
     }
-    .voice-strip.active { display: flex; }
-    .drawer {
-      display: none; flex-direction: column; gap: 8px; padding: 12px 14px;
-      border-bottom: 1px solid var(--line); background: var(--panel); max-height: 60dvh; overflow-y: auto;
+    .msg-b {
+      align-self: flex-start; max-width: 94%;
+      background: linear-gradient(180deg, rgba(7, 24, 43, 0.9), rgba(4, 13, 25, 0.92));
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--arc);
+      padding: 12px 14px; border-radius: 2px 12px 12px 12px;
+      font-size: 13.5px; line-height: 1.66; white-space: pre-wrap;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 22px rgba(2, 132, 199, 0.14);
+      position: relative;
     }
-    .drawer.open { display: flex; }
-    .stream { flex: 1; overflow-y: auto; padding: 16px 16px 22px; display: flex; flex-direction: column; gap: 16px; }
-    .line-user { align-self: flex-end; max-width: 86%; color: var(--cyan); font-size: 14px; border-right: 2px solid var(--cyan); padding-right: 12px; text-align: right; }
-    .line-ai { align-self: flex-start; max-width: 96%; font-size: 15px; line-height: 1.65; color: var(--text); border-left: 2px solid rgba(16, 185, 129, 0.78); padding-left: 12px; }
-    .line-ai p { margin: 0 0 10px; }
-    .line-ai p:last-child { margin-bottom: 0; }
-    .line-ai pre { background: #04070e; border: 1px solid var(--line); border-radius: 10px; padding: 10px; overflow-x: auto; font-size: 12px; color: #bae6fd; }
-    .line-ai code { background: rgba(34, 211, 238, 0.12); padding: 1px 5px; border-radius: 5px; font-size: 13px; }
-    .line-meta { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--emerald); margin-bottom: 4px; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .speak-btn { padding: 2px 7px; font-size: 10px; border-radius: 999px; background: rgba(34, 211, 238, 0.12); color: var(--cyan); }
-    .line-img { max-width: 240px; max-height: 190px; border-radius: 10px; margin-top: 8px; border: 1px solid var(--line); display: block; }
-    .quick-cmds { display: flex; gap: 6px; overflow-x: auto; padding: 6px 12px; border-top: 1px solid rgba(56, 189, 248, 0.14); background: rgba(7, 12, 22, 0.9); }
-    .quick-cmds button { white-space: nowrap; font-size: 11px; padding: 5px 9px; border-radius: 999px; }
-    .composer-wrap { position: relative; padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: rgba(5, 8, 15, 0.97); }
-    .plus-popover { display: none; position: absolute; left: 12px; bottom: calc(100% + 8px); flex-direction: column; gap: 4px; min-width: 235px; padding: 6px; border-radius: 14px; background: #0c1424; border: 1px solid var(--line); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75); z-index: 30; }
-    .plus-popover.open { display: flex; }
-    .chips { display: none; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-    .chips.show { display: flex; }
-    .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; padding: 4px 10px; border-radius: 999px; background: rgba(34, 211, 238, 0.12); border: 1px solid var(--line); }
-    .composer { display: flex; align-items: flex-end; gap: 8px; padding: 6px 8px; border-radius: 24px; background: var(--panel); border: 1px solid var(--line); }
-    .composer textarea { flex: 1; background: transparent; border: none; color: var(--text); outline: none; resize: none; font-size: 15px; line-height: 1.4; max-height: 120px; padding: 6px 4px; }
-    .circle-btn { width: 38px; height: 38px; border-radius: 50%; padding: 0; display: grid; place-items: center; font-size: 16px; flex-shrink: 0; }
-    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 15px; margin-bottom: 12px; }
-    label { display: block; margin: 10px 0 5px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
-    input, select, textarea.field { width: 100%; background: #060a13; color: var(--text); border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; font-size: 14px; }
-    canvas.stage { width: 100%; height: 290px; border-radius: 14px; border: 1px solid var(--line); background: #04070e; display: block; margin-top: 10px; touch-action: none; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .stat { background: #060a13; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
-    .stat .k { font-size: 11px; color: var(--muted); }
-    .stat .v { font-size: 19px; font-weight: 800; color: var(--cyan); margin-top: 4px; }
-    .plan-card { border: 1px solid var(--line); border-radius: 14px; padding: 13px; background: #060a13; }
-    .plan-card.active { border-color: var(--emerald); box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35); }
-    .card-item { border: 1px solid var(--line); border-radius: 12px; padding: 11px; background: #060a13; margin-top: 8px; }
-    .card-item.due { border-color: rgba(245, 158, 11, 0.65); }
-    .audit-row { display: flex; justify-content: space-between; gap: 10px; padding: 9px 4px; border-bottom: 1px solid rgba(56, 189, 248, 0.12); font-size: 12px; }
-    .warn { font-size: 12px; line-height: 1.45; padding: 10px 12px; border-radius: 12px; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.38); color: #fde68a; margin-bottom: 10px; }
-    nav { height: var(--nav-h); display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); background: rgba(5, 8, 15, 0.97); padding-bottom: env(safe-area-inset-bottom); z-index: 40; }
-    nav button { border: none; border-top: 2px solid transparent; border-radius: 0; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; }
-    nav button.active { color: var(--cyan); border-top-color: var(--cyan); background: rgba(34, 211, 238, 0.08); }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(3, 6, 12, 0.82); z-index: 100; padding: 24px 14px; align-items: center; justify-content: center; }
-    .modal.open { display: flex; }
-    .modal-box { width: 100%; max-width: 470px; background: #0c1424; border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+    .msg-b::before {
+      content: "J.A.R.V.I.S. // MARAK v10";
+      display: block; font-size: 9px; letter-spacing: 0.16em; color: var(--arc); margin-bottom: 5px;
+    }
+    .msg-b.neural {
+      border-left-color: var(--gold);
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.14);
+    }
+    .msg-b.neural::before { color: var(--gold); content: "J.A.R.V.I.S. // NEURAL CORE"; }
+    .meta {
+      display: block; font-size: 10px; color: var(--muted);
+      margin-top: 8px; padding-top: 6px; border-top: 1px dashed rgba(56, 189, 248, 0.22);
+      letter-spacing: 0.06em;
+    }
+
+    .composer {
+      display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--line-strong); background: rgba(3, 10, 20, 0.95);
+    }
+    .composer input {
+      flex: 1; background: var(--panel-solid); color: var(--text);
+      border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font-size: 13.5px; outline: none;
+    }
+    .composer input:focus { border-color: var(--arc-bright); box-shadow: 0 0 12px rgba(56, 189, 248, 0.25); }
+
+    textarea, input.field, select.field {
+      width: 100%; background: #040d19; color: var(--text); border: 1px solid var(--line);
+      border-radius: 6px; padding: 10px 12px; font-size: 12.5px; outline: none;
+    }
+    .card {
+      background: var(--panel); border: 1px solid var(--line);
+      border-left: 3px solid var(--arc); border-radius: 8px; padding: 12px; backdrop-filter: blur(10px);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .stat { background: #040d19; border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+    .stat .val { font-size: 17px; font-weight: 800; color: var(--arc-bright); margin-top: 4px; }
+    .muted { color: var(--muted); font-size: 11.5px; line-height: 1.55; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .progress {
+      width: 100%; height: 8px; border-radius: 4px;
+      background: #040d19; border: 1px solid var(--line); overflow: hidden; margin-top: 8px;
+    }
+    .progress > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--arc), var(--gold)); transition: width 0.2s ease; }
   </style>
 </head>
 <body>
-  <div class="hud-shell">
+  <canvas id="jarvis-canvas"></canvas>
+  <div class="scanlines"></div>
+
+  <div class="app">
     <header>
       <div class="brand">
-        <span id="hdr-pulse" class="pulse"></span>
-        <span>MA<span style="color:var(--cyan)">RAK</span></span>
-        <span class="tag">HUD v9</span>
+        <div class="reactor-dot"></div>
+        <div>MA<span>RAK</span> // J.A.R.V.I.S. v10</div>
       </div>
-      <div class="hdr-actions">
-        <button id="btn-plans" type="button">Pro Plans</button>
-        <button id="btn-tier-badge" type="button" class="amber">Free</button>
+      <div class="row">
+        <span id="lang-pill" class="pill">LANG: AUTO</span>
+        <span id="engine-badge" class="pill">CORE v10 · ONLINE</span>
       </div>
     </header>
 
+    <div class="tabs">
+      <button type="button" class="active" data-tab="chat">HUD Comms</button>
+      <button type="button" data-tab="neural">Neural Core</button>
+      <button type="button" data-tab="memory">Archive Memory</button>
+      <button type="button" data-tab="cards">SM-2 Matrix</button>
+      <button type="button" data-tab="econ">Economics</button>
+      <button type="button" data-tab="backup">Vault &amp; JSON</button>
+    </div>
+
     <main>
-      <section id="view-hud" class="view active">
-        <div class="telemetry-bar">
-          <span id="hud-status">● Offline Engine</span>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <select id="sel-route" style="width:auto;padding:4px 8px;font-size:11px;border-radius:8px;">
-              <option value="auto">Route: Auto (Flash-Lite)</option>
-              <option value="frontier">Route: Frontier (Carbon)</option>
-              <option value="lite">Route: Lite (3.5 Flash-Lite)</option>
-            </select>
-            <button id="btn-auto-voice" type="button">Auto-Voice: OFF</button>
-            <button id="btn-drawer" type="button">Key &amp; Notes</button>
-            <button id="btn-export-md" type="button">.MD</button>
-            <button id="btn-clear" type="button">Clear</button>
-          </div>
-        </div>
-
-        <div id="thread-bar" class="thread-bar"></div>
-
-        <div id="voice-strip" class="voice-strip">
-          <span id="voice-status">Voice channel ready</span>
-          <button id="btn-stop-voice" type="button">Stop</button>
-        </div>
-
-        <div id="drawer" class="drawer">
-          <label style="margin:0;">Gemini API Key (Browser localStorage Only)</label>
-          <div style="display:flex;gap:6px;">
-            <input id="inp-key" type="password" placeholder="Paste Gemini API key..." autocomplete="off" />
-            <button id="btn-save-key" type="button" class="emerald">Save</button>
-            <button id="btn-clear-key" type="button">Clear</button>
-          </div>
-          <div class="grid-2">
-            <div>
-              <label>Frontier Model Override</label>
-              <input id="inp-model" type="text" placeholder="gemini-4-carbon" />
-            </div>
-            <div>
-              <label>Image Model (BYOK)</label>
-              <input id="inp-img-model" type="text" placeholder="gemini-nano-banana-3" />
-            </div>
-          </div>
-          <div class="grid-2">
-            <div>
-              <label>Voice Rate</label>
-              <input id="inp-voice-rate" type="number" step="0.05" min="0.7" max="1.4" value="1.02" />
-            </div>
-            <div>
-              <label>Entitlement Check URL (Optional)</label>
-              <input id="inp-verify-url" type="text" placeholder="https://worker.example.com/status" />
-            </div>
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button id="btn-save-models" type="button" class="primary">Save Settings</button>
-            <button id="btn-verify-entitlement" type="button">Verify Entitlement</button>
-            <span id="key-hint" style="font-size:11px;color:var(--muted);align-self:center;"></span>
-          </div>
-          <label>Student Study Corpus (Filterable)</label>
-          <input id="inp-corpus-filter" type="text" placeholder="Filter corpus lines by keyword..." />
-          <textarea id="inp-corpus" class="field" rows="3" placeholder="Paste notes for offline synthesis & context..."></textarea>
-          <div class="grid-2">
-            <button id="btn-save-corpus" type="button" class="emerald">Save Corpus</button>
-            <button id="btn-import-json" type="button">Import Backup JSON</button>
-          </div>
-          <input id="pick-backup-json" type="file" accept=".json,application/json" hidden />
-        </div>
-
-        <div id="stream" class="stream"></div>
-
-        <div class="quick-cmds">
-          <button type="button" data-cmd="Summarize my study corpus">Summarize Notes</button>
-          <button type="button" data-cmd="Write a short story in paragraphs">Story Mode</button>
-          <button type="button" data-cmd="Make 3 numbered question and answer items from my corpus">Q&amp;A Numbers</button>
-          <button type="button" data-cmd="open studio">3D Studio</button>
-          <button type="button" data-cmd="open cards">SM-2 Cards</button>
-          <button type="button" data-cmd="Who created you?">Creator Check</button>
-        </div>
-
-        <div class="composer-wrap">
-          <div id="plus-popover" class="plus-popover">
-            <button type="button" data-pick="camera">📷 Camera (Auto-Compressed)</button>
-            <button type="button" data-pick="photo">🖼️ Photo Library</button>
-            <button type="button" data-pick="files">📁 Files</button>
-            <button type="button" data-pick="docs">📄 Documents (.txt, .md, .csv, .json)</button>
-          </div>
-          <input id="pick-camera" type="file" accept="image/*" capture="environment" hidden />
-          <input id="pick-photo" type="file" accept="image/*" multiple hidden />
-          <input id="pick-files" type="file" multiple hidden />
-          <input id="pick-docs" type="file" accept=".txt,.md,.csv,.json,.log" multiple hidden />
-
-          <div id="chips" class="chips"></div>
-          <div class="composer">
-            <button id="btn-plus" type="button" class="circle-btn" aria-label="Attach">+</button>
-            <textarea id="inp-prompt" rows="1" placeholder="Ask for a paragraph story, numbered Q&A, or speak..."></textarea>
-            <button id="btn-mic" type="button" class="circle-btn" aria-label="Voice chat">🎙️</button>
-            <button id="btn-send" type="button" class="circle-btn primary" aria-label="Send">↑</button>
-          </div>
+      <section id="tab-chat" class="panel active">
+        <div class="thread-bar" id="thread-bar"></div>
+        <div id="chat" class="chat"></div>
+        <div class="row">
+          <button type="button" data-q="Summarize my memory">Summarize</button>
+          <button type="button" data-q="Make 3 numbered Q&A from my memory">3 Q&amp;A</button>
+          <button type="button" data-q="Build a 1-hour study block">1h Protocol</button>
+          <button type="button" data-q="Calculate (1200 * 12) - 2400">Compute</button>
+          <button type="button" data-q="Write 4 conversational heartbreak lyric lines">Lyrics</button>
         </div>
       </section>
 
-      <section id="view-studio" class="view">
-        <div class="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong>3D Spatial HUD &amp; Image Forge</strong>
-            <span class="tag">CANVAS 3D v9</span>
-          </div>
-          <label>Prompt / Telemetry Label</label>
-          <input id="img-prompt" type="text" placeholder="e.g. Microeconomics Elasticity & Orbital Telemetry" />
-          <div class="grid-3" style="margin-top:10px;">
-            <button id="btn-gen-ai-img" type="button" class="primary">Generate AI Image</button>
-            <button id="btn-render-3d" type="button" class="emerald">Spatial HUD</button>
-            <button id="btn-save-png" type="button">Download PNG</button>
-          </div>
-          <div class="grid-3" style="margin-top:8px;">
-            <button type="button" data-cam="orbital">Cam: Orbital</button>
-            <button type="button" data-cam="top">Cam: Top Scan</button>
-            <button id="btn-orbit-toggle" type="button">Auto-Orbit: ON</button>
-          </div>
-          <canvas id="stage-3d" class="stage" width="960" height="520"></canvas>
-          <div id="studio-note" style="font-size:12px;color:var(--muted);margin-top:8px;">
-            Drag across the 3D stage to tilt. Uses 60s HTTP 429 cooldown and falls back cleanly to Spatial HUD.
-          </div>
-        </div>
-      </section>
-
-      <section id="view-cards" class="view">
-        <div class="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong>SM-2 Spaced Repetition Deck</strong>
-            <span id="cards-stats" class="tag">0 Due</span>
-          </div>
-          <label>Topic / Question</label>
-          <input id="card-q" type="text" placeholder="e.g. Price elasticity of demand formula?" />
-          <label>Answer</label>
-          <input id="card-a" type="text" placeholder="e.g. % change in quantity / % change in price" />
+      <section id="tab-neural" class="panel">
+        <div class="card">
+          <strong>On-Device Multilingual Neural Core (Zero Google · Zero API Key)</strong>
+          <p class="muted">
+            Executes quantized open-weight models inside your browser via WebGPU/WASM and caches them locally.
+            <code>onnx-community/Qwen2.5-0.5B-Instruct</code> supports multilingual chat; <code>SmolLM2-360M-Instruct</code> is lighter for constrained phones.
+          </p>
           <div class="grid-2" style="margin-top:10px;">
-            <button id="btn-add-card" type="button" class="primary">Add Card</button>
-            <button id="btn-auto-cards" type="button" class="emerald">Generate From Corpus</button>
+            <div>
+              <label class="muted">Model Weight</label>
+              <select id="neural-model" class="field">
+                <option value="onnx-community/Qwen2.5-0.5B-Instruct">Qwen2.5-0.5B-Instruct (Multilingual)</option>
+                <option value="HuggingFaceTB/SmolLM2-360M-Instruct">SmolLM2-360M-Instruct (Lightweight)</option>
+              </select>
+            </div>
+            <div>
+              <label class="muted">Output Language</label>
+              <select id="reply-lang" class="field">
+                <option value="auto">Auto-Match Input</option>
+                <option value="English">English</option>
+                <option value="Hindi">Hindi (हिन्दी)</option>
+                <option value="Garo">Garo (A·chik)</option>
+                <option value="Japanese">Japanese (日本語)</option>
+                <option value="Korean">Korean (한국어)</option>
+                <option value="Spanish">Spanish (Español)</option>
+              </select>
+            </div>
           </div>
-          <div id="cards-list"></div>
+          <div class="row" style="margin-top:10px;">
+            <button id="load-neural" type="button" class="primary">Boot Neural Core</button>
+            <button id="unload-neural" type="button" class="amber">Core Engine Only</button>
+          </div>
+          <div class="progress"><div id="neural-bar"></div></div>
+          <div id="neural-status" class="muted" style="margin-top:6px;">STATUS: Core Polyglot v10 standing by (0 MB cached).</div>
         </div>
       </section>
 
-      <section id="view-business" class="view">
-        <div class="panel">
-          <strong>Pro Business Pricing &amp; Checkout Bridge</strong>
-          <div class="grid-2" style="margin-top:10px;">
-            <div id="plan-monthly" class="plan-card">
-              <div style="font-size:12px;color:var(--muted);">MONTHLY</div>
-              <div style="font-size:22px;font-weight:800;color:var(--cyan);">₹100 / mo</div>
-              <button type="button" class="primary" style="margin-top:8px;width:100%;" data-plan="monthly">Select Monthly</button>
-            </div>
-            <div id="plan-annual" class="plan-card">
-              <div style="font-size:12px;color:var(--muted);">ANNUAL</div>
-              <div style="font-size:22px;font-weight:800;color:var(--emerald);">₹1,200 / yr</div>
-              <button type="button" class="emerald" style="margin-top:8px;width:100%;" data-plan="annual">Select Annual</button>
-            </div>
-          </div>
-          <label>Monthly Hosted Checkout URL (₹100)</label>
-          <input id="inp-checkout-monthly" type="text" placeholder="https://pages.razorpay.com/marak-monthly" />
-          <label>Annual Hosted Checkout URL (₹1,200)</label>
-          <input id="inp-checkout-annual" type="text" placeholder="https://pages.razorpay.com/marak-annual" />
-          <div style="display:flex;gap:8px;margin-top:10px;">
-            <button id="btn-open-checkout" type="button" class="amber" style="flex:1;">Open Active Plan Checkout</button>
-            <button id="btn-sim-upgrade" type="button" style="flex:1;">Log Unverified Receipt</button>
-          </div>
-        </div>
-        <div class="panel">
-          <strong>Break-Even Simulator</strong>
-          <div class="grid-3">
-            <div><label>Price</label><input id="biz-p" type="number" value="100" /></div>
-            <div><label>COGS</label><input id="biz-c" type="number" value="20" /></div>
-            <div><label>Fixed</label><input id="biz-f" type="number" value="1200" /></div>
-          </div>
-          <div class="grid-2" style="margin-top:10px;">
-            <div class="stat"><div class="k">Profit / Unit</div><div id="biz-u" class="v">80</div></div>
-            <div class="stat"><div class="k">Break-Even Units</div><div id="biz-be" class="v">15</div></div>
+      <section id="tab-memory" class="panel">
+        <div class="card">
+          <strong>Archive Memory (Unicode BM25 + Bigram Index)</strong>
+          <p class="muted">Store notes across scripts. Retrieved automatically as grounding context for both engines.</p>
+          <textarea id="corpus" rows="9"></textarea>
+          <div class="row" style="margin-top:8px;">
+            <button id="save-corpus" type="button" class="emerald">Commit to IndexedDB</button>
+            <button id="auto-cards" type="button" class="primary">Synthesize SM-2 Cards</button>
           </div>
         </div>
       </section>
 
-      <section id="view-wallet" class="view">
-        <div class="panel">
-          <div class="warn">
-            Static GitHub Pages builds cannot settle real money. Balances below are local preview ledgers; real Pro entitlements require webhook verification.
+      <section id="tab-cards" class="panel">
+        <div class="card">
+          <div class="row">
+            <input id="cq" class="field" style="flex:1;min-width:150px;" placeholder="Prompt / Question" />
+            <input id="ca" class="field" style="flex:1;min-width:150px;" placeholder="Answer" />
+            <button id="add-card" type="button" class="primary">Add Node</button>
           </div>
-          <div class="grid-2">
-            <div class="stat"><div class="k">Deposit Balance</div><div id="bal-dep" class="v">0</div></div>
-            <div class="stat"><div class="k">Earnings Balance</div><div id="bal-earn" class="v">0</div></div>
-          </div>
-          <label>Payment Rail</label>
-          <select id="sel-rail">
-            <option value="UPI / Bank Transfer">UPI / Bank Transfer</option>
-            <option value="Razorpay Settlement">Razorpay Settlement</option>
-            <option value="Stripe Payout">Stripe Payout</option>
-            <option value="Card">Card</option>
-          </select>
-          <label>Amount</label>
-          <input id="inp-amt" type="number" placeholder="Enter positive amount" />
-          <div class="grid-3" style="margin-top:10px;">
-            <button id="btn-dep" type="button" class="emerald">+ Deposit</button>
-            <button id="btn-wd-earn" type="button" class="amber">Withdraw Earnings</button>
-            <button id="btn-payout" type="button" class="primary">Payout Request</button>
-          </div>
+        </div>
+        <div id="cards-list"></div>
+      </section>
+
+      <section id="tab-econ" class="panel">
+        <div class="card">
+          <strong>Unit Economics &amp; Runway Telemetry</strong>
           <div class="grid-2" style="margin-top:8px;">
-            <button id="btn-json" type="button">Export JSON</button>
-            <button id="btn-reset" type="button">Reset Ledger Only</button>
+            <div><label class="muted">Monthly Plan (₹)</label><input id="ec-mo" type="number" class="field" value="100" /></div>
+            <div><label class="muted">Annual Plan (₹)</label><input id="ec-yr" type="number" class="field" value="1200" /></div>
+            <div><label class="muted">Monthly Subscribers</label><input id="ec-sub-m" type="number" class="field" value="120" /></div>
+            <div><label class="muted">Annual Subscribers</label><input id="ec-sub-y" type="number" class="field" value="40" /></div>
+            <div><label class="muted">Fixed Infra (₹/mo)</label><input id="ec-cost" type="number" class="field" value="0" /></div>
+          </div>
+          <div class="grid-2" style="margin-top:12px;">
+            <div class="stat"><div class="muted">MRR</div><div id="out-mrr" class="val">₹16,000</div></div>
+            <div class="stat"><div class="muted">ARR</div><div id="out-arr" class="val">₹1,92,000</div></div>
+            <div class="stat"><div class="muted">Margin</div><div id="out-margin" class="val">100%</div></div>
+            <div class="stat"><div class="muted">API Cost / User</div><div class="val">₹0.00</div></div>
           </div>
         </div>
-        <div class="panel">
-          <strong>Ledger &amp; Payout Audit</strong>
-          <div id="audit"></div>
+      </section>
+
+      <section id="tab-backup" class="panel">
+        <div class="card">
+          <strong>Vault Tier &amp; JSON Snapshot</strong>
+          <p class="muted">Mirrors to IndexedDB + localStorage. Export JSON before clearing browser site data.</p>
+          <div class="row" style="margin-top:8px;">
+            <button id="toggle-pro" type="button" class="emerald">Tier: Free (Preview Pro)</button>
+            <button id="exp-json" type="button" class="primary">Export JSON</button>
+            <button id="imp-btn" type="button">Import JSON</button>
+            <input id="imp-file" type="file" accept=".json,application/json" hidden />
+          </div>
         </div>
       </section>
     </main>
 
-    <nav>
-      <button type="button" class="active" data-view="hud"><span>◎</span><span>HUD</span></button>
-      <button type="button" data-view="studio"><span>◈</span><span>3D</span></button>
-      <button type="button" data-view="cards"><span>🗂️</span><span>Cards</span></button>
-      <button type="button" data-view="business"><span>₹</span><span>Pro Biz</span></button>
-      <button type="button" data-view="wallet"><span>▣</span><span>Wallet</span></button>
-    </nav>
-  </div>
-
-  <div id="plan-modal" class="modal">
-    <div class="modal-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong>Pro Business Plans</strong>
-        <button id="btn-close-modal" type="button">✕</button>
-      </div>
-      <p style="font-size:13px;color:var(--muted);line-height:1.5;">
-        Monthly: <strong>₹100/mo</strong> • Annual: <strong>₹1,200/yr</strong>. Real entitlements require server/webhook verification.
-      </p>
-      <div class="grid-2">
-        <button type="button" class="primary" data-plan="monthly">Choose ₹100/mo</button>
-        <button type="button" class="emerald" data-plan="annual">Choose ₹1,200/yr</button>
-      </div>
+    <div class="composer">
+      <input id="prompt" type="text" placeholder="At your service, sir — issue a command in any language..." />
+      <button id="send" type="button" class="primary">Transmit</button>
     </div>
   </div>
 
-  <script>
-    const BRAND = "MARAK";
+  <script type="module">
     const CREATOR = "Tengring N Marak";
-    const STATE_KEY = "marak_hud_v9";
-    const KEY_STORAGE = "marak_gemini_key";
-    const MODEL_STORAGE = "marak_gemini_frontier_model";
-    const IMG_MODEL_STORAGE = "marak_gemini_img_model";
-    const VOICE_RATE_STORAGE = "marak_voice_rate";
-    const VERIFY_URL_STORAGE = "marak_verify_url";
-
-    const DAY_MS = 86400000;
-    const DEFAULT_THREADS = [
-      { id: "study", title: "Study HUD", messages: [{ role: "ai", text: "MARAK HUD v9 online. Stories use paragraphs; Q&A uses numbers." }] },
-      { id: "song", title: "Lyrics Lab", messages: [{ role: "ai", text: "Lyrics Lab ready. Simple conversational lines, no nature clichés." }] },
-      { id: "biz", title: "MARAK Ops", messages: [{ role: "ai", text: "MARAK Ops ready. Model routing: Auto (Flash-Lite) / Frontier (Carbon)." }] }
-    ];
+    const DB_NAME = "marak_jarvis_v10", STORE = "os_state", DAY = 86400000;
+    const TRANSFORMERS_CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.3"; //
 
     const DEFAULT_STATE = {
-      plan: "free", verifiedPro: false, autoVoice: false, routeMode: "auto",
-      checkoutMonthly: "", checkoutAnnual: "",
-      corpus: "Active recall and spaced repetition outperform passive rereading. Architect: Tengring N Marak.",
-      activeThread: "study",
-      threads: DEFAULT_THREADS,
-      cards: [{ q: "What is opportunity cost?", a: "The value of the next best alternative forgone.", ease: 2.5, interval: 1, reps: 0, dueAt: 0 }],
-      depositBal: 500, earningsBal: 1200, audit: [], studioImageDataUrl: ""
+      pro: false,
+      replyLang: "auto",
+      activeThreadId: "t1",
+      corpus: [
+        "Economics studies how societies allocate scarce resources across competing wants.",
+        "Political Science examines state power, constitutions, governance, and civic rights.",
+        "Focused 60-minute study protocols with 15-minute breaks preserve cognitive clarity.",
+        "SM-2 spaced repetition schedules reviews right before memory decay.",
+        "Conversational lyrics stay direct and honest without nature clichés.",
+        "अर्थशास्त्र सीमित संसाधनों के कुशल वितरण का अध्ययन करता है।"
+      ].join("\n"),
+      threads: [{
+        id: "t1",
+        title: "Primary HUD",
+        messages: [{
+          role: "b", engine: "Core Polyglot v10", lang: "English",
+          text: "Good to have you online, sir. MARAK HUD v10 is running with zero Google API calls, Unicode BM25 archive retrieval, SM-2 scheduling, and optional on-device Neural Core."
+        }]
+      }],
+      cards: [{ q: "Core economic problem?", a: "Allocating scarce resources among competing wants.", ease: 2.5, interval: 1, reps: 0, dueAt: 0 }],
+      econ: { mo: 100, yr: 1200, subM: 120, subY: 40, cost: 0 }
     };
 
-    function normalizeState(raw) {
-      const s = raw && typeof raw === "object" ? raw : {};
-      const threads = Array.isArray(s.threads) && s.threads.length
-        ? s.threads.slice(0, 8).map(t => ({
-            id: String(t.id || "t"),
-            title: String(t.title || "Thread").slice(0, 24),
-            messages: Array.isArray(t.messages) && t.messages.length ? t.messages.slice(-50) : [{ role: "ai", text: "Thread ready." }]
-          }))
-        : DEFAULT_THREADS.map(t => ({ ...t, messages: [...t.messages] }));
-      const activeThread = threads.some(t => t.id === s.activeThread) ? s.activeThread : threads[0].id;
-      return {
-        plan: ["free", "monthly", "annual"].includes(s.plan) ? s.plan : "free",
-        verifiedPro: Boolean(s.verifiedPro),
-        autoVoice: Boolean(s.autoVoice),
-        routeMode: ["auto", "frontier", "lite"].includes(s.routeMode) ? s.routeMode : "auto",
-        checkoutMonthly: typeof s.checkoutMonthly === "string" ? s.checkoutMonthly : "",
-        checkoutAnnual: typeof s.checkoutAnnual === "string" ? s.checkoutAnnual : "",
-        corpus: typeof s.corpus === "string" ? s.corpus : DEFAULT_STATE.corpus,
-        activeThread, threads,
-        cards: Array.isArray(s.cards) ? s.cards.filter(c => c && c.q && c.a).slice(0, 150).map(c => ({
-          q: String(c.q), a: String(c.a),
-          ease: Number(c.ease) || 2.5, interval: Number(c.interval) || 1, reps: Number(c.reps) || 0, dueAt: Number(c.dueAt) || 0
-        })) : [...DEFAULT_STATE.cards],
-        depositBal: Number.isFinite(Number(s.depositBal)) ? Number(s.depositBal) : DEFAULT_STATE.depositBal,
-        earningsBal: Number.isFinite(Number(s.earningsBal)) ? Number(s.earningsBal) : DEFAULT_STATE.earningsBal,
-        audit: Array.isArray(s.audit) ? s.audit.slice(0, 60) : [],
-        studioImageDataUrl: typeof s.studioImageDataUrl === "string" ? s.studioImageDataUrl : ""
-      };
-    }
+    let state = structuredClone(DEFAULT_STATE);
+    let neuralPipe = null;
+    let activeNeuralLabel = "";
 
-    let state = (() => {
-      try { return normalizeState(JSON.parse(localStorage.getItem(STATE_KEY) || "{}")); }
-      catch { return normalizeState(null); }
+    // Rotating J.A.R.V.I.S. Arc Reactor Canvas
+    (function initReactorHUD() {
+      const c = document.getElementById("jarvis-canvas");
+      const ctx = c.getContext("2d");
+      let w = 0, h = 0, t = 0;
+      const resize = () => { w = c.width = window.innerWidth; h = c.height = window.innerHeight; };
+      window.addEventListener("resize", resize); resize();
+      function frame() {
+        ctx.clearRect(0, 0, w, h);
+        t += 0.012;
+        const cx = w * 0.5, cy = h * 0.48, base = Math.min(w, h) * 0.28;
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
+        ctx.lineWidth = 1;
+        for (let r = 0.35; r <= 1.25; r += 0.3) {
+          ctx.beginPath(); ctx.arc(cx, cy, base * r, 0, Math.PI * 2); ctx.stroke();
+        }
+        for (let i = 0; i < 12; i++) {
+          const a = t * (i % 2 === 0 ? 0.6 : -0.4) + (i * Math.PI) / 6;
+          ctx.strokeStyle = i % 3 === 0 ? "rgba(251, 191, 36, 0.38)" : "rgba(56, 189, 248, 0.45)";
+          ctx.beginPath();
+          ctx.arc(cx, cy, base * 0.92, a, a + 0.28);
+          ctx.stroke();
+        }
+        requestAnimationFrame(frame);
+      }
+      frame();
     })();
 
-    let pendingFiles = [], hudAngle = 0, tiltX = 0.28, tiltY = 0, orbitEnabled = true, dragging = false, lastPtr = { x: 0, y: 0 };
-    let recognition = null, listening = false, speaking = false, cooldownUntil = 0, activeController = null;
-    const particles = Array.from({ length: 84 }, (_, i) => ({ x: Math.cos((i * 2.39996) % (Math.PI * 2)) * (42 + (i % 9) * 18), y: ((i % 7) - 3) * 20, z: Math.sin((i * 2.39996) % (Math.PI * 2)) * (42 + (i % 9) * 18) }));
-
-    function saveState() { try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch {} }
-    function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
-    function currentThread() { return state.threads.find(t => t.id === state.activeThread) || state.threads[0]; }
-    function getKey() { try { return (localStorage.getItem(KEY_STORAGE) || "").trim(); } catch { return ""; } }
-    function getFrontierModel() { try { return (localStorage.getItem(MODEL_STORAGE) || "").trim() || "gemini-4-carbon"; } catch { return "gemini-4-carbon"; } }
-    function getImgModel() { try { return (localStorage.getItem(IMG_MODEL_STORAGE) || "").trim() || "gemini-nano-banana-3"; } catch { return "gemini-nano-banana-3"; } }
-    function getVoiceRate() { try { const v = Number(localStorage.getItem(VOICE_RATE_STORAGE)); return Number.isFinite(v) && v >= 0.7 && v <= 1.4 ? v : 1.02; } catch { return 1.02; } }
-    function getVerifyUrl() { try { return (localStorage.getItem(VERIFY_URL_STORAGE) || "").trim(); } catch { return ""; } }
-
-    function resolveModel(prompt) {
-      if (state.routeMode === "lite") return "gemini-3.5-flash-lite";
-      if (state.routeMode === "frontier") return getFrontierModel();
-      const needsHeavyReasoning = /\b(prove|derive|architecture|debug|refactor|compare|contract)\b/i.test(prompt);
-      return needsHeavyReasoning ? getFrontierModel() : "gemini-3.5-flash-lite";
+    // Persistence
+    function openDB() {
+      return new Promise((res, rej) => {
+        const r = indexedDB.open(DB_NAME, 1);
+        r.onupgradeneeded = () => r.result.createObjectStore(STORE);
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+    }
+    async function saveState() {
+      try {
+        if (navigator.storage?.persist) await navigator.storage.persist();
+        const db = await openDB();
+        const tx = db.transaction(STORE, "readwrite");
+        tx.objectStore(STORE).put(state, "v10");
+      } catch {}
+      try { localStorage.setItem("marak_jarvis_v10_backup", JSON.stringify(state)); } catch {}
+    }
+    async function loadState() {
+      try {
+        const db = await openDB();
+        const v = await new Promise(res => {
+          const tx = db.transaction(STORE, "readonly");
+          const req = tx.objectStore(STORE).get("v10");
+          req.onsuccess = () => res(req.result || null);
+          req.onerror = () => res(null);
+        });
+        if (v) return v;
+      } catch {}
+      try { return JSON.parse(localStorage.getItem("marak_jarvis_v10_backup") || "null"); } catch { return null; }
     }
 
-    function detectFormatMode(prompt) {
-      const q = String(prompt || "").toLowerCase();
-      if (/\b(q\s*&\s*a|question\s*(and|&)\s*answer|questions|quiz|numbered|list|steps|bullet)\b/.test(q) && !/\b(story|tale|fiction|novel|paragraph)\b/.test(q)) return "numbered_qa";
-      if (/\b(story|tale|poem|essay|paragraph|narrative|write about)\b/.test(q)) return "paragraph_story";
-      return "adaptive";
+    // Language & BM25 Retrieval
+    function detectLanguage(text) {
+      if (/[\u0900-\u097F]/.test(text)) return "Hindi";
+      if (/[\u3040-\u30FF\u4E00-\u9FAF]/.test(text)) return "Japanese/CJK";
+      if (/[\uAC00-\uD7AF]/.test(text)) return "Korean";
+      if (/[\u0600-\u06FF]/.test(text)) return "Arabic";
+      if (/\b(a·chik|nam·a|bi·a|kamko|gisik)\b/i.test(text)) return "Garo";
+      if (/\b(hola|gracias|por favor|cómo)\b/i.test(text)) return "Spanish";
+      return "English";
     }
-
-    function enforceModeOutput(text, mode) {
-      let out = String(text || "").replace(/\*\s*\*/g, "**").trim();
-      if (mode === "paragraph_story") {
-        out = out.replace(/^\s*(?:\d+[.)]\s*|[-*•]\s*|(?:step\s*\d+\s*[:.-]?)\s*)/gim, "").replace(/\n{3,}/g, "\n\n");
+    const tok = s => (String(s).toLowerCase().match(/[\p{L}\p{N}·]{2,}/gu) || []);
+    const big = arr => arr.slice(0, -1).map((w, i) => `${w}_${arr[i + 1]}`);
+    function searchBM25(query, corpus, topK = 3) {
+      const docs = corpus.split(/(?<=[.!?।])\s+|\n+/).map(s => s.trim()).filter(Boolean);
+      if (!docs.length) return [];
+      const qT = tok(query), qB = new Set(big(qT)), dT = docs.map(tok);
+      const avg = dT.reduce((a, b) => a + b.length, 0) / docs.length || 1;
+      const df = new Map();
+      dT.forEach(ts => new Set(ts).forEach(t => df.set(t, (df.get(t) || 0) + 1)));
+      return docs.map((text, i) => {
+        const ts = dT[i]; let score = 0;
+        qT.forEach(t => {
+          const tf = ts.filter(x => x === t).length;
+          if (!tf) return;
+          const idf = Math.log(1 + (docs.length - (df.get(t) || 0) + 0.5) / ((df.get(t) || 0) + 0.5));
+          score += idf * ((tf * 2.5) / (tf + 1.5 * (0.25 + 0.75 * (ts.length / avg))));
+        });
+        big(ts).forEach(bg => { if (qB.has(bg)) score += 1.5; });
+        return { text, score };
+      }).sort((a, b) => b.score - a.score).slice(0, topK);
+    }
+    function evalMath(prompt) {
+      const expr = prompt.replace(/calculate|solve|what is|equals|\?/gi, "").trim();
+      if (!/^[0-9+\-*/().%\s^]+$/.test(expr) || !/[0-9]/.test(expr) || !/[+\-*/%^]/.test(expr)) return null;
+      try {
+        const val = Function(`"use strict"; return (${expr.replace(/\^/g, "**")});`)();
+        return Number.isFinite(val) ? `${expr} = ${val}` : null;
+      } catch { return null; }
+    }
+    function coreReply(prompt, lang) {
+      const q = prompt.trim();
+      if (/who (created|made|built) you/i.test(q)) return `MARAK HUD v10 — calibrated for ${CREATOR}. Zero external API keys.`;
+      const math = evalMath(q);
+      if (math) return `Calculation complete: ${math}`;
+      const hits = searchBM25(q, state.corpus, 3);
+      const top = (hits.some(h => h.score > 0) ? hits.filter(h => h.score > 0) : hits).map(h => h.text);
+      if (/q\s*&\s*a|quiz|numbered/i.test(q)) {
+        return top.length ? top.map((t, i) => `${i + 1}. Q: Summarize "${t.slice(0, 40)}..."\n   A: ${t}`).join("\n\n") : "Archive is empty.";
       }
-      return out;
-    }
-
-    function formatRichText(text) {
-      return String(text).split(/(```[\s\S]*?```)/g).map(part => {
-        if (part.startsWith("```") && part.endsWith("```")) {
-          return `<pre><code>${esc(part.slice(3, -3).replace(/^[a-zA-Z0-9_-]+\n/, ""))}</code></pre>`;
-        }
-        return part.trim().split(/\n\s*\n/).filter(Boolean).map(blk =>
-          `<p>${esc(blk).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\n/g, "<br>")}</p>`
-        ).join("");
-      }).join("");
-    }
-
-    function downloadBlob(name, mime, content) {
-      const blob = new Blob([content], { type: mime });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    function logAudit(tag, detail) {
-      state.audit.unshift({ tag, detail, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
-      state.audit = state.audit.slice(0, 60);
-      saveState(); renderAudit();
-    }
-
-    async function compressImageFile(file) {
-      const url = await new Promise(res => { const r = new FileReader(); r.onload = () => res(String(r.result || "")); r.readAsDataURL(file); });
-      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
-      const maxDim = 1280;
-      const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
-      const c = document.createElement("canvas");
-      c.width = Math.max(1, Math.round(img.width * scale));
-      c.height = Math.max(1, Math.round(img.height * scale));
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      const outUrl = c.toDataURL("image/jpeg", 0.82);
-      const match = outUrl.match(/^data:([^;]+);base64,(.+)$/);
-      return match ? { kind: "image", name: file.name, mimeType: match[1], base64: match[2], url: outUrl } : null;
-    }
-
-    async function ingestFiles(fileList) {
-      for (const file of Array.from(fileList || [])) {
-        if (file.size > 10 * 1024 * 1024) continue;
-        if (file.type.startsWith("image/")) {
-          try { const item = await compressImageFile(file); if (item) pendingFiles.push(item); } catch {}
-        } else {
-          pendingFiles.push({ kind: "text", name: file.name, text: (await file.text()).slice(0, 6000) });
-        }
+      if (/study|protocol|block/i.test(q)) {
+        return `Protocol engaged:\n1. 00–25m: Recall ${top[0] || "core notes"}\n2. 25–45m: Free-write summary\n3. 45–60m: Clear due SM-2 cards, then 15m rest.`;
       }
-      renderChips();
+      if (/lyric|song|verse/i.test(q)) {
+        return "I still check my phone before I kill the light.\nYou asked for room, so I kept the quiet.\nWe said what mattered without raising a voice.\nNow I only write what I can stand behind.";
+      }
+      return top.length ? top.join(" ") : "No matching archive entries found.";
     }
 
-    function updateVoiceBar(interim = "") {
-      const strip = document.getElementById("voice-strip"), status = document.getElementById("voice-status"), pulse = document.getElementById("hdr-pulse");
-      document.getElementById("btn-mic").classList.toggle("recording", listening);
-      pulse.classList.toggle("live", listening || speaking || Boolean(activeController));
-      if (listening) { strip.classList.add("active"); status.textContent = interim ? `Hearing: "${interim}"` : "Listening..."; }
-      else if (activeController) { strip.classList.add("active"); status.textContent = "Streaming Gemini request..."; }
-      else if (speaking) { strip.classList.add("active"); status.textContent = "Speaking reply..."; }
-      else strip.classList.remove("active");
-      document.getElementById("btn-auto-voice").textContent = `Auto-Voice: ${state.autoVoice ? "ON" : "OFF"}`;
+    // Optional On-Device Neural Core
+    async function bootNeural() {
+      const modelId = document.getElementById("neural-model").value;
+      const status = document.getElementById("neural-status");
+      const bar = document.getElementById("neural-bar");
+      const badge = document.getElementById("engine-badge");
+      status.textContent = `Fetching & caching ${modelId}...`;
+      bar.style.width = "10%";
+      try {
+        const { pipeline, env } = await import(TRANSFORMERS_CDN);
+        env.allowLocalModels = false;
+        const device = navigator.gpu ? "webgpu" : "wasm";
+        neuralPipe = await pipeline("text-generation", modelId, {
+          dtype: "q4", device,
+          progress_callback: p => { if (typeof p?.progress === "number") bar.style.width = `${Math.min(100, Math.round(p.progress))}%`; }
+        });
+        activeNeuralLabel = `${modelId.split("/")[1]} · ${device.toUpperCase()}`;
+        bar.style.width = "100%";
+        status.textContent = `ONLINE: ${activeNeuralLabel} (cached locally).`;
+        badge.textContent = `NEURAL · ${device.toUpperCase()}`; badge.classList.add("neural");
+      } catch (e) {
+        neuralPipe = null; activeNeuralLabel = "";
+        status.textContent = `Neural unavailable (${e?.message || "device limit"}). Core v10 active.`;
+        badge.textContent = "CORE v10 · ONLINE"; badge.classList.remove("neural");
+      }
     }
 
-    function stopVoice() {
-      listening = false; speaking = false;
-      try { recognition?.stop(); } catch {}
-      if (activeController) { try { activeController.abort(); } catch {} activeController = null; }
-      if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch {} }
-      updateVoiceBar();
+    async function runReply(prompt, thread) {
+      const lang = state.replyLang === "auto" ? detectLanguage(prompt) : state.replyLang;
+      document.getElementById("lang-pill").textContent = `LANG: ${lang.toUpperCase()}`;
+      if (!neuralPipe) return { text: coreReply(prompt, lang), engine: "Core Polyglot v10", lang, neural: false };
+      const ctx = searchBM25(prompt, state.corpus, 2).map(h => h.text).join(" ");
+      const hist = thread.messages.slice(-4).map(m => ({ role: m.role === "u" ? "user" : "assistant", content: m.text }));
+      try {
+        const out = await neuralPipe([
+          { role: "system", content: `You are MARAK HUD v10 (J.A.R.V.I.S. persona) for ${CREATOR}. Respond concisely in ${lang}. Memory: ${ctx}` },
+          ...hist, { role: "user", content: prompt }
+        ], { max_new_tokens: 190, temperature: 0.65, do_sample: true });
+        const text = out?.[0]?.generated_text?.at(-1)?.content?.trim();
+        if (text) return { text, engine: activeNeuralLabel, lang, neural: true };
+      } catch {}
+      return { text: coreReply(prompt, lang), engine: "Core Polyglot (Fallback)", lang, neural: false };
     }
 
-    function speakText(text) {
-      if (!("speechSynthesis" in window)) return;
-      const clean = String(text).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 700);
-      if (!clean) return;
-      try { window.speechSynthesis.cancel(); } catch {}
-      const u = new SpeechSynthesisUtterance(clean);
-      u.rate = getVoiceRate();
-      u.onstart = () => { speaking = true; updateVoiceBar(); };
-      u.onend = u.onerror = () => { speaking = false; updateVoiceBar(); };
-      window.speechSynthesis.speak(u);
-    }
-
-    function handleVoiceCommand(text) {
-      const q = text.trim().toLowerCase();
-      if (/^(open|switch to|go to)\s+(3d|studio)/.test(q)) { switchView("studio"); return "Switched to 3D Studio."; }
-      if (/^(open|switch to|go to)\s+(cards|flashcards)/.test(q)) { switchView("cards"); return "Switched to SM-2 Cards."; }
-      if (/^(open|switch to|go to)\s+(pro biz|business|pricing)/.test(q)) { switchView("business"); return "Switched to Pro Biz."; }
-      if (/^(open|switch to|go to)\s+wallet/.test(q)) { switchView("wallet"); return "Switched to Wallet."; }
-      if (/^clear(\s+chat)?$/.test(q)) { currentThread().messages = [{ role: "ai", text: "Thread cleared." }]; saveState(); renderStream(); return "Cleared thread."; }
-      return null;
-    }
-
-    function appendNavConfirmation(cmd, navReply) {
-      const t = currentThread();
-      t.messages.push({ role: "user", text: cmd }, { role: "ai", text: navReply, html: `<p>${esc(navReply)}</p>` });
-      t.messages = t.messages.slice(-50);
-      saveState(); renderStream();
-      if (state.autoVoice) speakText(navReply);
-    }
-
-    function toggleVoiceInput() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { logAudit("Voice", "SpeechRecognition unsupported"); return; }
-      if (listening) { stopVoice(); return; }
-      stopVoice();
-      recognition = new SR(); recognition.lang = "en-IN"; recognition.interimResults = true; listening = true; updateVoiceBar();
-      let finalTranscript = "";
-      recognition.onresult = e => {
-        let interim = "";
-        for (let i = e.resultIndex; i < e.results.length; i++) {
-          const tx = e.results[i][0]?.transcript || "";
-          if (e.results[i].isFinal) finalTranscript += tx; else interim += tx;
-        }
-        updateVoiceBar(interim || finalTranscript);
-      };
-      recognition.onerror = () => { listening = false; updateVoiceBar(); };
-      recognition.onend = () => {
-        listening = false; updateVoiceBar();
-        const cmd = finalTranscript.trim(); if (!cmd) return;
-        const navReply = handleVoiceCommand(cmd);
-        if (navReply) { appendNavConfirmation(cmd, navReply); return; }
-        const inp = document.getElementById("inp-prompt"); inp.value = cmd; inp.dispatchEvent(new Event("input")); sendPrompt();
-      };
-      recognition.start();
-    }
-
-    function syncStatus() {
-      const k = getKey();
-      document.getElementById("sel-route").value = state.routeMode;
-      document.getElementById("hud-status").textContent = k ? `● Live (${state.routeMode.toUpperCase()})` : "● Offline Engine";
-      document.getElementById("key-hint").textContent = k ? "BYOK saved locally" : "No key saved";
-      const badge = document.getElementById("btn-tier-badge");
-      const vTag = state.verifiedPro ? "✓ " : "Preview ";
-      badge.textContent = state.plan === "annual" ? `${vTag}₹1,200/yr` : state.plan === "monthly" ? `${vTag}₹100/mo` : "Free";
-      document.getElementById("plan-monthly").classList.toggle("active", state.plan === "monthly");
-      document.getElementById("plan-annual").classList.toggle("active", state.plan === "annual");
-      renderThreads(); updateVoiceBar();
-    }
+    // UI Rendering
+    const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const activeThread = () => state.threads.find(t => t.id === state.activeThreadId) || state.threads[0];
 
     function renderThreads() {
       const bar = document.getElementById("thread-bar");
-      bar.innerHTML = state.threads.map(t => `<button type="button" class="${t.id === state.activeThread ? "active" : ""}" data-thread="${esc(t.id)}">${esc(t.title)}</button>`).join("");
-      bar.querySelectorAll("[data-thread]").forEach(b => b.addEventListener("click", () => { state.activeThread = b.dataset.thread; saveState(); renderThreads(); renderStream(); }));
+      bar.innerHTML = state.threads.map(t =>
+        `<button type="button" class="thread-chip ${t.id === state.activeThreadId ? "active" : ""}" data-tid="${t.id}">${esc(t.title)}</button>`
+      ).join("") + `<button type="button" id="new-thread" class="primary">+ Channel</button>`;
+      bar.querySelectorAll("[data-tid]").forEach(b => b.addEventListener("click", async () => {
+        state.activeThreadId = b.dataset.tid; await saveState(); renderThreads(); renderChat();
+      }));
+      document.getElementById("new-thread").addEventListener("click", async () => {
+        const id = "t" + Date.now();
+        state.threads.push({ id, title: `CH-0${state.threads.length + 1}`, messages: [{ role: "b", engine: "Core Polyglot v10", lang: "English", text: "Channel initialized." }] });
+        state.activeThreadId = id; await saveState(); renderThreads(); renderChat();
+      });
     }
-
-    function switchView(id) {
-      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
-      document.getElementById("view-" + id)?.classList.add("active");
-      document.querySelector(`nav button[data-view="${id}"]`)?.classList.add("active");
-      if (id === "studio") draw3DStage();
-      if (id === "cards") renderCards();
-    }
-
-    function renderStream() {
-      const msgs = currentThread().messages;
-      const el = document.getElementById("stream");
-      el.innerHTML = msgs.map((m, idx) => {
-        if (m.role === "user") {
-          const imgs = (m.images || []).map(u => `<img class="line-img" src="${esc(u)}" alt="Attachment" />`).join("");
-          return `<div class="line-user">${esc(m.text || "")}${imgs}</div>`;
-        }
-        return `<div class="line-ai"><div class="line-meta">${BRAND}${m.model ? ` · ${esc(m.model)}` : ""} <button type="button" class="speak-btn" data-speak="${idx}">Listen</button></div>${m.html || formatRichText(m.text || "")}</div>`;
-      }).join("");
-      el.querySelectorAll("button[data-speak]").forEach(b => b.addEventListener("click", () => speakText(msgs[Number(b.dataset.speak)]?.text || "")));
+    function renderChat() {
+      const t = activeThread(), el = document.getElementById("chat");
+      el.innerHTML = t.messages.map(m => m.role === "u"
+        ? `<div class="msg-u">${esc(m.text)}</div>`
+        : `<div class="msg-b ${m.neural ? "neural" : ""}">${esc(m.text)}<span class="meta">${esc(m.engine || "Core Polyglot v10")} · ${esc(m.lang || "AUTO")}</span></div>`
+      ).join("");
       el.scrollTop = el.scrollHeight;
     }
-
-    function renderChips() {
-      const c = document.getElementById("chips");
-      c.classList.toggle("show", pendingFiles.length > 0);
-      c.innerHTML = pendingFiles.map((f, i) => `<span class="chip">${f.kind === "image" ? "🖼️" : "📄"} ${esc(f.name)} <button type="button" data-rm="${i}" style="padding:0 4px;border:none;background:none;color:var(--rose);">✕</button></span>`).join("");
-      c.querySelectorAll("button[data-rm]").forEach(b => b.addEventListener("click", () => { pendingFiles.splice(Number(b.dataset.rm), 1); renderChips(); }));
-    }
-
-    function offlineReply(prompt) {
-      if (/who (created|made|built) you/i.test(prompt)) return `I was created by **${CREATOR}**.`;
-      const mode = detectFormatMode(prompt);
-      const lines = state.corpus.split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(Boolean);
-      const terms = prompt.toLowerCase().split(/\W+/).filter(w => w.length > 2);
-      const hits = lines.filter(l => terms.some(t => l.toLowerCase().includes(t)));
-      const picks = (hits.length ? hits : lines).slice(0, 3);
-      return mode === "numbered_qa" ? picks.map((l, i) => `${i + 1}. Q: Explain "${l.slice(0, 48)}" — A: ${l}`).join("\n\n") : picks.join(" ") || "Add study notes in Key & Notes.";
-    }
-
-    async function callGeminiOnce(endpoint, key, body, signal) {
-      const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(body), signal });
-      if (!res.ok) { const err = new Error(`HTTP ${res.status}`); err.status = res.status; throw err; }
-      return res.json();
-    }
-
-    async function askModel(prompt, files, signal) {
-      const key = getKey(), mode = detectFormatMode(prompt), model = resolveModel(prompt);
-      if (!key) { const plain = enforceModeOutput(offlineReply(prompt), mode); return { html: formatRichText(plain), plain, model: "offline" }; }
-      const formatRule = mode === "paragraph_story"
-        ? "Write in smooth, flowing paragraphs only. Do NOT use numbered lists, bullet points, or Step labels."
-        : mode === "numbered_qa" ? "Format every question and answer as a clear numbered list (1., 2., 3.)."
-        : "Use paragraphs for stories/explanations, and numbers for Q&A or lists.";
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-      const docText = files.filter(f => f.kind !== "image").map(f => `[${f.name}]\n${f.text}`).join("\n\n");
-      const parts = files.filter(f => f.kind === "image").map(f => ({ inlineData: { mimeType: f.mimeType, data: f.base64 } }));
-      parts.push({ text: [prompt || "Solve the attached problem.", docText].filter(Boolean).join("\n\n") });
-      const history = currentThread().messages.filter(m => !m.pending && !m.err && m.text).slice(-6).map(m => ({ role: m.role === "ai" ? "model" : "user", parts: [{ text: String(m.text).slice(0, 1400) }] }));
-      const body = {
-        systemInstruction: { parts: [{ text: `You are ${BRAND} HUD v9, created by ${CREATOR}. If asked who created you, always answer ${CREATOR}. ${formatRule} Corpus:\n${state.corpus.slice(0, 6000)}` }] },
-        contents: [...history, { role: "user", parts }]
-      };
-      let data;
-      try { data = await callGeminiOnce(endpoint, key, body, signal); }
-      catch (e) {
-        if (e.name === "AbortError") throw e;
-        if (e.status === 503 || e.status === 429) { await new Promise(r => setTimeout(r, 900)); data = await callGeminiOnce(endpoint, key, body, signal); }
-        else throw e;
-      }
-      const rawOut = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim() || "No response.";
-      const out = enforceModeOutput(rawOut, mode);
-      return { html: formatRichText(out), plain: out, model };
-    }
-
-    async function sendPrompt() {
-      const inp = document.getElementById("inp-prompt"), text = inp.value.trim(), files = [...pendingFiles];
-      if (!text && !files.length) return;
-      const navReply = !files.length ? handleVoiceCommand(text) : null;
-      inp.value = ""; inp.style.height = "auto"; pendingFiles = []; renderChips();
-      if (navReply) { appendNavConfirmation(text, navReply); return; }
-      const t = currentThread();
-      t.messages.push({ role: "user", text: text || "Analyze attachment.", images: files.filter(f => f.kind === "image").map(f => f.url) });
-      t.messages.push({ role: "ai", html: "<p><em>Routing &amp; processing...</em></p>", text: "Processing...", pending: true });
-      renderStream();
-      const idx = t.messages.length - 1;
-      activeController = new AbortController(); updateVoiceBar();
-      try {
-        const res = await askModel(text, files, activeController.signal);
-        t.messages[idx] = { role: "ai", html: res.html, text: res.plain, model: res.model };
-        logAudit("HUD", `${res.model}: ${(text || "attachment").slice(0, 26)}`);
-        if (state.autoVoice) speakText(res.plain);
-      } catch (e) {
-        const fb = e.name === "AbortError" ? "Request stopped." : enforceModeOutput(offlineReply(text || "help"), detectFormatMode(text));
-        t.messages[idx] = { role: "ai", html: `<p>${e.name === "AbortError" ? "Stopped." : `Fallback (${esc(e.message)}):`}</p>${formatRichText(fb)}`, text: fb, err: true };
-      } finally {
-        activeController = null; updateVoiceBar();
-      }
-      t.messages = t.messages.slice(-50); saveState(); renderStream();
-    }
-
-    function project3D(x, y, z, cx, cy, yaw, pitch) {
-      const x1 = x * Math.cos(yaw) - z * Math.sin(yaw), z1 = x * Math.sin(yaw) + z * Math.cos(yaw);
-      const y2 = y * Math.cos(pitch) - z1 * Math.sin(pitch), z2 = y * Math.sin(pitch) + z1 * Math.cos(pitch);
-      const fov = 360 / (360 + z2);
-      return { px: cx + x1 * fov, py: cy + y2 * fov, depth: z2 };
-    }
-
-    function drawSpatialHUD(ctx, w, h) {
-      const cx = w * 0.5, cy = h * 0.52;
-      const bg = ctx.createRadialGradient(cx, cy, 12, cx, cy, Math.max(w, h) * 0.65);
-      bg.addColorStop(0, speaking ? "rgba(16, 185, 129, 0.25)" : "rgba(34, 211, 238, 0.22)");
-      bg.addColorStop(0.55, "rgba(9, 20, 38, 0.94)"); bg.addColorStop(1, "#04070e");
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
-      const yaw = hudAngle * 0.55 + tiltY, pitch = 0.35 + tiltX, voiceBoost = speaking ? 1 + Math.sin(hudAngle * 6) * 0.14 : listening ? 1.07 : 1;
-      particles.map(p => project3D(p.x * voiceBoost, p.y, p.z * voiceBoost, cx, cy, yaw, pitch)).sort((a, b) => a.depth - b.depth).forEach(pt => {
-        ctx.fillStyle = `rgba(34, 211, 238, ${Math.max(0.15, Math.min(0.92, (pt.depth + 160) / 320))})`;
-        ctx.beginPath(); ctx.arc(pt.px, pt.py, 2.2, 0, Math.PI * 2); ctx.fill();
-      });
-      [172, 130, 88].forEach((rad, i) => {
-        ctx.strokeStyle = i === 1 ? "rgba(16, 185, 129, 0.65)" : "rgba(34, 211, 238, 0.78)";
-        ctx.lineWidth = i === 0 ? 2 : 1.5; ctx.beginPath();
-        for (let s = 0; s <= 68; s++) {
-          const a = (s / 68) * Math.PI * 2 + hudAngle * (i % 2 === 0 ? 0.35 : -0.25);
-          const p = project3D(Math.cos(a) * rad * voiceBoost, (i - 1) * 18, Math.sin(a) * rad * voiceBoost, cx, cy, yaw, pitch);
-          if (s === 0) ctx.moveTo(p.px, p.py); else ctx.lineTo(p.px, p.py);
-        }
-        ctx.stroke();
-      });
-      const coreR = 34 * voiceBoost, core = ctx.createRadialGradient(cx - 8, cy - 8, 4, cx, cy, coreR + 8);
-      core.addColorStop(0, "#ecfeff"); core.addColorStop(0.55, speaking ? "#10b981" : "#22d3ee"); core.addColorStop(1, "rgba(16, 185, 129, 0.14)");
-      ctx.fillStyle = core; ctx.beginPath(); ctx.arc(cx, cy, coreR, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#eef6ff"; ctx.font = "700 22px sans-serif"; ctx.fillText((document.getElementById("img-prompt").value || `${BRAND} HUD v9 CORE`).slice(0, 56), 28, 42);
-      ctx.fillStyle = "#22d3ee"; ctx.font = "13px monospace"; ctx.fillText(`ARCHITECT: ${CREATOR.toUpperCase()}`, 28, h - 22);
-    }
-
-    function draw3DStage() {
-      const canvas = document.getElementById("stage-3d"), ctx = canvas.getContext("2d");
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (state.studioImageDataUrl) {
-        const img = new Image();
-        img.onload = () => { ctx.drawImage(img, 0, 0, canvas.width, canvas.height); ctx.fillStyle = "rgba(4,7,14,0.65)"; ctx.fillRect(18, canvas.height - 46, 410, 30); ctx.fillStyle = "#22d3ee"; ctx.font = "13px monospace"; ctx.fillText(`${BRAND} v9 • ${CREATOR.toUpperCase()}`, 28, canvas.height - 26); };
-        img.src = state.studioImageDataUrl; return;
-      }
-      drawSpatialHUD(ctx, canvas.width, canvas.height);
-    }
-
-    async function generateAIImage() {
-      const note = document.getElementById("studio-note"), remaining = Math.ceil((cooldownUntil - Date.now()) / 1000);
-      if (remaining > 0) { note.textContent = `Cooldown active: retry in ${remaining}s.`; return; }
-      const prompt = (document.getElementById("img-prompt").value || "Futuristic study HUD").trim(), key = getKey();
-      if (!key) { state.studioImageDataUrl = ""; saveState(); draw3DStage(); note.textContent = "No Gemini key—showing 3D Spatial HUD."; return; }
-      note.textContent = `Requesting ${getImgModel()}...`;
-      try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(getImgModel())}:generateContent`, {
-          method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseModalities: ["IMAGE", "TEXT"] } })
-        });
-        if (res.status === 429) { cooldownUntil = Date.now() + 60000; throw new Error("HTTP 429"); }
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const imgPart = (data?.candidates?.[0]?.content?.parts || []).find(p => p.inlineData?.data);
-        if (!imgPart) throw new Error("No image");
-        state.studioImageDataUrl = `data:${imgPart.inlineData.mimeType || "image/png"};base64,${imgPart.inlineData.data}`;
-        saveState(); draw3DStage(); note.textContent = "AI image rendered."; logAudit("Studio", prompt.slice(0, 28));
-      } catch (e) { state.studioImageDataUrl = ""; saveState(); draw3DStage(); note.textContent = `Fallback (${e.message})—Spatial HUD active.`; }
-    }
-
-    function reviewCardSM2(idx, quality) {
-      const c = state.cards[idx]; if (!c) return;
-      if (quality < 2) { c.reps = 0; c.interval = 1; }
-      else {
-        if (c.reps === 0) c.interval = 1;
-        else if (c.reps === 1) c.interval = 6;
-        else c.interval = Math.round(c.interval * c.ease);
-        c.reps += 1;
-      }
-      c.ease = Math.max(1.3, Number((c.ease + (0.1 - (3 - quality) * (0.08 + (3 - quality) * 0.02))).toFixed(2)));
-      c.dueAt = Date.now() + c.interval * DAY_MS;
-      saveState(); renderCards();
-    }
-
     function renderCards() {
-      const now = Date.now(), dueCount = state.cards.filter(c => (c.dueAt || 0) <= now).length;
-      document.getElementById("cards-stats").textContent = `${dueCount} Due / ${state.cards.length}`;
-      const el = document.getElementById("cards-list");
-      el.innerHTML = state.cards.map((c, i) => {
-        const isDue = (c.dueAt || 0) <= now;
-        return `<div class="card-item ${isDue ? "due" : ""}">
-          <div style="font-weight:700;">${i + 1}. Q: ${esc(c.q)}</div>
-          <div style="font-size:13px;color:var(--muted);margin-top:4px;">A: ${esc(c.a)} · Ease ${c.ease} · Int ${c.interval}d</div>
-          <div class="grid-4" style="margin-top:8px;">
-            <button type="button" data-q="${i}:0">Again</button>
-            <button type="button" data-q="${i}:1">Hard</button>
-            <button type="button" data-q="${i}:2" class="primary">Good</button>
-            <button type="button" data-q="${i}:3" class="emerald">Easy</button>
+      const now = Date.now(), el = document.getElementById("cards-list");
+      el.innerHTML = state.cards.map((c, i) => `
+        <div class="card" style="margin-top:8px;">
+          <div><strong>${i + 1}. ${esc(c.q)}</strong></div>
+          <div class="muted" style="margin-top:4px;">${esc(c.a)} · Due: ${(c.dueAt || 0) <= now ? "NOW" : Math.ceil((c.dueAt - now) / DAY) + "d"}</div>
+          <div class="row" style="margin-top:8px;">
+            <button type="button" data-r="${i}:1">Hard</button>
+            <button type="button" data-r="${i}:2" class="primary">Good</button>
+            <button type="button" data-r="${i}:3" class="emerald">Easy</button>
           </div>
-        </div>`;
-      }).join("");
-      el.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", () => { const [i, q] = b.dataset.q.split(":").map(Number); reviewCardSM2(i, q); }));
+        </div>`).join("");
+      el.querySelectorAll("[data-r]").forEach(b => b.addEventListener("click", async () => {
+        const [i, q] = b.dataset.r.split(":").map(Number), c = state.cards[i];
+        c.reps += 1; c.interval = q === 1 ? 1 : c.reps === 1 ? 1 : c.reps === 2 ? 6 : Math.round(c.interval * c.ease);
+        c.dueAt = Date.now() + c.interval * DAY; await saveState(); renderCards();
+      }));
+    }
+    function updateEcon() {
+      const mo = +document.getElementById("ec-mo").value || 0, yr = +document.getElementById("ec-yr").value || 0;
+      const subM = +document.getElementById("ec-sub-m").value || 0, subY = +document.getElementById("ec-sub-y").value || 0;
+      const cost = +document.getElementById("ec-cost").value || 0;
+      state.econ = { mo, yr, subM, subY, cost };
+      const mrr = mo * subM + Math.round((yr * subY) / 12);
+      document.getElementById("out-mrr").textContent = `₹${mrr.toLocaleString("en-IN")}`;
+      document.getElementById("out-arr").textContent = `₹${(mrr * 12).toLocaleString("en-IN")}`;
+      document.getElementById("out-margin").textContent = `${mrr > 0 ? Math.max(0, Math.round(((mrr - cost) / mrr) * 100)) : 100}%`;
+      saveState();
+    }
+    async function send(preset) {
+      const inp = document.getElementById("prompt"), text = (preset ?? inp.value).trim();
+      if (!text) return; inp.value = "";
+      const t = activeThread(); t.messages.push({ role: "u", text }); renderChat();
+      const res = await runReply(text, t);
+      t.messages.push({ role: "b", text: res.text, engine: res.engine, lang: res.lang, neural: res.neural });
+      t.messages = t.messages.slice(-80); await saveState(); renderChat();
     }
 
-    function renderWallet() { document.getElementById("bal-dep").textContent = Number(state.depositBal).toLocaleString(); document.getElementById("bal-earn").textContent = Number(state.earningsBal).toLocaleString(); }
-    function renderAudit() { const el = document.getElementById("audit"); el.innerHTML = state.audit.length ? state.audit.map(a => `<div class="audit-row"><span><strong>${esc(a.tag)}</strong>: ${esc(a.detail)}</span><span style="color:var(--muted)">${esc(a.time)}</span></div>`).join("") : `<div class="audit-row"><span style="color:var(--muted)">No transactions logged yet.</span></div>`; }
-    function calcBiz() { const p = Number(document.getElementById("biz-p").value) || 0, c = Number(document.getElementById("biz-c").value) || 0, f = Number(document.getElementById("biz-f").value) || 0, u = p - c; document.getElementById("biz-u").textContent = u.toLocaleString(); document.getElementById("biz-be").textContent = u > 0 ? Math.ceil(f / u).toLocaleString() : "0"; }
-    function setPlan(plan, verified = false) { state.plan = plan; state.verifiedPro = verified; saveState(); syncStatus(); document.getElementById("plan-modal").classList.remove("open"); logAudit("Pricing", `${verified ? "Verified" : "Preview"} ${plan}`); }
+    const saved = await loadState();
+    if (saved && typeof saved === "object") state = { ...DEFAULT_STATE, ...saved };
+    document.getElementById("corpus").value = state.corpus;
+    document.getElementById("reply-lang").value = state.replyLang || "auto";
+    document.getElementById("ec-mo").value = state.econ.mo; document.getElementById("ec-yr").value = state.econ.yr;
+    document.getElementById("ec-sub-m").value = state.econ.subM; document.getElementById("ec-sub-y").value = state.econ.subY;
+    document.getElementById("ec-cost").value = state.econ.cost;
+    document.getElementById("toggle-pro").textContent = state.pro ? "Tier: Pro (Preview)" : "Tier: Free (Preview Pro)";
+    renderThreads(); renderChat(); renderCards(); updateEcon();
 
-    document.addEventListener("DOMContentLoaded", () => {
-      document.getElementById("inp-key").value = getKey();
-      document.getElementById("inp-model").value = getFrontierModel();
-      document.getElementById("inp-img-model").value = getImgModel();
-      document.getElementById("inp-voice-rate").value = getVoiceRate();
-      document.getElementById("inp-verify-url").value = getVerifyUrl();
-      document.getElementById("inp-corpus").value = state.corpus;
-      document.getElementById("inp-checkout-monthly").value = state.checkoutMonthly;
-      document.getElementById("inp-checkout-annual").value = state.checkoutAnnual;
-      syncStatus(); renderStream(); renderCards(); renderWallet(); renderAudit(); calcBiz(); draw3DStage();
-
-      const stage = document.getElementById("stage-3d");
-      stage.addEventListener("pointerdown", e => { dragging = true; lastPtr = { x: e.clientX, y: e.clientY }; });
-      window.addEventListener("pointerup", () => { dragging = false; });
-      stage.addEventListener("pointermove", e => { if (!dragging) return; tiltY += (e.clientX - lastPtr.x) * 0.012; tiltX = Math.max(-1.1, Math.min(1.1, tiltX + (e.clientY - lastPtr.y) * 0.012)); lastPtr = { x: e.clientX, y: e.clientY }; draw3DStage(); });
-      setInterval(() => { if (orbitEnabled) hudAngle += 0.03; if (!dragging && document.getElementById("view-studio").classList.contains("active")) draw3DStage(); }, 60);
-
-      document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
-      document.getElementById("sel-route").addEventListener("change", e => { state.routeMode = e.target.value; saveState(); syncStatus(); });
-      document.getElementById("btn-drawer").addEventListener("click", () => document.getElementById("drawer").classList.toggle("open"));
-      document.getElementById("btn-mic").addEventListener("click", toggleVoiceInput);
-      document.getElementById("btn-stop-voice").addEventListener("click", stopVoice);
-      document.getElementById("btn-auto-voice").addEventListener("click", () => { state.autoVoice = !state.autoVoice; saveState(); updateVoiceBar(); });
-      document.querySelectorAll("[data-cmd]").forEach(b => b.addEventListener("click", () => { const cmd = b.dataset.cmd, navReply = handleVoiceCommand(cmd); if (navReply) { appendNavConfirmation(cmd, navReply); return; } document.getElementById("inp-prompt").value = cmd; sendPrompt(); }));
-
-      document.getElementById("btn-save-key").addEventListener("click", () => { localStorage.setItem(KEY_STORAGE, document.getElementById("inp-key").value.trim()); syncStatus(); logAudit("System", "Saved Gemini key"); });
-      document.getElementById("btn-clear-key").addEventListener("click", () => { localStorage.removeItem(KEY_STORAGE); document.getElementById("inp-key").value = ""; syncStatus(); });
-      document.getElementById("btn-save-models").addEventListener("click", () => {
-        localStorage.setItem(MODEL_STORAGE, document.getElementById("inp-model").value.trim() || "gemini-4-carbon");
-        localStorage.setItem(IMG_MODEL_STORAGE, document.getElementById("inp-img-model").value.trim() || "gemini-nano-banana-3");
-        localStorage.setItem(VOICE_RATE_STORAGE, String(document.getElementById("inp-voice-rate").value || "1.02"));
-        localStorage.setItem(VERIFY_URL_STORAGE, document.getElementById("inp-verify-url").value.trim());
-        syncStatus(); logAudit("System", "Saved v9 settings");
-      });
-      document.getElementById("btn-verify-entitlement").addEventListener("click", async () => {
-        const url = document.getElementById("inp-verify-url").value.trim();
-        if (!/^https?:\/\//i.test(url)) { logAudit("Auth", "Enter https:// URL"); return; }
-        try { const res = await fetch(url); if (!res.ok) throw new Error(`HTTP ${res.status}`); const d = await res.json(); if (d?.active && ["monthly", "annual"].includes(d?.plan)) setPlan(d.plan, true); else logAudit("Auth", "Inactive"); }
-        catch (e) { logAudit("Auth", e.message); }
-      });
-
-      const corpusArea = document.getElementById("inp-corpus");
-      document.getElementById("inp-corpus-filter").addEventListener("input", e => {
-        const f = e.target.value.trim().toLowerCase();
-        corpusArea.value = !f ? state.corpus : state.corpus.split(/\n+/).filter(l => l.toLowerCase().includes(f)).join("\n");
-      });
-      document.getElementById("btn-save-corpus").addEventListener("click", () => { state.corpus = corpusArea.value.trim(); document.getElementById("inp-corpus-filter").value = ""; saveState(); document.getElementById("drawer").classList.remove("open"); });
-
-      const backupInput = document.getElementById("pick-backup-json");
-      document.getElementById("btn-import-json").addEventListener("click", () => backupInput.click());
-      backupInput.addEventListener("change", async () => {
-        const f = backupInput.files?.[0]; if (!f) return;
-        try { state = normalizeState(JSON.parse(await f.text())); saveState(); syncStatus(); renderStream(); renderCards(); renderWallet(); renderAudit(); logAudit("Backup", `Restored ${f.name}`); }
-        catch { logAudit("Backup", "Invalid JSON"); }
-        backupInput.value = "";
-      });
-
-      document.getElementById("btn-clear").addEventListener("click", () => { stopVoice(); currentThread().messages = [{ role: "ai", text: "Thread cleared." }]; saveState(); renderStream(); });
-      document.getElementById("btn-export-md").addEventListener("click", () => downloadBlob("marak-hud-v9.md", "text/markdown", currentThread().messages.map(m => `${m.role}: ${m.text}`).join("\n\n")));
-
-      const popover = document.getElementById("plus-popover");
-      document.getElementById("btn-plus").addEventListener("click", e => { e.stopPropagation(); popover.classList.toggle("open"); });
-      document.addEventListener("click", () => popover.classList.remove("open"));
-      const picks = { camera: document.getElementById("pick-camera"), photo: document.getElementById("pick-photo"), files: document.getElementById("pick-files"), docs: document.getElementById("pick-docs") };
-      popover.querySelectorAll("button[data-pick]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); popover.classList.remove("open"); picks[b.dataset.pick]?.click(); }));
-      Object.values(picks).forEach(inp => inp.addEventListener("change", async () => { await ingestFiles(inp.files); inp.value = ""; }));
-
-      document.getElementById("btn-send").addEventListener("click", sendPrompt);
-      const promptInp = document.getElementById("inp-prompt");
-      promptInp.addEventListener("input", () => { promptInp.style.height = "auto"; promptInp.style.height = Math.min(promptInp.scrollHeight, 120) + "px"; });
-      promptInp.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendPrompt(); } });
-
-      document.getElementById("btn-render-3d").addEventListener("click", () => { state.studioImageDataUrl = ""; saveState(); draw3DStage(); });
-      document.getElementById("btn-gen-ai-img").addEventListener("click", generateAIImage);
-      document.getElementById("btn-orbit-toggle").addEventListener("click", e => { orbitEnabled = !orbitEnabled; e.target.textContent = `Auto-Orbit: ${orbitEnabled ? "ON" : "OFF"}`; });
-      document.querySelectorAll("[data-cam]").forEach(b => b.addEventListener("click", () => { tiltX = b.dataset.cam === "top" ? 1.05 : 0.28; tiltY = 0; draw3DStage(); }));
-      document.getElementById("btn-save-png").addEventListener("click", () => { draw3DStage(); const a = document.createElement("a"); a.download = "marak-hud-v9.png"; a.href = document.getElementById("stage-3d").toDataURL("image/png"); document.body.appendChild(a); a.click(); a.remove(); });
-
-      document.getElementById("btn-add-card").addEventListener("click", () => {
-        const q = document.getElementById("card-q").value.trim(), a = document.getElementById("card-a").value.trim();
-        if (!q || !a) return;
-        state.cards.unshift({ q, a, ease: 2.5, interval: 1, reps: 0, dueAt: 0 });
-        document.getElementById("card-q").value = ""; document.getElementById("card-a").value = ""; saveState(); renderCards();
-      });
-      document.getElementById("btn-auto-cards").addEventListener("click", () => {
-        state.corpus.split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(s => s.length > 12).slice(0, 4)
-          .forEach((line, i) => state.cards.unshift({ q: `Recall #${i + 1}: ${line.slice(0, 45)}...`, a: line, ease: 2.5, interval: 1, reps: 0, dueAt: 0 }));
-        saveState(); renderCards();
-      });
-
-      const modal = document.getElementById("plan-modal");
-      document.getElementById("btn-plans").addEventListener("click", () => modal.classList.add("open"));
-      document.getElementById("btn-close-modal").addEventListener("click", () => modal.classList.remove("open"));
-      document.querySelectorAll("[data-plan]").forEach(b => b.addEventListener("click", () => setPlan(b.dataset.plan, false)));
-
-      document.getElementById("inp-checkout-monthly").addEventListener("input", e => { state.checkoutMonthly = e.target.value.trim(); saveState(); });
-      document.getElementById("inp-checkout-annual").addEventListener("input", e => { state.checkoutAnnual = e.target.value.trim(); saveState(); });
-      document.getElementById("btn-open-checkout").addEventListener("click", () => {
-        const url = state.plan === "annual" ? state.checkoutAnnual : state.checkoutMonthly;
-        if (/^https?:\/\//i.test(url)) window.open(url, "_blank", "noopener,noreferrer");
-        else logAudit("Pricing", "Set a valid https:// checkout URL");
-      });
-      document.getElementById("btn-sim-upgrade").addEventListener("click", () => { const amt = state.plan === "annual" ? 1200 : 100; state.earningsBal += amt; saveState(); renderWallet(); logAudit("Pricing", `Preview receipt +${amt}`); });
-
-      ["biz-p", "biz-c", "biz-f"].forEach(id => document.getElementById(id).addEventListener("input", calcBiz));
-      const readAmt = () => { const v = Number(document.getElementById("inp-amt").value) || 0; if (v > 0) document.getElementById("inp-amt").value = ""; return v; };
-      document.getElementById("btn-dep").addEventListener("click", () => { const v = readAmt(); if (!v) return; state.depositBal += v; saveState(); renderWallet(); logAudit("Deposit", `+${v} [preview]`); });
-      document.getElementById("btn-wd-earn").addEventListener("click", () => { const v = readAmt(); if (!v) return; const take = Math.min(state.earningsBal, v); state.earningsBal -= take; saveState(); renderWallet(); logAudit("Withdraw", `-${take} [preview]`); });
-      document.getElementById("btn-payout").addEventListener("click", () => { const v = readAmt(); if (!v) return; logAudit("Payout Req", `₹${v} [external gateway required]`); });
-      document.getElementById("btn-json").addEventListener("click", () => downloadBlob("marak-hud-v9.json", "application/json", JSON.stringify(state, null, 2)));
-      document.getElementById("btn-reset").addEventListener("click", () => { state = normalizeState({ ...state, depositBal: 0, earningsBal: 0, audit: [] }); saveState(); renderWallet(); renderAudit(); });
+    document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("[data-tab],.panel").forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); document.getElementById("tab-" + b.dataset.tab).classList.add("active");
+    }));
+    document.getElementById("send").addEventListener("click", () => send());
+    document.getElementById("prompt").addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+    document.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", () => send(b.dataset.q)));
+    document.getElementById("load-neural").addEventListener("click", bootNeural);
+    document.getElementById("unload-neural").addEventListener("click", () => {
+      neuralPipe = null; activeNeuralLabel = "";
+      document.getElementById("neural-status").textContent = "STATUS: Core Polyglot v10 active.";
+      const badge = document.getElementById("engine-badge"); badge.textContent = "CORE v10 · ONLINE"; badge.classList.remove("neural");
+    });
+    document.getElementById("reply-lang").addEventListener("change", async e => { state.replyLang = e.target.value; await saveState(); });
+    document.getElementById("save-corpus").addEventListener("click", async () => { state.corpus = document.getElementById("corpus").value; await saveState(); });
+    document.getElementById("auto-cards").addEventListener("click", async () => {
+      state.corpus.split(/(?<=[.!?।])\s+|\n+/).map(s => s.trim()).filter(s => s.length > 16).slice(0, 5)
+        .forEach((line, i) => state.cards.unshift({ q: `Recall #${i + 1}: ${line.slice(0, 40)}...`, a: line, ease: 2.5, interval: 1, reps: 0, dueAt: 0 }));
+      await saveState(); renderCards();
+    });
+    document.getElementById("add-card").addEventListener("click", async () => {
+      const q = document.getElementById("cq").value.trim(), a = document.getElementById("ca").value.trim();
+      if (!q || !a) return; state.cards.unshift({ q, a, ease: 2.5, interval: 1, reps: 0, dueAt: 0 });
+      document.getElementById("cq").value = ""; document.getElementById("ca").value = ""; await saveState(); renderCards();
+    });
+    ["ec-mo","ec-yr","ec-sub-m","ec-sub-y","ec-cost"].forEach(id => document.getElementById(id).addEventListener("input", updateEcon));
+    document.getElementById("toggle-pro").addEventListener("click", async () => {
+      state.pro = !state.pro;
+      document.getElementById("toggle-pro").textContent = state.pro ? "Tier: Pro (Preview)" : "Tier: Free (Preview Pro)";
+      await saveState();
+    });
+    document.getElementById("exp-json").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = "marak-jarvis-v10.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    const impFile = document.getElementById("imp-file");
+    document.getElementById("imp-btn").addEventListener("click", () => impFile.click());
+    impFile.addEventListener("change", async () => {
+      const f = impFile.files?.[0]; if (!f) return;
+      try {
+        state = { ...DEFAULT_STATE, ...JSON.parse(await f.text()) };
+        document.getElementById("corpus").value = state.corpus;
+        await saveState(); renderThreads(); renderChat(); renderCards(); updateEcon();
+      } catch {}
+      impFile.value = "";
     });
   </script>
 </body>
