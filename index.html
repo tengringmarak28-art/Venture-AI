@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>MARAK v12 — Student &amp; Venture AI OS</title>
+  <title>MARAK v14 — Student &amp; Business AI OS</title>
   <style>
     :root {
-      --bg: #060911;
-      --panel: #0c1322;
-      --panel-2: #111b30;
-      --line: rgba(56, 189, 248, 0.22);
-      --line-strong: rgba(56, 189, 248, 0.55);
+      --bg: #030711;
+      --panel: rgba(8, 17, 32, 0.88);
+      --panel-2: #0f1d34;
+      --line: rgba(34, 211, 238, 0.25);
+      --line-strong: rgba(34, 211, 238, 0.6);
       --text: #f1f5f9;
       --muted: #94a3b8;
       --cyan: #22d3ee;
@@ -21,47 +21,49 @@
     * { box-sizing: border-box; }
     html, body {
       margin: 0; height: 100dvh; overflow: hidden;
-      background: radial-gradient(circle at top right, #0f1d36 0%, var(--bg) 58%);
-      color: var(--text);
+      background: var(--bg); color: var(--text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    .app { display: flex; flex-direction: column; height: 100dvh; }
+    .app { display: flex; flex-direction: column; height: 100dvh; position: relative; }
 
     header {
-      min-height: 56px; padding: 8px 14px;
+      min-height: 54px; padding: 8px 14px; z-index: 3;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      border-bottom: 1px solid var(--line);
-      background: rgba(6, 9, 17, 0.94); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line); background: rgba(4, 9, 18, 0.95); backdrop-filter: blur(12px);
     }
-    .brand { font-weight: 800; letter-spacing: 0.04em; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+    .brand { font-weight: 900; letter-spacing: 0.06em; font-size: 15px; display: flex; align-items: center; gap: 8px; }
     .brand span { color: var(--cyan); }
     .pill {
-      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
-      border: 1px solid rgba(16, 185, 129, 0.4); color: #a7f3d0; background: rgba(16, 185, 129, 0.14);
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      border: 1px solid rgba(16, 185, 129, 0.45); color: #a7f3d0; background: rgba(16, 185, 129, 0.14);
       white-space: nowrap;
     }
-    .pill.neural { border-color: rgba(34, 211, 238, 0.55); color: #a5f3fc; background: rgba(34, 211, 238, 0.16); }
-    .pill.pro { border-color: rgba(245, 158, 11, 0.55); color: #fde68a; background: rgba(245, 158, 11, 0.16); }
+    .pill.biz { border-color: rgba(245, 158, 11, 0.6); color: #fde68a; background: rgba(245, 158, 11, 0.16); }
+    .pill.neural { border-color: var(--line-strong); color: #a5f3fc; background: rgba(34, 211, 238, 0.16); }
 
     .tabs {
-      display: flex; gap: 6px; padding: 8px 12px;
-      border-bottom: 1px solid var(--line); background: #080d19; overflow-x: auto;
+      display: flex; gap: 6px; padding: 8px 12px; z-index: 3;
+      border-bottom: 1px solid var(--line); background: rgba(6, 12, 24, 0.95); overflow-x: auto;
     }
     button, textarea, input, select { font-family: inherit; }
     button {
-      cursor: pointer; border: 1px solid var(--line); background: var(--panel-2);
-      color: var(--text); border-radius: 10px; padding: 7px 12px; font-size: 12px; font-weight: 700;
-      white-space: nowrap; transition: transform 0.08s ease, border-color 0.15s ease;
+      cursor: pointer; border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
+      border-radius: 10px; padding: 7px 12px; font-size: 12px; font-weight: 700; white-space: nowrap;
     }
-    button:active { transform: scale(0.98); }
-    button.primary { background: var(--cyan); color: #04131c; border-color: var(--cyan); }
+    button.primary { background: var(--cyan); color: #03131c; border-color: var(--cyan); }
     button.emerald { background: var(--emerald); color: #032116; border-color: var(--emerald); }
-    button.amber { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.5); color: #fde68a; }
+    button.amber { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.55); color: #fde68a; }
     .tabs button.active { border-color: var(--cyan); color: var(--cyan); background: rgba(34, 211, 238, 0.14); }
 
-    main { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
-    .panel { display: none; flex: 1; overflow-y: auto; padding: 14px; }
+    main { flex: 1; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+    .panel { display: none; flex: 1; overflow-y: auto; padding: 14px; position: relative; z-index: 2; }
     .panel.active { display: flex; flex-direction: column; gap: 12px; }
+
+    #hud-wallpaper {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      z-index: 0; pointer-events: none; opacity: 0.4;
+    }
+    #tab-chat > * { position: relative; z-index: 1; }
 
     .thread-bar { display: flex; gap: 6px; align-items: center; overflow-x: auto; padding-bottom: 4px; }
     .thread-chip { font-size: 11px; padding: 5px 10px; border-radius: 999px; background: var(--panel); }
@@ -70,22 +72,23 @@
     .chat { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 6px; }
     .msg-u {
       align-self: flex-end; max-width: 85%;
-      background: rgba(34, 211, 238, 0.15); border: 1px solid var(--line-strong);
+      background: rgba(34, 211, 238, 0.16); border: 1px solid var(--line-strong);
       padding: 10px 13px; border-radius: 16px 16px 4px 16px; font-size: 14px; line-height: 1.55; white-space: pre-wrap;
     }
     .msg-u img { max-width: 100%; max-height: 220px; border-radius: 10px; display: block; margin-bottom: 6px; }
     .msg-b {
       align-self: flex-start; max-width: 94%; background: var(--panel);
-      border: 1px solid rgba(255,255,255,0.07); border-left: 3px solid var(--emerald);
-      padding: 11px 14px; border-radius: 6px 16px 16px 16px; font-size: 14px; line-height: 1.62; white-space: pre-wrap;
+      border: 1px solid rgba(255,255,255,0.08); border-left: 3px solid var(--emerald);
+      padding: 11px 14px; border-radius: 6px 16px 16px 16px; font-size: 14px; line-height: 1.62;
+      white-space: pre-wrap; backdrop-filter: blur(8px);
     }
     .msg-b.neural { border-left-color: var(--cyan); }
     .msg-b.warn { border-left-color: var(--amber); }
     .meta { display: block; font-size: 10px; color: var(--muted); margin-top: 6px; }
 
     .attach-menu {
-      display: none; gap: 8px; flex-wrap: wrap; padding: 10px 12px;
-      background: #0a1120; border-top: 1px solid var(--line);
+      display: none; gap: 8px; flex-wrap: wrap; padding: 10px 12px; z-index: 3;
+      background: #091222; border-top: 1px solid var(--line);
     }
     .attach-menu.open { display: flex; }
     .attach-chip {
@@ -94,85 +97,96 @@
       display: inline-flex; align-items: center; gap: 6px;
     }
     .composer-wrap {
-      border-top: 1px solid var(--line); background: #060911;
+      border-top: 1px solid var(--line); background: #040912; z-index: 3;
       padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
     }
     .composer { display: flex; gap: 7px; align-items: center; }
     .icon-btn {
       width: 40px; height: 40px; padding: 0; border-radius: 12px;
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 18px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
     }
-    .icon-btn.recording {
-      background: rgba(251, 113, 133, 0.22); border-color: var(--rose); color: #fecdd3;
-      animation: pulse 1.2s infinite;
-    }
-    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+    .icon-btn.recording { background: rgba(251, 113, 133, 0.24); border-color: var(--rose); }
     .composer input {
       flex: 1; min-width: 0; background: var(--panel); color: var(--text);
       border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 14px; outline: none;
     }
 
     textarea, input.field, select.field {
-      width: 100%; background: #080e1c; color: var(--text); border: 1px solid var(--line);
+      width: 100%; background: #060d1b; color: var(--text); border: 1px solid var(--line);
       border-radius: 11px; padding: 10px 12px; font-size: 13px; outline: none;
     }
     .card { background: var(--panel); border: 1px solid var(--line); border-radius: 13px; padding: 13px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-    .price-card {
-      background: #080f1e; border: 1px solid var(--line); border-radius: 13px; padding: 14px;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
-    }
-    .price-card.featured { border-color: var(--cyan); box-shadow: 0 0 20px rgba(34, 211, 238, 0.14); }
-    .price-tag { font-size: 24px; font-weight: 800; color: var(--cyan); }
-    .stat { background: #080e1c; border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
-    .stat .val { font-size: 18px; font-weight: 800; color: var(--cyan); margin-top: 4px; }
+    .price-card { background: #071020; border: 1px solid var(--line); border-radius: 13px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .price-card.featured { border-color: var(--amber); }
+    .price-tag { font-size: 23px; font-weight: 800; color: var(--cyan); }
     .muted { color: var(--muted); font-size: 12px; line-height: 1.55; }
     .diag { color: #fde68a; font-size: 11.5px; line-height: 1.45; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .progress { width: 100%; height: 8px; border-radius: 999px; background: #070d19; border: 1px solid var(--line); overflow: hidden; margin-top: 8px; }
+    .progress { width: 100%; height: 8px; border-radius: 999px; background: #060d1b; border: 1px solid var(--line); overflow: hidden; margin-top: 8px; }
     .progress > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan), var(--emerald)); transition: width 0.2s ease; }
+    #studio-canvas { width: 100%; max-width: 640px; border-radius: 12px; border: 1px solid var(--line); background: #050b16; }
   </style>
 </head>
 <body>
   <div class="app">
     <header>
-      <div class="brand">MA<span>RAK</span> <small style="color:var(--muted);font-weight:600;">v12</small></div>
+      <div class="brand">MA<span>RAK</span> <small style="color:var(--muted);font-weight:600;">v14</small></div>
       <div class="row">
-        <span id="tier-pill" class="pill">Free Plan</span>
+        <span id="tier-pill" class="pill">Student Free</span>
         <span id="engine-badge" class="pill">Router · Ready</span>
       </div>
     </header>
 
     <div class="tabs">
-      <button type="button" class="active" data-tab="chat">AI Tutor Chat</button>
+      <button type="button" class="active" data-tab="chat">AI Chat</button>
+      <button type="button" data-tab="studio">Media Studio</button>
       <button type="button" data-tab="neural">Neural Brain</button>
       <button type="button" data-tab="memory">Study Notes</button>
       <button type="button" data-tab="cards">Flashcards</button>
-      <button type="button" data-tab="pricing">Pricing &amp; Pay</button>
+      <button type="button" data-tab="business">Business &amp; Pay</button>
       <button type="button" data-tab="backup">Backup</button>
     </div>
 
     <main>
       <section id="tab-chat" class="panel active">
+        <canvas id="hud-wallpaper"></canvas>
         <div class="thread-bar" id="thread-bar"></div>
         <div id="chat" class="chat"></div>
         <div class="row">
-          <button type="button" data-q="What is photosynthesis?">What is photosynthesis?</button>
+          <button type="button" data-q="Tell me a funny joke">Funny Joke</button>
+          <button type="button" data-q="What is photosynthesis?">Photosynthesis</button>
           <button type="button" data-q="Who is your founder?">Founder</button>
-          <button type="button" data-q="What can you do?">Capabilities</button>
           <button type="button" data-q="Solve 2x + 10 = 26">Solve 2x+10=26</button>
-          <button type="button" data-q="Make 3 numbered Q&A from my notes">3 Q&amp;A</button>
+          <button type="button" data-q="Translate 'Good morning' to Hindi, Japanese, and Korean">Polyglot</button>
+        </div>
+      </section>
+
+      <section id="tab-studio" class="panel">
+        <div class="card">
+          <strong>Client-Side Image &amp; Motion-Clip Studio</strong>
+          <p class="muted">
+            Exports PNG graphics and 4s WebM motion clips in your browser (local canvas synthesis, not cloud diffusion video).
+          </p>
+          <div class="grid-2" style="margin-top:8px;">
+            <div><label class="muted">Headline</label><input id="vid-title" class="field" value="MARAK Venture Launch" /></div>
+            <div><label class="muted">Subtitle</label><input id="vid-sub" class="field" value="Student &amp; Business OS" /></div>
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <button id="render-png" type="button" class="primary">Render Image (PNG)</button>
+            <button id="record-webm" type="button" class="emerald">Record 4s Clip (WebM)</button>
+            <button id="send-to-chat" type="button">Attach Frame to Chat</button>
+          </div>
+          <div id="studio-status" class="diag" style="margin-top:8px;">Ready.</div>
+          <canvas id="studio-canvas" width="640" height="360" style="margin-top:10px;"></canvas>
         </div>
       </section>
 
       <section id="tab-neural" class="panel">
         <div class="card">
           <strong>Optional On-Device Multilingual Neural Brain</strong>
-          <p class="muted">
-            Loads only when you click <strong>Download &amp; Activate</strong>. Uses <code>@huggingface/transformers@3.3.3</code> on WebGPU/WASM so it doesn't break core chat if a phone lacks RAM or network.
-          </p>
+          <p class="muted">Lazy-loads <code>@huggingface/transformers@3.3.3</code> on WebGPU/WASM when tapped.</p>
           <div class="grid-2" style="margin-top:10px;">
             <div>
               <label class="muted">Model</label>
@@ -195,19 +209,18 @@
             </div>
           </div>
           <div class="row" style="margin-top:10px;">
-            <button id="load-neural" type="button" class="primary">Download &amp; Activate Neural Brain</button>
-            <button id="unload-neural" type="button" class="amber">Use Smart Router Only</button>
+            <button id="load-neural" type="button" class="primary">Download &amp; Activate</button>
+            <button id="unload-neural" type="button" class="amber">Use Smart Router</button>
           </div>
           <div class="progress"><div id="neural-bar"></div></div>
-          <div id="neural-status" class="diag" style="margin-top:6px;">Status: Smart Router active (Web/Notes/Math).</div>
+          <div id="neural-status" class="diag" style="margin-top:6px;">Status: Smart Router active.</div>
         </div>
       </section>
 
       <section id="tab-memory" class="panel">
         <div class="card">
           <strong>Study Notes (Strict BM25 Matching)</strong>
-          <p class="muted">Notes are only used when your question actually shares meaningful subject words with them—no more repeating Economics on unrelated prompts.</p>
-          <textarea id="corpus" rows="9"></textarea>
+          <textarea id="corpus" rows="8"></textarea>
           <div class="row" style="margin-top:8px;">
             <button id="save-corpus" type="button" class="emerald">Save Notes</button>
             <button id="auto-cards" type="button" class="primary">Auto-Create Flashcards</button>
@@ -226,71 +239,56 @@
         <div id="cards-list"></div>
       </section>
 
-      <section id="tab-pricing" class="panel">
+      <section id="tab-business" class="panel">
         <div class="grid-3">
           <div class="price-card">
             <div>
-              <strong>Starter Free</strong>
-              <div class="price-tag">₹0 <small style="font-size:12px;color:var(--muted);">/ forever</small></div>
-              <p class="muted">• Smart Router (Web/Notes/Math)<br>• Up to 25 SM-2 flashcards<br>• Local IndexedDB storage</p>
+              <strong>Student Free</strong>
+              <div class="price-tag">₹0</div>
+              <p class="muted">• Jokes, greetings, math &amp; Wikipedia lookup<br>• Study notes + 25 SM-2 cards<br>• Local IndexedDB storage</p>
             </div>
-            <button type="button" data-plan="free">Current Base Tier</button>
+            <button type="button" data-plan="free">Base Student Tier</button>
           </div>
           <div class="price-card featured">
             <div>
-              <strong>MARAK Pro Monthly</strong>
-              <div class="price-tag">₹100 <small style="font-size:12px;color:var(--muted);">/ month</small></div>
-              <p class="muted">• Unlimited threads &amp; flashcards<br>• File, camera &amp; voice indexing<br>• Full JSON backups</p>
+              <strong>Business Pro (Paid)</strong>
+              <div class="price-tag">₹499 <small style="font-size:12px;color:var(--muted);">/ month</small></div>
+              <p class="muted">• Required for commercial client use<br>• Media Studio PNG &amp; WebM export<br>• Unlimited threads &amp; flashcards</p>
             </div>
-            <button type="button" class="primary" data-plan="monthly" data-amount="100">Upgrade Monthly (₹100)</button>
+            <button type="button" class="primary" data-plan="business-monthly" data-amount="499">Pay Business Monthly (₹499)</button>
           </div>
           <div class="price-card">
             <div>
-              <strong>MARAK Pro Annual</strong>
-              <div class="price-tag">₹1,200 <small style="font-size:12px;color:var(--muted);">/ year</small></div>
-              <p class="muted">• Full academic year access<br>• All Pro features unlocked<br>• Saves 2 months</p>
+              <strong>Business Annual</strong>
+              <div class="price-tag">₹4,999 <small style="font-size:12px;color:var(--muted);">/ year</small></div>
+              <p class="muted">• Full-year business license<br>• Priority backups &amp; team exports<br>• Saves 2 months</p>
             </div>
-            <button type="button" class="emerald" data-plan="annual" data-amount="1200">Upgrade Annual (₹1,200)</button>
+            <button type="button" class="emerald" data-plan="business-annual" data-amount="4999">Pay Business Annual (₹4,999)</button>
           </div>
         </div>
 
         <div class="card" id="checkout-box">
-          <strong>Direct UPI Activation (Manual UTR Preview)</strong>
-          <p class="muted">Pay via UPI, then enter your UTR/reference ID below to unlock Pro preview on this device.</p>
+          <strong>Business UPI Checkout (Client-Side UTR Preview — Wire Webhook for Production)</strong>
           <div class="grid-2" style="margin-top:8px;">
             <div><label class="muted">UPI ID</label><input id="upi-id" class="field" value="tengringmarak@okaxis" /></div>
-            <div><label class="muted">Amount (₹)</label><input id="pay-amount" type="number" class="field" value="100" /></div>
-            <div><label class="muted">Student Name</label><input id="pay-name" class="field" placeholder="Your name" /></div>
+            <div><label class="muted">Amount (₹)</label><input id="pay-amount" type="number" class="field" value="499" /></div>
+            <div><label class="muted">Business / Student Name</label><input id="pay-name" class="field" placeholder="Company or name" /></div>
             <div><label class="muted">UTR / Reference ID</label><input id="pay-utr" class="field" placeholder="Min 8 chars" /></div>
           </div>
           <div class="row" style="margin-top:10px;">
-            <a id="upi-deep-link" href="upi://pay?pa=tengringmarak@okaxis&pn=Tengring%20N%20Marak&am=100&cu=INR" style="text-decoration:none;">
+            <a id="upi-deep-link" href="upi://pay?pa=tengringmarak@okaxis&pn=Tengring%20N%20Marak&am=499&cu=INR" style="text-decoration:none;">
               <button type="button" class="primary">Open UPI App</button>
             </a>
-            <button id="activate-pro-btn" type="button" class="emerald">Verify &amp; Unlock Pro</button>
-            <button id="deactivate-pro-btn" type="button" class="amber">Reset to Free</button>
+            <button id="activate-biz-btn" type="button" class="emerald">Verify UTR &amp; Unlock Business</button>
+            <button id="reset-tier-btn" type="button" class="amber">Reset to Free</button>
           </div>
           <div id="pay-status" class="muted" style="margin-top:8px;"></div>
-        </div>
-
-        <div class="card">
-          <strong>Unit Economics Simulator</strong>
-          <div class="grid-2" style="margin-top:8px;">
-            <div><label class="muted">Monthly Subs</label><input id="ec-sub-m" type="number" class="field" value="100" /></div>
-            <div><label class="muted">Annual Subs</label><input id="ec-sub-y" type="number" class="field" value="35" /></div>
-            <div><label class="muted">Monthly Cost (₹)</label><input id="ec-cost" type="number" class="field" value="0" /></div>
-          </div>
-          <div class="grid-2" style="margin-top:10px;">
-            <div class="stat"><div class="muted">MRR</div><div id="out-mrr" class="val">₹13,500</div></div>
-            <div class="stat"><div class="muted">ARR</div><div id="out-arr" class="val">₹1,62,000</div></div>
-          </div>
         </div>
       </section>
 
       <section id="tab-backup" class="panel">
         <div class="card">
-          <strong>Backup &amp; Restore</strong>
-          <p class="muted">Export JSON before clearing browser site data.</p>
+          <strong>JSON Backup &amp; Restore</strong>
           <div class="row" style="margin-top:8px;">
             <button id="exp-json" type="button" class="primary">Export JSON</button>
             <button id="imp-btn" type="button" class="emerald">Import JSON</button>
@@ -313,7 +311,7 @@
       <div id="pending-attachment" style="margin-bottom:6px;"></div>
       <div class="composer">
         <button id="plus-btn" type="button" class="icon-btn" title="Attach">+</button>
-        <input id="prompt" type="text" placeholder="Ask a question, math problem, or topic..." />
+        <input id="prompt" type="text" placeholder="Say hello, ask for a joke, math, or any question..." />
         <button id="mic-btn" type="button" class="icon-btn" title="Voice input">🎤</button>
         <button id="send" type="button" class="primary">Send</button>
       </div>
@@ -322,247 +320,197 @@
 
   <script>
     const FOUNDER = "Tengring N Marak";
-    const DB_NAME = "marak_os_v12", STORE = "student_state", DAY = 86400000;
+    const DB_NAME = "marak_os_v14", STORE = "state", DAY = 86400000;
     const TRANSFORMERS_CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.3";
 
+    const JOKES = [
+      "Why did the study notes get promoted? Because they always had a strong point.",
+      "Why did the calculator refuse to argue? Because it didn't want to deal with any extra variables.",
+      "What do you call a group of musical notes that take a 15-minute break? A rest stop."
+    ];
+
     const DEFAULT_STATE = {
-      pro: false,
-      proReceipt: null,
+      businessPaid: false,
+      receipt: null,
       replyLang: "auto",
       activeThreadId: "t1",
       corpus: [
         "Photosynthesis converts light energy, water, and carbon dioxide into glucose and oxygen in chloroplasts.",
         "Inflation is a sustained rise in the general price level of goods and services over time.",
-        "Study in 60-minute focused blocks followed by 15-minute breaks to protect attention."
+        "Study in 60-minute focused blocks followed by 15-minute breaks to protect retention."
       ].join("\n"),
       threads: [{
         id: "t1",
-        title: "Study Chat 1",
+        title: "Main Chat",
         messages: [{
           role: "b",
           source: "System",
-          text: "MARAK v12 ready. Ask general questions (uses Wikipedia when online), solve math, search your Study Notes, attach files/photos with +, or boot the optional Neural Brain tab."
+          text: "MARAK v14 online. Ask for a joke, greet me naturally, solve math, search Wikipedia, use + for files/camera/images, or open Media Studio & Business & Pay."
         }]
       }],
-      cards: [{ q: "What is photosynthesis?", a: "Converts light, water, and CO2 into glucose and oxygen.", ease: 2.5, interval: 1, reps: 0, dueAt: 0 }],
-      econ: { subM: 100, subY: 35, cost: 0 }
+      cards: [{ q: "What is photosynthesis?", a: "Converts light, water, and CO2 into glucose and oxygen.", ease: 2.5, interval: 1, reps: 0, dueAt: 0 }]
     };
 
     let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-    let neuralPipe = null;
-    let activeNeuralLabel = "";
-    let pendingAttachment = null;
+    let neuralPipe = null, activeNeuralLabel = "", pendingAttachment = null, jokeIndex = 0;
 
-    // Storage with surfaced errors
+    (function initWallpaper() {
+      const c = document.getElementById("hud-wallpaper"), ctx = c.getContext("2d");
+      let w = 0, h = 0, t = 0;
+      const resize = () => { w = c.width = c.clientWidth || window.innerWidth; h = c.height = c.clientHeight || window.innerHeight; };
+      window.addEventListener("resize", resize); resize();
+      function frame() {
+        t += 0.01; ctx.clearRect(0, 0, w, h);
+        const cx = w * 0.5, cy = h * 0.5, r = Math.min(w, h) * 0.34;
+        ctx.strokeStyle = "rgba(34,211,238,0.18)"; ctx.lineWidth = 1;
+        [0.45, 0.78, 1.05].forEach(k => { ctx.beginPath(); ctx.arc(cx, cy, r * k, 0, Math.PI * 2); ctx.stroke(); });
+        for (let i = 0; i < 8; i++) {
+          const a = t * (i % 2 ? -0.5 : 0.6) + (i * Math.PI) / 4;
+          ctx.strokeStyle = i % 3 === 0 ? "rgba(16,185,129,0.35)" : "rgba(34,211,238,0.4)";
+          ctx.beginPath(); ctx.arc(cx, cy, r * 0.92, a, a + 0.35); ctx.stroke();
+        }
+        requestAnimationFrame(frame);
+      }
+      frame();
+    })();
+
     function openDB() {
       return new Promise((res, rej) => {
         const r = indexedDB.open(DB_NAME, 1);
         r.onupgradeneeded = () => r.result.createObjectStore(STORE);
-        r.onsuccess = () => res(r.result);
-        r.onerror = () => rej(r.error || new Error("IndexedDB open failed"));
+        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
       });
     }
     async function saveState() {
-      try { localStorage.setItem("marak_v12_backup", JSON.stringify(state)); } catch {}
+      try { localStorage.setItem("marak_v14_backup", JSON.stringify(state)); } catch {}
       try {
         if (navigator.storage?.persist) await navigator.storage.persist();
         const db = await openDB();
         await new Promise((res, rej) => {
           const tx = db.transaction(STORE, "readwrite");
-          tx.objectStore(STORE).put(state, "v12");
-          tx.oncomplete = () => res();
-          tx.onerror = () => rej(tx.error);
+          tx.objectStore(STORE).put(state, "v14");
+          tx.oncomplete = res; tx.onerror = () => rej(tx.error);
         });
       } catch {}
     }
     async function loadState() {
       try {
         const db = await openDB();
-        const val = await new Promise((res, rej) => {
+        const v = await new Promise((res, rej) => {
           const tx = db.transaction(STORE, "readonly");
-          const req = tx.objectStore(STORE).get("v12");
-          req.onsuccess = () => res(req.result || null);
-          req.onerror = () => rej(req.error);
+          const req = tx.objectStore(STORE).get("v14");
+          req.onsuccess = () => res(req.result || null); req.onerror = () => rej(req.error);
         });
-        if (val) return val;
+        if (v) return v;
       } catch {}
-      try { return JSON.parse(localStorage.getItem("marak_v12_backup") || "null"); } catch { return null; }
+      try { return JSON.parse(localStorage.getItem("marak_v14_backup") || "null"); } catch { return null; }
     }
 
-    // Strict BM25 Notes Search (ignores generic question words)
-    const STOP = new Set(["what","is","are","the","of","and","in","to","a","an","for","how","why","who","explain","define","tell","me","about","can","you","do","your","my","things","make","give"]);
+    const PHRASEBOOK = {
+      "good morning": { Hindi: "सुप्रभात (Suprabhat)", Japanese: "おはようございます (Ohayou gozaimasu)", Korean: "좋은 아침이에요 (Joeun achim-ieyo)" }
+    };
+    const STOP = new Set(["what","is","are","the","of","and","in","to","a","an","for","how","why","who","explain","define","tell","me","about","can","you","do","your","my"]);
     const tok = s => (String(s).toLowerCase().match(/[\p{L}\p{N}·]{2,}/gu) || []).filter(w => !STOP.has(w));
     function searchNotes(query, corpus, topK = 3) {
       const docs = corpus.split(/(?<=[.!?।])\s+|\n+/).map(s => s.trim()).filter(Boolean);
       const qT = tok(query);
       if (!docs.length || !qT.length) return [];
-      const dT = docs.map(tok);
-      const avg = dT.reduce((a, b) => a + b.length, 0) / docs.length || 1;
-      const df = new Map();
-      dT.forEach(ts => new Set(ts).forEach(t => df.set(t, (df.get(t) || 0) + 1)));
+      const dT = docs.map(tok), avg = dT.reduce((a, b) => a + b.length, 0) / docs.length || 1;
+      const df = new Map(); dT.forEach(ts => new Set(ts).forEach(t => df.set(t, (df.get(t) || 0) + 1)));
       return docs.map((text, i) => {
-        const ts = dT[i];
-        const overlap = qT.filter(t => ts.includes(t)).length;
-        if (!overlap) return { text, score: 0, overlap: 0 };
+        const ts = dT[i], overlap = qT.filter(t => ts.includes(t)).length;
+        if (!overlap) return { text, score: 0 };
         let score = 0;
         qT.forEach(t => {
-          const tf = ts.filter(x => x === t).length;
-          if (!tf) return;
+          const tf = ts.filter(x => x === t).length; if (!tf) return;
           const idf = Math.log(1 + (docs.length - (df.get(t) || 0) + 0.5) / ((df.get(t) || 0) + 0.5));
           score += idf * ((tf * 2.5) / (tf + 1.5 * (0.25 + 0.75 * (ts.length / avg))));
         });
-        return { text, score, overlap };
-      }).filter(x => x.overlap > 0 && x.score > 0).sort((a, b) => b.score - a.score).slice(0, topK);
+        return { text, score };
+      }).filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, topK);
     }
-
     function solveMath(prompt) {
       const clean = prompt.replace(/solve|calculate|what is|find|value of|\?/gi, "").trim();
       const eq = clean.match(/^([+-]?\d*\.?\d*)x\s*([+-]\s*\d+\.?\d*)?\s*=\s*([+-]?\d+\.?\d*)$/i);
       if (eq) {
         const a = eq[1] === "" || eq[1] === "+" ? 1 : eq[1] === "-" ? -1 : parseFloat(eq[1]);
-        const b = eq[2] ? parseFloat(eq[2].replace(/\s+/g, "")) : 0;
-        const c = parseFloat(eq[3]);
-        if (a !== 0 && [a, b, c].every(Number.isFinite)) {
-          return `1. ${clean}\n2. ${a}x = ${c - b}\n3. x = ${(c - b) / a}`;
-        }
+        const b = eq[2] ? parseFloat(eq[2].replace(/\s+/g, "")) : 0, c = parseFloat(eq[3]);
+        if (a !== 0 && [a, b, c].every(Number.isFinite)) return `1. ${clean}\n2. ${a}x = ${c - b}\n3. x = ${(c - b) / a}`;
       }
       if (/^[0-9+\-*/().%\s^]+$/.test(clean) && /[0-9]/.test(clean) && /[+\-*/%^]/.test(clean)) {
-        try {
-          const val = Function(`"use strict"; return (${clean.replace(/\^/g, "**")});`)();
-          if (Number.isFinite(val)) return `${clean} = ${val}`;
-        } catch {}
+        try { const v = Function(`"use strict"; return (${clean.replace(/\^/g, "**")});`)(); if (Number.isFinite(v)) return `${clean} = ${v}`; } catch {}
       }
       return null;
     }
-
-    async function fetchWithTimeout(url, ms = 6000) {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), ms);
+    async function fetchWikipedia(prompt) {
+      if (!navigator.onLine) return { text: null, reason: "Offline" };
+      const topic = prompt.replace(/^(what is|what are|who is|who was|explain|define|tell me about)\s+/i, "").replace(/[?!.]+$/g, "").trim();
+      if (topic.length < 2) return { text: null, reason: "Topic too short" };
+      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 10000);
       try {
-        return await fetch(url, { signal: ctrl.signal });
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    async function fetchWikipediaAnswer(prompt) {
-      if (!navigator.onLine) return { text: null, reason: "Offline (no network detected)" };
-      const topic = prompt
-        .replace(/^(what is|what are|who is|who was|explain|define|tell me about|meaning of|history of)\s+/i, "")
-        .replace(/[?!.]+$/g, "")
-        .trim();
-      if (!topic || topic.length < 2) return { text: null, reason: "Topic too short for lookup" };
-
-      try {
-        const r1 = await fetchWithTimeout(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`);
-        if (r1.ok) {
-          const d1 = await r1.json();
-          if (d1?.extract && d1.type !== "disambiguation") {
-            return { text: `${d1.title}: ${d1.extract}`, reason: "Wikipedia summary" };
-          }
-        }
-        const r2 = await fetchWithTimeout(`https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(topic)}&limit=1&namespace=0&format=json&origin=*`);
+        const r = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`, { signal: ctrl.signal });
+        if (r.ok) { const d = await r.json(); if (d?.extract && d.type !== "disambiguation") return { text: `${d.title}: ${d.extract}`, reason: "Wikipedia" }; }
+        const r2 = await fetch(`https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(topic)}&limit=1&namespace=0&format=json&origin=*`, { signal: ctrl.signal });
         if (r2.ok) {
           const [, titles] = await r2.json();
           if (titles?.[0]) {
-            const r3 = await fetchWithTimeout(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(titles[0])}`);
-            if (r3.ok) {
-              const d3 = await r3.json();
-              if (d3?.extract) return { text: `${d3.title}: ${d3.extract}`, reason: "Wikipedia search match" };
-            }
+            const r3 = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(titles[0])}`, { signal: ctrl.signal });
+            if (r3.ok) { const d3 = await r3.json(); if (d3?.extract) return { text: `${d3.title}: ${d3.extract}`, reason: "Wikipedia search" }; }
           }
         }
-        return { text: null, reason: `No Wikipedia entry for "${topic}"` };
-      } catch (err) {
-        return { text: null, reason: `Fetch error: ${err?.name === "AbortError" ? "timeout" : (err?.message || "blocked")}` };
-      }
+        return { text: null, reason: `No article for "${topic}"` };
+      } catch (e) {
+        return { text: null, reason: e?.name === "AbortError" ? "Timeout" : (e?.message || "Network error") };
+      } finally { clearTimeout(timer); }
     }
 
-    async function routeQuestion(prompt, attachment) {
+    async function routeQuestion(prompt, att) {
       const q = prompt.trim();
-
-      if (attachment?.type === "file" && attachment.text) {
-        const lines = attachment.text.split(/\n+/).map(s => s.trim()).filter(Boolean).slice(0, 4);
-        return {
-          text: `Saved "${attachment.name}" to Study Notes.\n• ${lines.join("\n• ") || "Empty text file."}`,
-          source: "File Import",
-          warn: false
-        };
+      if (/\b(joke|funny|laugh|pun)\b/i.test(q)) {
+        const joke = JOKES[jokeIndex % JOKES.length];
+        jokeIndex += 1;
+        return { text: joke, source: "Humor Core" };
       }
-
+      if (/^(hi|hello|hey|yo|namaste|good (morning|afternoon|evening))\b/i.test(q)) {
+        return { text: "Hello! Ready for study questions, jokes, math, translations, media studio drafts, or business tasks.", source: "Conversational Core" };
+      }
+      const trMatch = q.match(/translate\s+['"]?([^'"]+?)['"]?\s+to\s+(.+)/i);
+      if (trMatch) {
+        const phrase = trMatch[1].toLowerCase().trim();
+        if (PHRASEBOOK[phrase]) {
+          const lines = Object.entries(PHRASEBOOK[phrase]).map(([l, v]) => `• ${l}: ${v}`);
+          return { text: `Translations for "${trMatch[1]}":\n${lines.join("\n")}`, source: "Phrasebook" };
+        }
+      }
       if (/\b(founder|creator|who (made|built|created|owns) you)\b/i.test(q)) {
-        return { text: `MARAK was founded and built by ${FOUNDER}.`, source: "Identity", warn: false };
+        return { text: `MARAK was founded and built by ${FOUNDER}.`, source: "Identity" };
       }
-
-      if (/\b(what can you do|capabilities|features|help)\b/i.test(q)) {
-        return {
-          text: "1. Live Wikipedia lookup for general topics (when online)\n2. Math & linear equation solver\n3. Strict BM25 search over your Study Notes\n4. SM-2 flashcards, + attachments/camera/files, mic input, and JSON backup\n5. Optional on-device Neural Brain tab for freeform text",
-          source: "Capabilities",
-          warn: false
-        };
+      if (att?.type === "file" && att.text) {
+        const lines = att.text.split(/\n+/).map(s => s.trim()).filter(Boolean).slice(0, 4);
+        return { text: `Added "${att.name}" to Study Notes:\n• ${lines.join("\n• ")}`, source: "File Import" };
       }
-
       const math = solveMath(q);
-      if (math) return { text: math, source: "Math Solver", warn: false };
+      if (math) return { text: math, source: "Math Solver" };
 
-      const noteHits = searchNotes(q, state.corpus, 3);
-
-      if (/\b(q\s*&\s*a|quiz|numbered)\b/i.test(q)) {
-        const pool = (noteHits.length ? noteHits.map(h => h.text) : state.corpus.split(/\n+/).filter(Boolean).slice(0, 3));
-        return {
-          text: pool.length
-            ? pool.map((line, i) => `${i + 1}. Q: ${line.slice(0, 48)}...\n   A: ${line}`).join("\n\n")
-            : "Add notes in Study Notes first.",
-          source: noteHits.length ? "Notes Q&A" : "Corpus Fallback",
-          warn: false
-        };
+      const notes = searchNotes(q, state.corpus, 3);
+      if (/^(what|who|where|when|why|how|define|explain)\b/i.test(q)) {
+        const wiki = await fetchWikipedia(q);
+        if (wiki.text) return { text: wiki.text, source: wiki.reason };
+        if (notes.length) return { text: notes.map(n => n.text).join(" "), source: "Study Notes" };
+        return { text: `Could not answer "${q}" (${wiki.reason}). Try a shorter topic, add notes, or activate Neural Brain.`, source: "Router Miss", warn: true };
       }
-
-      // General questions go to Wikipedia first so notes don't hijack unrelated prompts
-      const isDirectQuestion = /^(what|who|where|when|why|how|define|explain)\b/i.test(q);
-      if (isDirectQuestion) {
-        const wiki = await fetchWikipediaAnswer(q);
-        if (wiki.text) return { text: wiki.text, source: wiki.source || "Wikipedia", warn: false };
-        if (noteHits.length) return { text: noteHits.map(h => h.text).join(" "), source: "Study Notes", warn: false };
-        return {
-          text: `No direct answer found for "${q}" (${wiki.reason}). Try a shorter topic name, add notes in Study Notes, or boot the Neural Brain tab.`,
-          source: "Router Miss",
-          warn: true
-        };
-      }
-
-      if (noteHits.length) {
-        return { text: noteHits.map(h => h.text).join(" "), source: "Study Notes", warn: false };
-      }
-
-      const wiki = await fetchWikipediaAnswer(q);
-      if (wiki.text) return { text: wiki.text, source: "Wikipedia", warn: false };
-
-      if (attachment?.type === "image") {
-        return {
-          text: `Attached "${attachment.name}". Browser vision/OCR is not enabled yet, so type the text from the image to solve or look it up.`,
-          source: "Image Attachment",
-          warn: true
-        };
-      }
-
-      return {
-        text: `No match for "${q}" (${wiki.reason}). Add relevant notes in Study Notes or activate Neural Brain.`,
-        source: "Router Miss",
-        warn: true
-      };
+      if (notes.length) return { text: notes.map(n => n.text).join(" "), source: "Study Notes" };
+      const wiki = await fetchWikipedia(q);
+      if (wiki.text) return { text: wiki.text, source: wiki.reason };
+      return { text: `No match for "${q}" (${wiki.reason}).`, source: "Router Miss", warn: true };
     }
 
     async function bootNeural() {
       const modelId = document.getElementById("neural-model").value;
-      const status = document.getElementById("neural-status");
-      const bar = document.getElementById("neural-bar");
-      const badge = document.getElementById("engine-badge");
-      status.textContent = `Loading ${modelId}...`;
-      bar.style.width = "10%";
+      const status = document.getElementById("neural-status"), bar = document.getElementById("neural-bar"), badge = document.getElementById("engine-badge");
+      status.textContent = `Loading ${modelId}...`; bar.style.width = "10%";
       try {
-        const mod = await import(TRANSFORMERS_CDN);
-        const { pipeline, env } = mod;
+        const { pipeline, env } = await import(TRANSFORMERS_CDN);
         env.allowLocalModels = false;
         const device = navigator.gpu ? "webgpu" : "wasm";
         neuralPipe = await pipeline("text-generation", modelId, {
@@ -570,142 +518,138 @@
           progress_callback: p => { if (typeof p?.progress === "number") bar.style.width = `${Math.min(100, Math.round(p.progress))}%`; }
         });
         activeNeuralLabel = `${modelId.split("/")[1]} · ${device.toUpperCase()}`;
-        bar.style.width = "100%";
-        status.textContent = `Active: ${activeNeuralLabel}`;
-        badge.textContent = `Neural · ${device.toUpperCase()}`;
-        badge.classList.add("neural");
-      } catch (err) {
+        bar.style.width = "100%"; status.textContent = `Active: ${activeNeuralLabel}`;
+        badge.textContent = `Neural · ${device.toUpperCase()}`; badge.classList.add("neural");
+      } catch (e) {
         neuralPipe = null; activeNeuralLabel = "";
-        status.textContent = `Neural error: ${err?.message || "Failed to load model"} (Smart Router stays active).`;
-        badge.textContent = "Router · Ready";
-        badge.classList.remove("neural");
+        status.textContent = `Neural error: ${e?.message || "Failed"} (Smart Router active).`;
+        badge.textContent = "Router · Ready"; badge.classList.remove("neural");
       }
     }
 
-    async function generateReply(prompt, thread, attachment) {
-      if (!neuralPipe) return routeQuestion(prompt, attachment);
-      const notesCtx = searchNotes(prompt, state.corpus, 2).map(h => h.text).join(" ");
+    async function generateReply(prompt, thread, att) {
+      if (!neuralPipe) return routeQuestion(prompt, att);
+      const lang = state.replyLang === "auto" ? "matching language" : state.replyLang;
+      const ctx = searchNotes(prompt, state.corpus, 2).map(n => n.text).join(" ");
       const hist = thread.messages.slice(-4).map(m => ({ role: m.role === "u" ? "user" : "assistant", content: m.text }));
       try {
         const out = await neuralPipe([
-          { role: "system", content: `You are MARAK, a concise student tutor created by ${FOUNDER}. Notes: ${notesCtx}` },
-          ...hist,
-          { role: "user", content: prompt }
+          { role: "system", content: `You are MARAK, built by ${FOUNDER}. Reply in ${lang}. Notes: ${ctx}` },
+          ...hist, { role: "user", content: prompt }
         ], { max_new_tokens: 200, temperature: 0.6, do_sample: true });
         const text = out?.[0]?.generated_text?.at(-1)?.content?.trim();
-        if (text) return { text, source: activeNeuralLabel, neural: true, warn: false };
-      } catch (err) {
-        const fb = await routeQuestion(prompt, attachment);
-        return { ...fb, source: `Router (Neural err: ${err?.message || "failed"})`, warn: true };
-      }
-      return routeQuestion(prompt, attachment);
+        if (text) return { text, source: activeNeuralLabel, neural: true };
+      } catch {}
+      return routeQuestion(prompt, att);
     }
 
-    // UI
+    function drawStudioFrame(phase = 0) {
+      const c = document.getElementById("studio-canvas"), ctx = c.getContext("2d");
+      const title = document.getElementById("vid-title").value || "MARAK";
+      const sub = document.getElementById("vid-sub").value || "Student & Business OS";
+      const g = ctx.createLinearGradient(0, 0, c.width, c.height);
+      g.addColorStop(0, "#041124"); g.addColorStop(1, "#0b2540");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = "rgba(34,211,238,0.45)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(c.width * 0.5, c.height * 0.5, 110 + Math.sin(phase) * 10, phase, phase + Math.PI * 1.4); ctx.stroke();
+      ctx.fillStyle = "#f1f5f9"; ctx.font = "bold 34px system-ui"; ctx.textAlign = "center";
+      ctx.fillText(title, c.width * 0.5, c.height * 0.48);
+      ctx.fillStyle = "#22d3ee"; ctx.font = "600 18px system-ui";
+      ctx.fillText(sub, c.width * 0.5, c.height * 0.60);
+    }
+    drawStudioFrame(0);
+
+    document.getElementById("render-png").addEventListener("click", () => {
+      drawStudioFrame(0.6);
+      const a = document.createElement("a"); a.href = document.getElementById("studio-canvas").toDataURL("image/png");
+      a.download = "marak-studio.png"; a.click();
+      document.getElementById("studio-status").textContent = "Exported PNG image.";
+    });
+    document.getElementById("record-webm").addEventListener("click", () => {
+      const c = document.getElementById("studio-canvas");
+      if (!c.captureStream || typeof MediaRecorder === "undefined") {
+        document.getElementById("studio-status").textContent = "WebM recording is not supported in this browser."; return;
+      }
+      const stream = c.captureStream(30), chunks = [];
+      const rec = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm" });
+      rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      rec.onstop = () => {
+        const blob = new Blob(chunks, { type: "video/webm" }), url = URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url; a.download = "marak-clip.webm"; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        document.getElementById("studio-status").textContent = "Exported 4s WebM clip.";
+      };
+      let start = performance.now(); rec.start();
+      document.getElementById("studio-status").textContent = "Recording 4s WebM clip...";
+      function step(now) {
+        const p = (now - start) / 4000; drawStudioFrame(p * Math.PI * 2);
+        if (p < 1) requestAnimationFrame(step); else rec.stop();
+      }
+      requestAnimationFrame(step);
+    });
+    document.getElementById("send-to-chat").addEventListener("click", () => {
+      drawStudioFrame(0.4);
+      pendingAttachment = { type: "image", name: "studio-frame.png", dataUrl: document.getElementById("studio-canvas").toDataURL("image/png") };
+      renderPendingAttachment();
+      document.querySelector('[data-tab="chat"]').click();
+    });
+
     const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const activeThread = () => state.threads.find(t => t.id === state.activeThreadId) || state.threads[0];
-
     function renderTierUI() {
-      const pill = document.getElementById("tier-pill");
-      const status = document.getElementById("pay-status");
-      if (state.pro) {
-        pill.textContent = "MARAK Pro ✓"; pill.classList.add("pro");
-        status.textContent = state.proReceipt
-          ? `Active: ${state.proReceipt.plan} (₹${state.proReceipt.amount}) · UTR ${state.proReceipt.utr}`
-          : "Pro active.";
+      const pill = document.getElementById("tier-pill"), st = document.getElementById("pay-status");
+      if (state.businessPaid) {
+        pill.textContent = "Business Pro ✓"; pill.classList.add("biz");
+        st.textContent = state.receipt ? `Active: ${state.receipt.plan} (₹${state.receipt.amount}) · UTR ${state.receipt.utr}` : "Business Pro active.";
       } else {
-        pill.textContent = "Free Plan"; pill.classList.remove("pro");
-        status.textContent = "Free Plan (25 card limit).";
+        pill.textContent = "Student Free"; pill.classList.remove("biz");
+        st.textContent = "Student Free tier active (25 card limit). Business plans require payment.";
       }
     }
     function renderThreads() {
       const bar = document.getElementById("thread-bar");
-      bar.innerHTML = state.threads.map(t =>
-        `<button type="button" class="thread-chip ${t.id === state.activeThreadId ? "active" : ""}" data-tid="${t.id}">${esc(t.title)}</button>`
-      ).join("") + `<button type="button" id="new-thread" class="primary">+ Chat</button>`;
-      bar.querySelectorAll("[data-tid]").forEach(b => b.addEventListener("click", async () => {
-        state.activeThreadId = b.dataset.tid; await saveState(); renderThreads(); renderChat();
-      }));
+      bar.innerHTML = state.threads.map(t => `<button type="button" class="thread-chip ${t.id === state.activeThreadId ? "active" : ""}" data-tid="${t.id}">${esc(t.title)}</button>`).join("")
+        + `<button type="button" id="new-thread" class="primary">+ Chat</button>`;
+      bar.querySelectorAll("[data-tid]").forEach(b => b.addEventListener("click", async () => { state.activeThreadId = b.dataset.tid; await saveState(); renderThreads(); renderChat(); }));
       document.getElementById("new-thread").addEventListener("click", async () => {
         const id = "t" + Date.now();
-        state.threads.push({ id, title: `Study Chat ${state.threads.length + 1}`, messages: [{ role: "b", source: "System", text: "New thread ready." }] });
+        state.threads.push({ id, title: `Chat ${state.threads.length + 1}`, messages: [{ role: "b", source: "System", text: "New thread ready." }] });
         state.activeThreadId = id; await saveState(); renderThreads(); renderChat();
       });
     }
     function renderChat() {
       const t = activeThread(), el = document.getElementById("chat");
       el.innerHTML = t.messages.map(m => {
-        if (m.role === "u") {
-          const img = m.image ? `<img src="${m.image}" alt="Uploaded" />` : "";
-          const fn = m.fileName ? `<div class="muted" style="margin-bottom:4px;">📄 ${esc(m.fileName)}</div>` : "";
-          return `<div class="msg-u">${img}${fn}${esc(m.text)}</div>`;
-        }
-        const cls = m.neural ? "neural" : (m.warn ? "warn" : "");
-        return `<div class="msg-b ${cls}">${esc(m.text)}<span class="meta">Source: ${esc(m.source || "Router")}</span></div>`;
+        if (m.role === "u") return `<div class="msg-u">${m.image ? `<img src="${m.image}" alt="" />` : ""}${m.fileName ? `<div class="muted">📄 ${esc(m.fileName)}</div>` : ""}${esc(m.text)}</div>`;
+        return `<div class="msg-b ${m.neural ? "neural" : (m.warn ? "warn" : "")}">${esc(m.text)}<span class="meta">Source: ${esc(m.source || "Router")}</span></div>`;
       }).join("");
       el.scrollTop = el.scrollHeight;
     }
     function renderCards() {
       const now = Date.now(), el = document.getElementById("cards-list");
-      el.innerHTML = state.cards.map((c, i) => `
-        <div class="card" style="margin-top:8px;">
-          <div><strong>${i + 1}. ${esc(c.q)}</strong></div>
-          <div class="muted" style="margin-top:4px;">${esc(c.a)} · Due: ${(c.dueAt || 0) <= now ? "NOW" : Math.ceil((c.dueAt - now) / DAY) + "d"}</div>
-          <div class="row" style="margin-top:8px;">
-            <button type="button" data-r="${i}:1">Hard</button>
-            <button type="button" data-r="${i}:2" class="primary">Good</button>
-            <button type="button" data-r="${i}:3" class="emerald">Easy</button>
-          </div>
-        </div>`).join("");
-      el.querySelectorAll("[data-r]").forEach(b => b.addEventListener("click", async () => {
-        const [i, q] = b.dataset.r.split(":").map(Number), c = state.cards[i];
-        c.reps += 1; c.interval = q === 1 ? 1 : c.reps === 1 ? 1 : c.reps === 2 ? 6 : Math.round(c.interval * c.ease);
-        c.dueAt = Date.now() + c.interval * DAY; await saveState(); renderCards();
-      }));
+      el.innerHTML = state.cards.map((c, i) => `<div class="card" style="margin-top:8px;"><div><strong>${i + 1}. ${esc(c.q)}</strong></div><div class="muted">${esc(c.a)} · Due: ${(c.dueAt || 0) <= now ? "NOW" : Math.ceil((c.dueAt - now) / DAY) + "d"}</div></div>`).join("");
     }
     function renderPendingAttachment() {
       const box = document.getElementById("pending-attachment");
       if (!pendingAttachment) { box.innerHTML = ""; return; }
-      const icon = pendingAttachment.type === "image" ? "🖼️" : "📄";
-      box.innerHTML = `<span class="attach-chip">${icon} ${esc(pendingAttachment.name)} <button type="button" id="clear-att" style="padding:1px 6px;font-size:10px;">✕</button></span>`;
+      box.innerHTML = `<span class="attach-chip">${pendingAttachment.type === "image" ? "🖼️" : "📄"} ${esc(pendingAttachment.name)} <button type="button" id="clear-att" style="padding:1px 6px;font-size:10px;">✕</button></span>`;
       document.getElementById("clear-att").addEventListener("click", () => { pendingAttachment = null; renderPendingAttachment(); });
     }
-    function updateEcon() {
-      const subM = +document.getElementById("ec-sub-m").value || 0;
-      const subY = +document.getElementById("ec-sub-y").value || 0;
-      const cost = +document.getElementById("ec-cost").value || 0;
-      state.econ = { subM, subY, cost };
-      const mrr = Math.max(0, subM * 100 + Math.round((subY * 1200) / 12) - cost);
-      document.getElementById("out-mrr").textContent = `₹${mrr.toLocaleString("en-IN")}`;
-      document.getElementById("out-arr").textContent = `₹${(mrr * 12).toLocaleString("en-IN")}`;
-      saveState();
-    }
-
     async function send(preset) {
-      const inp = document.getElementById("prompt");
-      const raw = (preset ?? inp.value).trim();
+      const inp = document.getElementById("prompt"), raw = (preset ?? inp.value).trim();
       if (!raw && !pendingAttachment) return;
       const text = raw || (pendingAttachment.type === "image" ? "Attached image" : `Imported ${pendingAttachment.name}`);
-      inp.value = "";
-      const att = pendingAttachment; pendingAttachment = null; renderPendingAttachment();
-      const t = activeThread();
-      t.messages.push({ role: "u", text, image: att?.type === "image" ? att.dataUrl : undefined, fileName: att?.type === "file" ? att.name : undefined });
-      renderChat();
+      inp.value = ""; const att = pendingAttachment; pendingAttachment = null; renderPendingAttachment();
+      const t = activeThread(); t.messages.push({ role: "u", text, image: att?.type === "image" ? att.dataUrl : undefined, fileName: att?.type === "file" ? att.name : undefined }); renderChat();
       const res = await generateReply(text, t, att);
       t.messages.push({ role: "b", text: res.text, source: res.source, neural: !!res.neural, warn: !!res.warn });
-      t.messages = t.messages.slice(-80);
-      await saveState(); renderChat();
+      t.messages = t.messages.slice(-80); await saveState(); renderChat();
     }
 
     (async function boot() {
-      const saved = await loadState();
-      if (saved && typeof saved === "object") state = { ...DEFAULT_STATE, ...saved };
-      document.getElementById("corpus").value = state.corpus;
-      document.getElementById("reply-lang").value = state.replyLang || "auto";
-      document.getElementById("ec-sub-m").value = state.econ.subM;
-      document.getElementById("ec-sub-y").value = state.econ.subY;
-      document.getElementById("ec-cost").value = state.econ.cost;
-      renderTierUI(); renderThreads(); renderChat(); renderCards(); updateEcon();
+      const saved = await loadState(); if (saved && typeof saved === "object") state = { ...DEFAULT_STATE, ...saved };
+      document.getElementById("corpus").value = state.corpus; document.getElementById("reply-lang").value = state.replyLang || "auto";
+      renderTierUI(); renderThreads(); renderChat(); renderCards();
     })();
 
     document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
@@ -721,15 +665,9 @@
     document.getElementById("pick-image").addEventListener("click", () => document.getElementById("input-image").click());
     document.getElementById("pick-camera").addEventListener("click", () => document.getElementById("input-camera").click());
     document.getElementById("pick-file").addEventListener("click", () => document.getElementById("input-doc").click());
-
-    function handleImage(file) {
-      if (!file) return; attachMenu.classList.remove("open");
-      const r = new FileReader();
-      r.onload = () => { pendingAttachment = { type: "image", name: file.name || "Photo", dataUrl: r.result }; renderPendingAttachment(); };
-      r.readAsDataURL(file);
-    }
-    document.getElementById("input-image").addEventListener("change", e => { handleImage(e.target.files?.[0]); e.target.value = ""; });
-    document.getElementById("input-camera").addEventListener("change", e => { handleImage(e.target.files?.[0]); e.target.value = ""; });
+    function handleImg(f) { if (!f) return; attachMenu.classList.remove("open"); const r = new FileReader(); r.onload = () => { pendingAttachment = { type: "image", name: f.name || "Photo", dataUrl: r.result }; renderPendingAttachment(); }; r.readAsDataURL(f); }
+    document.getElementById("input-image").addEventListener("change", e => { handleImg(e.target.files?.[0]); e.target.value = ""; });
+    document.getElementById("input-camera").addEventListener("change", e => { handleImg(e.target.files?.[0]); e.target.value = ""; });
     document.getElementById("input-doc").addEventListener("change", async e => {
       const f = e.target.files?.[0]; if (!f) return; attachMenu.classList.remove("open");
       const txt = await f.text().catch(() => "");
@@ -737,35 +675,29 @@
       pendingAttachment = { type: "file", name: f.name, text: txt.slice(0, 6000) }; renderPendingAttachment(); e.target.value = "";
     });
 
-    const micBtn = document.getElementById("mic-btn");
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const micBtn = document.getElementById("mic-btn"), SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRec) {
       const rec = new SpeechRec();
-      rec.onstart = () => micBtn.classList.add("recording");
-      rec.onend = () => micBtn.classList.remove("recording");
+      rec.onstart = () => micBtn.classList.add("recording"); rec.onend = () => micBtn.classList.remove("recording");
       rec.onresult = ev => { const t = ev.results?.[0]?.[0]?.transcript || ""; if (t) { document.getElementById("prompt").value = t; send(t); } };
       micBtn.addEventListener("click", () => { try { rec.start(); } catch { rec.stop(); } });
-    } else {
-      micBtn.addEventListener("click", () => alert("Voice recognition is not supported in this browser."));
     }
 
     document.getElementById("load-neural").addEventListener("click", bootNeural);
     document.getElementById("unload-neural").addEventListener("click", () => {
-      neuralPipe = null; activeNeuralLabel = "";
-      document.getElementById("neural-status").textContent = "Status: Smart Router active.";
+      neuralPipe = null; activeNeuralLabel = ""; document.getElementById("neural-status").textContent = "Status: Smart Router active.";
       const badge = document.getElementById("engine-badge"); badge.textContent = "Router · Ready"; badge.classList.remove("neural");
     });
     document.getElementById("reply-lang").addEventListener("change", async e => { state.replyLang = e.target.value; await saveState(); });
-
     document.getElementById("save-corpus").addEventListener("click", async () => { state.corpus = document.getElementById("corpus").value; await saveState(); });
     document.getElementById("auto-cards").addEventListener("click", async () => {
-      if (!state.pro && state.cards.length >= 25) return alert("Free Plan limit (25 cards). Upgrade in Pricing & Pay.");
+      if (!state.businessPaid && state.cards.length >= 25) return alert("Free limit (25 cards). Upgrade in Business & Pay.");
       state.corpus.split(/(?<=[.!?।])\s+|\n+/).map(s => s.trim()).filter(s => s.length > 16).slice(0, 5)
         .forEach((line, i) => state.cards.unshift({ q: `Recall #${i + 1}: ${line.slice(0, 42)}...`, a: line, ease: 2.5, interval: 1, reps: 0, dueAt: 0 }));
       await saveState(); renderCards();
     });
     document.getElementById("add-card").addEventListener("click", async () => {
-      if (!state.pro && state.cards.length >= 25) return alert("Free Plan limit (25 cards). Upgrade in Pricing & Pay.");
+      if (!state.businessPaid && state.cards.length >= 25) return alert("Free limit (25 cards). Upgrade in Business & Pay.");
       const q = document.getElementById("cq").value.trim(), a = document.getElementById("ca").value.trim();
       if (!q || !a) return; state.cards.unshift({ q, a, ease: 2.5, interval: 1, reps: 0, dueAt: 0 });
       document.getElementById("cq").value = ""; document.getElementById("ca").value = ""; await saveState(); renderCards();
@@ -773,41 +705,32 @@
 
     function syncUpi() {
       const upi = encodeURIComponent(document.getElementById("upi-id").value.trim() || "tengringmarak@okaxis");
-      const amt = encodeURIComponent(document.getElementById("pay-amount").value || "100");
+      const amt = encodeURIComponent(document.getElementById("pay-amount").value || "499");
       document.getElementById("upi-deep-link").href = `upi://pay?pa=${upi}&pn=Tengring%20N%20Marak&am=${amt}&cu=INR`;
     }
     document.querySelectorAll("[data-plan]").forEach(b => b.addEventListener("click", () => {
-      if (!b.dataset.amount) return;
-      document.getElementById("pay-amount").value = b.dataset.amount; syncUpi();
+      if (!b.dataset.amount) return; document.getElementById("pay-amount").value = b.dataset.amount; syncUpi();
       document.getElementById("checkout-box").scrollIntoView({ behavior: "smooth" });
     }));
-    document.getElementById("upi-id").addEventListener("input", syncUpi);
-    document.getElementById("pay-amount").addEventListener("input", syncUpi);
-    document.getElementById("activate-pro-btn").addEventListener("click", async () => {
-      const name = document.getElementById("pay-name").value.trim() || "Student";
-      const utr = document.getElementById("pay-utr").value.trim();
-      const amount = Number(document.getElementById("pay-amount").value) || 100;
-      if (utr.length < 8) return alert("Enter a valid UTR / reference ID (min 8 characters).");
-      state.pro = true; state.proReceipt = { name, utr, amount, plan: amount >= 1200 ? "annual" : "monthly", date: new Date().toISOString() };
+    document.getElementById("upi-id").addEventListener("input", syncUpi); document.getElementById("pay-amount").addEventListener("input", syncUpi);
+    document.getElementById("activate-biz-btn").addEventListener("click", async () => {
+      const name = document.getElementById("pay-name").value.trim() || "Business", utr = document.getElementById("pay-utr").value.trim();
+      const amount = Number(document.getElementById("pay-amount").value) || 499;
+      if (utr.length < 8) return alert("Enter a valid UTR/reference ID (min 8 characters).");
+      state.businessPaid = true; state.receipt = { name, utr, amount, plan: amount >= 4999 ? "business-annual" : "business-monthly", date: new Date().toISOString() };
       await saveState(); renderTierUI();
     });
-    document.getElementById("deactivate-pro-btn").addEventListener("click", async () => { state.pro = false; state.proReceipt = null; await saveState(); renderTierUI(); });
-    ["ec-sub-m","ec-sub-y","ec-cost"].forEach(id => document.getElementById(id).addEventListener("input", updateEcon));
+    document.getElementById("reset-tier-btn").addEventListener("click", async () => { state.businessPaid = false; state.receipt = null; await saveState(); renderTierUI(); });
 
     document.getElementById("exp-json").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob), a = document.createElement("a");
-      a.href = url; a.download = "marak-v12-backup.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = "marak-v14.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
     const impFile = document.getElementById("imp-file");
     document.getElementById("imp-btn").addEventListener("click", () => impFile.click());
     impFile.addEventListener("change", async () => {
       const f = impFile.files?.[0]; if (!f) return;
-      try {
-        state = { ...DEFAULT_STATE, ...JSON.parse(await f.text()) };
-        document.getElementById("corpus").value = state.corpus;
-        await saveState(); renderTierUI(); renderThreads(); renderChat(); renderCards(); updateEcon();
-      } catch (err) { alert("Invalid JSON: " + (err?.message || "parse error")); }
+      try { state = { ...DEFAULT_STATE, ...JSON.parse(await f.text()) }; document.getElementById("corpus").value = state.corpus; await saveState(); renderTierUI(); renderThreads(); renderChat(); renderCards(); } catch {}
       impFile.value = "";
     });
   </script>
