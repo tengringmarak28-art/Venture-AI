@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>MARAK v17 — Student &amp; Business AI OS</title>
+  <title>MARAK v18 — Student &amp; Business AI OS</title>
   <style>
     :root {
       --bg: #030711;
-      --panel: rgba(8, 17, 32, 0.9);
+      --panel: rgba(8, 17, 32, 0.92);
       --panel-2: #0f1d34;
       --line: rgba(34, 211, 238, 0.25);
       --line-strong: rgba(34, 211, 238, 0.6);
@@ -24,11 +24,11 @@
       background: var(--bg); color: var(--text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    .app { display: flex; flex-direction: column; height: 100dvh; position: relative; }
+    .app { display: flex; flex-direction: column; height: 100dvh; position: relative; min-height: 0; }
     header {
-      min-height: 54px; padding: 8px 14px; z-index: 3;
+      flex: 0 0 auto; min-height: 54px; padding: 8px 14px; z-index: 3;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      border-bottom: 1px solid var(--line); background: rgba(4, 9, 18, 0.95); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line); background: rgba(4, 9, 18, 0.96); backdrop-filter: blur(12px);
     }
     .brand { font-weight: 900; letter-spacing: 0.06em; font-size: 15px; display: flex; align-items: center; gap: 8px; }
     .brand span { color: var(--cyan); }
@@ -40,8 +40,8 @@
     .pill.biz { border-color: rgba(245, 158, 11, 0.6); color: #fde68a; background: rgba(245, 158, 11, 0.16); }
     .pill.neural { border-color: var(--line-strong); color: #a5f3fc; background: rgba(34, 211, 238, 0.16); }
     .tabs {
-      display: flex; gap: 6px; padding: 8px 12px; z-index: 3;
-      border-bottom: 1px solid var(--line); background: rgba(6, 12, 24, 0.95); overflow-x: auto;
+      flex: 0 0 auto; display: flex; gap: 6px; padding: 8px 12px; z-index: 3;
+      border-bottom: 1px solid var(--line); background: rgba(6, 12, 24, 0.96); overflow-x: auto;
     }
     button, textarea, input, select { font-family: inherit; }
     button {
@@ -52,21 +52,25 @@
     button.emerald { background: var(--emerald); color: #032116; border-color: var(--emerald); }
     button.amber { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.55); color: #fde68a; }
     .tabs button.active { border-color: var(--cyan); color: var(--cyan); background: rgba(34, 211, 238, 0.14); }
-    main { flex: 1; overflow: hidden; display: flex; flex-direction: column; position: relative; }
-    .panel { display: none; flex: 1; overflow-y: auto; padding: 14px; position: relative; z-index: 2; }
-    .panel.active { display: flex; flex-direction: column; gap: 12px; }
+    main { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+    .panel { display: none; flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 14px; position: relative; z-index: 2; }
+    .panel.active { display: flex; flex-direction: column; gap: 10px; }
+
+    #tab-chat.active { overflow: hidden; }
     #hud-wallpaper {
       position: absolute; inset: 0; width: 100%; height: 100%;
-      z-index: 0; pointer-events: none; opacity: 0.38;
+      z-index: 0; pointer-events: none; opacity: 0.36;
     }
-    #tab-chat > * { position: relative; z-index: 1; }
-    .thread-bar { display: flex; gap: 6px; align-items: center; overflow-x: auto; padding-bottom: 4px; }
+    #tab-chat > :not(#hud-wallpaper) { position: relative; z-index: 1; }
+    .thread-bar { flex: 0 0 auto; min-height: 36px; display: flex; gap: 6px; align-items: center; overflow-x: auto; padding-bottom: 2px; }
     .thread-chip { font-size: 11px; padding: 5px 10px; border-radius: 999px; background: var(--panel); }
     .thread-chip.active { border-color: var(--cyan); color: var(--cyan); }
-    .chat { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 6px; }
+    .chat { flex: 1 1 auto; min-height: 160px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 4px 2px 10px; }
+    .quick-row { flex: 0 0 auto; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
     .msg-u {
       align-self: flex-end; max-width: 85%;
-      background: rgba(34, 211, 238, 0.16); border: 1px solid var(--line-strong);
+      background: rgba(34, 211, 238, 0.18); border: 1px solid var(--line-strong);
       padding: 10px 13px; border-radius: 16px 16px 4px 16px; font-size: 14px; line-height: 1.55; white-space: pre-wrap;
     }
     .msg-u img { max-width: 100%; max-height: 220px; border-radius: 10px; display: block; margin-bottom: 6px; }
@@ -79,8 +83,9 @@
     .msg-b.neural { border-left-color: var(--cyan); }
     .msg-b.warn { border-left-color: var(--amber); }
     .meta { display: block; font-size: 10px; color: var(--muted); margin-top: 7px; }
+
     .attach-menu {
-      display: none; gap: 8px; flex-wrap: wrap; padding: 10px 12px; z-index: 3;
+      flex: 0 0 auto; display: none; gap: 8px; flex-wrap: wrap; padding: 10px 12px; z-index: 3;
       background: #091222; border-top: 1px solid var(--line);
     }
     .attach-menu.open { display: flex; }
@@ -90,7 +95,7 @@
       display: inline-flex; align-items: center; gap: 6px;
     }
     .composer-wrap {
-      border-top: 1px solid var(--line); background: #040912; z-index: 3;
+      flex: 0 0 auto; border-top: 1px solid var(--line); background: #040912; z-index: 3;
       padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
     }
     .composer { display: flex; gap: 7px; align-items: center; }
@@ -124,7 +129,7 @@
 <body>
   <div class="app">
     <header>
-      <div class="brand">MA<span>RAK</span> <small style="color:var(--muted);font-weight:600;">v17</small></div>
+      <div class="brand">MA<span>RAK</span> <small style="color:var(--muted);font-weight:600;">v18</small></div>
       <div class="row">
         <span id="tier-pill" class="pill">Student Free</span>
         <span id="engine-badge" class="pill">Router · Ready</span>
@@ -146,7 +151,7 @@
         <canvas id="hud-wallpaper"></canvas>
         <div class="thread-bar" id="thread-bar"></div>
         <div id="chat" class="chat"></div>
-        <div class="row">
+        <div class="quick-row">
           <button type="button" data-q="Hello">Hello</button>
           <button type="button" data-q="Tell me a funny joke">Funny Joke</button>
           <button type="button" data-q="Explain inflation simply for a student">Inflation</button>
@@ -159,7 +164,7 @@
         <div class="card">
           <strong>Client-Side Graphic &amp; Motion Studio (Local Canvas Export)</strong>
           <p class="muted">
-            Exports PNG cards and 4s WebM clips in your browser. Static GitHub Pages cannot run cloud diffusion photo/video models without a paid backend.
+            Exports PNG cards and 4s WebM clips directly in your browser. Static GitHub Pages cannot run cloud diffusion photo/video models without a paid backend.
           </p>
           <div class="grid-2" style="margin-top:8px;">
             <div><label class="muted">Headline</label><input id="vid-title" class="field" value="MARAK Venture Launch" /></div>
@@ -318,7 +323,7 @@
 
   <script>
     const FOUNDER = "Tengring N Marak";
-    const DB_NAME = "marak_os_v17", STORE = "state", DAY = 86400000;
+    const DB_NAME = "marak_os_v18", STORE = "state", DAY = 86400000;
     const TRANSFORMERS_CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.3";
 
     const JOKES = [
@@ -344,7 +349,7 @@
         messages: [{
           role: "b",
           source: "System",
-          text: "Hey—MARAK v17 is ready. I'll keep answers direct, honest about offline limits, and structured for studying or business. What are we working on?"
+          text: "Hey—MARAK v18 is ready. I'll keep answers direct, honest about offline limits, and structured for studying or business. What are we working on?"
         }]
       }],
       cards: [{ q: "What is photosynthesis?", a: "Converts light, water, and CO2 into glucose and oxygen.", ease: 2.5, interval: 1, reps: 0, dueAt: 0 }]
@@ -381,13 +386,13 @@
       });
     }
     async function saveState() {
-      try { localStorage.setItem("marak_v17_backup", JSON.stringify(state)); } catch {}
+      try { localStorage.setItem("marak_v18_backup", JSON.stringify(state)); } catch {}
       try {
         if (navigator.storage?.persist) await navigator.storage.persist();
         const db = await openDB();
         await new Promise((res, rej) => {
           const tx = db.transaction(STORE, "readwrite");
-          tx.objectStore(STORE).put(state, "v17");
+          tx.objectStore(STORE).put(state, "v18");
           tx.oncomplete = res; tx.onerror = () => rej(tx.error);
         });
       } catch {}
@@ -397,12 +402,12 @@
         const db = await openDB();
         const v = await new Promise((res, rej) => {
           const tx = db.transaction(STORE, "readonly");
-          const req = tx.objectStore(STORE).get("v17");
+          const req = tx.objectStore(STORE).get("v18");
           req.onsuccess = () => res(req.result || null); req.onerror = () => rej(req.error);
         });
         if (v) return v;
       } catch {}
-      try { return JSON.parse(localStorage.getItem("marak_v17_backup") || "null"); } catch { return null; }
+      try { return JSON.parse(localStorage.getItem("marak_v18_backup") || "null"); } catch { return null; }
     }
 
     function shapeReply(opener, bullets = [], followUp = "") {
@@ -705,8 +710,16 @@
     }
 
     (async function boot() {
-      const saved = await loadState(); if (saved && typeof saved === "object") state = { ...DEFAULT_STATE, ...saved };
-      document.getElementById("corpus").value = state.corpus;
+      const saved = await loadState();
+      if (saved && typeof saved === "object") state = { ...DEFAULT_STATE, ...saved };
+      if (!Array.isArray(state.threads) || !state.threads.length) {
+        state.threads = JSON.parse(JSON.stringify(DEFAULT_STATE.threads));
+      }
+      const cur = activeThread();
+      if (!Array.isArray(cur.messages) || !cur.messages.length) {
+        cur.messages = JSON.parse(JSON.stringify(DEFAULT_STATE.threads[0].messages));
+      }
+      document.getElementById("corpus").value = state.corpus || "";
       document.getElementById("reply-lang").value = state.replyLang || "auto";
       document.getElementById("proxy-url").value = state.proxyUrl || "";
       renderTierUI(); renderThreads(); renderChat(); renderCards();
@@ -785,7 +798,7 @@
 
     document.getElementById("exp-json").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = "marak-v17.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = "marak-v18.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
     const impFile = document.getElementById("imp-file");
     document.getElementById("imp-btn").addEventListener("click", () => impFile.click());
