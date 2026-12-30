@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>MARAK — Student &amp; Venture AI OS</title>
+  <title>MARAK v12 — Student &amp; Venture AI OS</title>
   <style>
     :root {
       --bg: #060911;
       --panel: #0c1322;
       --panel-2: #111b30;
       --line: rgba(56, 189, 248, 0.22);
-      --line-strong: rgba(56, 189, 248, 0.5);
+      --line-strong: rgba(56, 189, 248, 0.55);
       --text: #f1f5f9;
       --muted: #94a3b8;
       --cyan: #22d3ee;
@@ -73,16 +73,16 @@
       background: rgba(34, 211, 238, 0.15); border: 1px solid var(--line-strong);
       padding: 10px 13px; border-radius: 16px 16px 4px 16px; font-size: 14px; line-height: 1.55; white-space: pre-wrap;
     }
-    .msg-u img { max-width: 100%; max-height: 200px; border-radius: 10px; display: block; margin-bottom: 6px; }
+    .msg-u img { max-width: 100%; max-height: 220px; border-radius: 10px; display: block; margin-bottom: 6px; }
     .msg-b {
       align-self: flex-start; max-width: 94%; background: var(--panel);
       border: 1px solid rgba(255,255,255,0.07); border-left: 3px solid var(--emerald);
       padding: 11px 14px; border-radius: 6px 16px 16px 16px; font-size: 14px; line-height: 1.62; white-space: pre-wrap;
     }
     .msg-b.neural { border-left-color: var(--cyan); }
+    .msg-b.warn { border-left-color: var(--amber); }
     .meta { display: block; font-size: 10px; color: var(--muted); margin-top: 6px; }
 
-    /* Attachment Drawer & Composer */
     .attach-menu {
       display: none; gap: 8px; flex-wrap: wrap; padding: 10px 12px;
       background: #0a1120; border-top: 1px solid var(--line);
@@ -129,6 +129,7 @@
     .stat { background: #080e1c; border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
     .stat .val { font-size: 18px; font-weight: 800; color: var(--cyan); margin-top: 4px; }
     .muted { color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .diag { color: #fde68a; font-size: 11.5px; line-height: 1.45; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .progress { width: 100%; height: 8px; border-radius: 999px; background: #070d19; border: 1px solid var(--line); overflow: hidden; margin-top: 8px; }
     .progress > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan), var(--emerald)); transition: width 0.2s ease; }
@@ -137,10 +138,10 @@
 <body>
   <div class="app">
     <header>
-      <div class="brand">MA<span>RAK</span> <small style="color:var(--muted);font-weight:600;">v11</small></div>
+      <div class="brand">MA<span>RAK</span> <small style="color:var(--muted);font-weight:600;">v12</small></div>
       <div class="row">
         <span id="tier-pill" class="pill">Free Plan</span>
-        <span id="engine-badge" class="pill">Smart Brain · Ready</span>
+        <span id="engine-badge" class="pill">Router · Ready</span>
       </div>
     </header>
 
@@ -154,38 +155,36 @@
     </div>
 
     <main>
-      <!-- TAB 1: STUDENT AI CHAT -->
       <section id="tab-chat" class="panel active">
         <div class="thread-bar" id="thread-bar"></div>
         <div id="chat" class="chat"></div>
         <div class="row">
-          <button type="button" data-q="What is photosynthesis?">Science Example</button>
-          <button type="button" data-q="Explain inflation in economics">Economics</button>
+          <button type="button" data-q="What is photosynthesis?">What is photosynthesis?</button>
+          <button type="button" data-q="Who is your founder?">Founder</button>
+          <button type="button" data-q="What can you do?">Capabilities</button>
+          <button type="button" data-q="Solve 2x + 10 = 26">Solve 2x+10=26</button>
           <button type="button" data-q="Make 3 numbered Q&A from my notes">3 Q&amp;A</button>
-          <button type="button" data-q="Build a 1-hour study plan">Study Plan</button>
-          <button type="button" data-q="Solve 2x + 10 = 26">Solve Math</button>
         </div>
       </section>
 
-      <!-- TAB 2: ON-DEVICE NEURAL LLM -->
       <section id="tab-neural" class="panel">
         <div class="card">
-          <strong>On-Device Multilingual Neural Brain (No Google API · Works Offline After Download)</strong>
+          <strong>Optional On-Device Multilingual Neural Brain</strong>
           <p class="muted">
-            Download an open-weight AI model directly into your phone or laptop browser. Once cached, it writes human-like explanations, essays, translations, and step-by-step student answers across 29+ languages.
+            Loads only when you click <strong>Download &amp; Activate</strong>. Uses <code>@huggingface/transformers@3.3.3</code> on WebGPU/WASM so it doesn't break core chat if a phone lacks RAM or network.
           </p>
           <div class="grid-2" style="margin-top:10px;">
             <div>
-              <label class="muted">Choose AI Brain</label>
+              <label class="muted">Model</label>
               <select id="neural-model" class="field">
-                <option value="HuggingFaceTB/SmolLM2-360M-Instruct">SmolLM2-360M (Fast · Best for Phones)</option>
-                <option value="onnx-community/Qwen2.5-0.5B-Instruct">Qwen2.5-0.5B (Multilingual · Hindi/English/Global)</option>
+                <option value="HuggingFaceTB/SmolLM2-360M-Instruct">SmolLM2-360M (Lightest · Phones)</option>
+                <option value="onnx-community/Qwen2.5-0.5B-Instruct">Qwen2.5-0.5B (Multilingual)</option>
               </select>
             </div>
             <div>
-              <label class="muted">Answer Language</label>
+              <label class="muted">Reply Language</label>
               <select id="reply-lang" class="field">
-                <option value="auto">Auto-Detect Student Language</option>
+                <option value="auto">Auto-Detect</option>
                 <option value="English">English</option>
                 <option value="Hindi">Hindi (हिन्दी)</option>
                 <option value="Garo">Garo (A·chik)</option>
@@ -197,18 +196,17 @@
           </div>
           <div class="row" style="margin-top:10px;">
             <button id="load-neural" type="button" class="primary">Download &amp; Activate Neural Brain</button>
-            <button id="unload-neural" type="button" class="amber">Use Instant Online/Notes Brain</button>
+            <button id="unload-neural" type="button" class="amber">Use Smart Router Only</button>
           </div>
           <div class="progress"><div id="neural-bar"></div></div>
-          <div id="neural-status" class="muted" style="margin-top:6px;">Status: Instant Online + Notes Brain active (0 MB downloaded).</div>
+          <div id="neural-status" class="diag" style="margin-top:6px;">Status: Smart Router active (Web/Notes/Math).</div>
         </div>
       </section>
 
-      <!-- TAB 3: STUDY NOTES & UPLOADED FILES -->
       <section id="tab-memory" class="panel">
         <div class="card">
-          <strong>Student Knowledge Base &amp; Uploaded Files</strong>
-          <p class="muted">Paste textbook chapters, class notes, or upload `.txt`/`.md`/`.csv` files using the `+` button in chat. MARAK searches here first before checking online knowledge.</p>
+          <strong>Study Notes (Strict BM25 Matching)</strong>
+          <p class="muted">Notes are only used when your question actually shares meaningful subject words with them—no more repeating Economics on unrelated prompts.</p>
           <textarea id="corpus" rows="9"></textarea>
           <div class="row" style="margin-top:8px;">
             <button id="save-corpus" type="button" class="emerald">Save Notes</button>
@@ -217,11 +215,10 @@
         </div>
       </section>
 
-      <!-- TAB 4: SPACED REPETITION FLASHCARDS -->
       <section id="tab-cards" class="panel">
         <div class="card">
           <div class="row">
-            <input id="cq" class="field" style="flex:1;min-width:150px;" placeholder="Question (e.g. Define GDP)" />
+            <input id="cq" class="field" style="flex:1;min-width:150px;" placeholder="Question" />
             <input id="ca" class="field" style="flex:1;min-width:150px;" placeholder="Answer" />
             <button id="add-card" type="button" class="primary">Add Card</button>
           </div>
@@ -229,101 +226,84 @@
         <div id="cards-list"></div>
       </section>
 
-      <!-- TAB 5: PRICING, PAYMENT & UNIT ECONOMICS -->
       <section id="tab-pricing" class="panel">
         <div class="grid-3">
           <div class="price-card">
             <div>
               <strong>Starter Free</strong>
               <div class="price-tag">₹0 <small style="font-size:12px;color:var(--muted);">/ forever</small></div>
-              <p class="muted">• Live online student Q&amp;A lookup<br>• Math &amp; equation solver<br>• Up to 25 SM-2 flashcards<br>• Local IndexedDB storage</p>
+              <p class="muted">• Smart Router (Web/Notes/Math)<br>• Up to 25 SM-2 flashcards<br>• Local IndexedDB storage</p>
             </div>
             <button type="button" data-plan="free">Current Base Tier</button>
           </div>
-
           <div class="price-card featured">
             <div>
               <strong>MARAK Pro Monthly</strong>
               <div class="price-tag">₹100 <small style="font-size:12px;color:var(--muted);">/ month</small></div>
-              <p class="muted">• Unlimited study threads &amp; flashcards<br>• File, camera &amp; voice note indexing<br>• On-device Neural Brain priority<br>• Full JSON cloud-portable backups</p>
+              <p class="muted">• Unlimited threads &amp; flashcards<br>• File, camera &amp; voice indexing<br>• Full JSON backups</p>
             </div>
             <button type="button" class="primary" data-plan="monthly" data-amount="100">Upgrade Monthly (₹100)</button>
           </div>
-
           <div class="price-card">
             <div>
-              <strong>MARAK Pro Annual (Save 2 Months)</strong>
+              <strong>MARAK Pro Annual</strong>
               <div class="price-tag">₹1,200 <small style="font-size:12px;color:var(--muted);">/ year</small></div>
-              <p class="muted">• Full academic year access<br>• All Pro features unlocked<br>• Exam revision &amp; Q&amp;A generator<br>• Priority founder support</p>
+              <p class="muted">• Full academic year access<br>• All Pro features unlocked<br>• Saves 2 months</p>
             </div>
             <button type="button" class="emerald" data-plan="annual" data-amount="1200">Upgrade Annual (₹1,200)</button>
           </div>
         </div>
 
         <div class="card" id="checkout-box">
-          <strong>Direct UPI / Payment Activation</strong>
-          <p class="muted" id="checkout-desc">Select Monthly (₹100) or Annual (₹1,200) above, complete UPI payment, and enter your 12-digit UTR / Transaction ID to activate MARAK Pro.</p>
+          <strong>Direct UPI Activation (Manual UTR Preview)</strong>
+          <p class="muted">Pay via UPI, then enter your UTR/reference ID below to unlock Pro preview on this device.</p>
           <div class="grid-2" style="margin-top:8px;">
-            <div>
-              <label class="muted">Merchant / Founder UPI ID</label>
-              <input id="upi-id" class="field" value="tengringmarak@okaxis" />
-            </div>
-            <div>
-              <label class="muted">Selected Amount (₹)</label>
-              <input id="pay-amount" type="number" class="field" value="100" />
-            </div>
-            <div>
-              <label class="muted">Student Name</label>
-              <input id="pay-name" class="field" placeholder="Enter your name" />
-            </div>
-            <div>
-              <label class="muted">UPI Transaction / UTR Reference</label>
-              <input id="pay-utr" class="field" placeholder="e.g. 436512890123" />
-            </div>
+            <div><label class="muted">UPI ID</label><input id="upi-id" class="field" value="tengringmarak@okaxis" /></div>
+            <div><label class="muted">Amount (₹)</label><input id="pay-amount" type="number" class="field" value="100" /></div>
+            <div><label class="muted">Student Name</label><input id="pay-name" class="field" placeholder="Your name" /></div>
+            <div><label class="muted">UTR / Reference ID</label><input id="pay-utr" class="field" placeholder="Min 8 chars" /></div>
           </div>
           <div class="row" style="margin-top:10px;">
             <a id="upi-deep-link" href="upi://pay?pa=tengringmarak@okaxis&pn=Tengring%20N%20Marak&am=100&cu=INR" style="text-decoration:none;">
-              <button type="button" class="primary">Open UPI App to Pay</button>
+              <button type="button" class="primary">Open UPI App</button>
             </a>
-            <button id="activate-pro-btn" type="button" class="emerald">Verify UTR &amp; Unlock Pro</button>
+            <button id="activate-pro-btn" type="button" class="emerald">Verify &amp; Unlock Pro</button>
             <button id="deactivate-pro-btn" type="button" class="amber">Reset to Free</button>
           </div>
           <div id="pay-status" class="muted" style="margin-top:8px;"></div>
         </div>
 
         <div class="card">
-          <strong>Founder Revenue &amp; Margin Calculator</strong>
+          <strong>Unit Economics Simulator</strong>
           <div class="grid-2" style="margin-top:8px;">
-            <div><label class="muted">Monthly Subscribers</label><input id="ec-sub-m" type="number" class="field" value="100" /></div>
-            <div><label class="muted">Annual Subscribers</label><input id="ec-sub-y" type="number" class="field" value="35" /></div>
-            <div><label class="muted">Hosting / Server Cost (₹/mo)</label><input id="ec-cost" type="number" class="field" value="0" /></div>
+            <div><label class="muted">Monthly Subs</label><input id="ec-sub-m" type="number" class="field" value="100" /></div>
+            <div><label class="muted">Annual Subs</label><input id="ec-sub-y" type="number" class="field" value="35" /></div>
+            <div><label class="muted">Monthly Cost (₹)</label><input id="ec-cost" type="number" class="field" value="0" /></div>
           </div>
           <div class="grid-2" style="margin-top:10px;">
-            <div class="stat"><div class="muted">Monthly Revenue (MRR)</div><div id="out-mrr" class="val">₹13,500</div></div>
-            <div class="stat"><div class="muted">Yearly Run-Rate (ARR)</div><div id="out-arr" class="val">₹1,62,000</div></div>
+            <div class="stat"><div class="muted">MRR</div><div id="out-mrr" class="val">₹13,500</div></div>
+            <div class="stat"><div class="muted">ARR</div><div id="out-arr" class="val">₹1,62,000</div></div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 6: BACKUP -->
       <section id="tab-backup" class="panel">
         <div class="card">
-          <strong>Backup &amp; Restore Student Data</strong>
-          <p class="muted">Your chats, flashcards, notes, and Pro receipt are saved in IndexedDB and localStorage. Export a JSON file anytime so clearing browser data never deletes your progress.</p>
+          <strong>Backup &amp; Restore</strong>
+          <p class="muted">Export JSON before clearing browser site data.</p>
           <div class="row" style="margin-top:8px;">
-            <button id="exp-json" type="button" class="primary">Export JSON Backup</button>
-            <button id="imp-btn" type="button" class="emerald">Import JSON Backup</button>
+            <button id="exp-json" type="button" class="primary">Export JSON</button>
+            <button id="imp-btn" type="button" class="emerald">Import JSON</button>
             <input id="imp-file" type="file" accept=".json,application/json" hidden />
           </div>
         </div>
       </section>
     </main>
 
-    <!-- PLUS ATTACHMENT DRAWER -->
     <div id="attach-menu" class="attach-menu">
-      <button type="button" id="pick-image">🖼️ Upload Image</button>
-      <button type="button" id="pick-camera">📷 Open Camera</button>
-      <button type="button" id="pick-file">📄 Upload Study File</button>
+      <button type="button" id="pick-image">🖼️ Image</button>
+      <button type="button" id="pick-camera">📷 Camera</button>
+      <button type="button" id="pick-file">📄 Study File</button>
       <input id="input-image" type="file" accept="image/*" hidden />
       <input id="input-camera" type="file" accept="image/*" capture="environment" hidden />
       <input id="input-doc" type="file" accept=".txt,.md,.csv,.json,.js,.html,.py,*/*" hidden />
@@ -332,18 +312,18 @@
     <div class="composer-wrap">
       <div id="pending-attachment" style="margin-bottom:6px;"></div>
       <div class="composer">
-        <button id="plus-btn" type="button" class="icon-btn" title="Attach image, camera, or file">+</button>
-        <input id="prompt" type="text" placeholder="Ask any study question, math, or topic..." />
+        <button id="plus-btn" type="button" class="icon-btn" title="Attach">+</button>
+        <input id="prompt" type="text" placeholder="Ask a question, math problem, or topic..." />
         <button id="mic-btn" type="button" class="icon-btn" title="Voice input">🎤</button>
         <button id="send" type="button" class="primary">Send</button>
       </div>
     </div>
   </div>
 
-  <script type="module">
+  <script>
     const FOUNDER = "Tengring N Marak";
-    const DB_NAME = "marak_os_v11", STORE = "student_state", DAY = 86400000;
-    const TRANSFORMERS_CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0"; //
+    const DB_NAME = "marak_os_v12", STORE = "student_state", DAY = 86400000;
+    const TRANSFORMERS_CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.3";
 
     const DEFAULT_STATE = {
       pro: false,
@@ -351,76 +331,66 @@
       replyLang: "auto",
       activeThreadId: "t1",
       corpus: [
-        "Photosynthesis is the process by which green plants use sunlight, water, and carbon dioxide to produce glucose and oxygen.",
-        "Inflation is a sustained increase in the general price level of goods and services in an economy over time.",
-        "Democracy is a system of government in which power is vested in the people and exercised directly or through elected representatives.",
-        "Study in 60-minute focused blocks followed by a 15-minute break for stronger memory retention.",
-        "Spaced repetition schedules reviews right before the forgetting curve drops."
+        "Photosynthesis converts light energy, water, and carbon dioxide into glucose and oxygen in chloroplasts.",
+        "Inflation is a sustained rise in the general price level of goods and services over time.",
+        "Study in 60-minute focused blocks followed by 15-minute breaks to protect attention."
       ].join("\n"),
       threads: [{
         id: "t1",
         title: "Study Chat 1",
         messages: [{
           role: "b",
-          engine: "MARAK Student Brain",
-          lang: "English",
-          text: "Welcome to MARAK! Ask me any school or college question (Science, Arts, Economics, History, Math, English), attach images/files with +, speak with 🎤, or activate the On-Device Neural Brain for full essay & tutor responses."
+          source: "System",
+          text: "MARAK v12 ready. Ask general questions (uses Wikipedia when online), solve math, search your Study Notes, attach files/photos with +, or boot the optional Neural Brain tab."
         }]
       }],
-      cards: [
-        { q: "What is photosynthesis?", a: "The process by which plants convert sunlight, CO2, and water into glucose and oxygen.", ease: 2.5, interval: 1, reps: 0, dueAt: 0 }
-      ],
+      cards: [{ q: "What is photosynthesis?", a: "Converts light, water, and CO2 into glucose and oxygen.", ease: 2.5, interval: 1, reps: 0, dueAt: 0 }],
       econ: { subM: 100, subY: 35, cost: 0 }
     };
 
-    let state = structuredClone(DEFAULT_STATE);
+    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
     let neuralPipe = null;
     let activeNeuralLabel = "";
-    let pendingAttachment = null; // { type: 'image'|'file', name, dataUrl?, text? }
+    let pendingAttachment = null;
 
-    // --- IndexedDB + LocalStorage Persistence ---
+    // Storage with surfaced errors
     function openDB() {
       return new Promise((res, rej) => {
         const r = indexedDB.open(DB_NAME, 1);
         r.onupgradeneeded = () => r.result.createObjectStore(STORE);
         r.onsuccess = () => res(r.result);
-        r.onerror = () => rej(r.error);
+        r.onerror = () => rej(r.error || new Error("IndexedDB open failed"));
       });
     }
     async function saveState() {
+      try { localStorage.setItem("marak_v12_backup", JSON.stringify(state)); } catch {}
       try {
         if (navigator.storage?.persist) await navigator.storage.persist();
         const db = await openDB();
-        const tx = db.transaction(STORE, "readwrite");
-        tx.objectStore(STORE).put(state, "v11");
+        await new Promise((res, rej) => {
+          const tx = db.transaction(STORE, "readwrite");
+          tx.objectStore(STORE).put(state, "v12");
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
+        });
       } catch {}
-      try { localStorage.setItem("marak_v11_backup", JSON.stringify(state)); } catch {}
     }
     async function loadState() {
       try {
         const db = await openDB();
-        const val = await new Promise(res => {
+        const val = await new Promise((res, rej) => {
           const tx = db.transaction(STORE, "readonly");
-          const req = tx.objectStore(STORE).get("v11");
+          const req = tx.objectStore(STORE).get("v12");
           req.onsuccess = () => res(req.result || null);
-          req.onerror = () => res(null);
+          req.onerror = () => rej(req.error);
         });
         if (val) return val;
       } catch {}
-      try { return JSON.parse(localStorage.getItem("marak_v11_backup") || "null"); } catch { return null; }
+      try { return JSON.parse(localStorage.getItem("marak_v12_backup") || "null"); } catch { return null; }
     }
 
-    // --- Language Detection & Unicode BM25 Retrieval ---
-    function detectLanguage(text) {
-      if (/[\u0900-\u097F]/.test(text)) return "Hindi";
-      if (/[\u3040-\u30FF\u4E00-\u9FAF]/.test(text)) return "Japanese";
-      if (/[\uAC00-\uD7AF]/.test(text)) return "Korean";
-      if (/[\u0600-\u06FF]/.test(text)) return "Arabic";
-      if (/\b(a·chik|nam·a|bi·a|kamko|gisik)\b/i.test(text)) return "Garo";
-      if (/\b(hola|gracias|por favor|cómo)\b/i.test(text)) return "Spanish";
-      return "English";
-    }
-    const STOP = new Set(["what","is","are","the","of","and","in","to","a","an","for","how","why","who","explain","define","tell","me","about","can","you","do"]);
+    // Strict BM25 Notes Search (ignores generic question words)
+    const STOP = new Set(["what","is","are","the","of","and","in","to","a","an","for","how","why","who","explain","define","tell","me","about","can","you","do","your","my","things","make","give"]);
     const tok = s => (String(s).toLowerCase().match(/[\p{L}\p{N}·]{2,}/gu) || []).filter(w => !STOP.has(w));
     function searchNotes(query, corpus, topK = 3) {
       const docs = corpus.split(/(?<=[.!?।])\s+|\n+/).map(s => s.trim()).filter(Boolean);
@@ -431,151 +401,168 @@
       const df = new Map();
       dT.forEach(ts => new Set(ts).forEach(t => df.set(t, (df.get(t) || 0) + 1)));
       return docs.map((text, i) => {
-        const ts = dT[i]; let score = 0;
+        const ts = dT[i];
+        const overlap = qT.filter(t => ts.includes(t)).length;
+        if (!overlap) return { text, score: 0, overlap: 0 };
+        let score = 0;
         qT.forEach(t => {
           const tf = ts.filter(x => x === t).length;
           if (!tf) return;
           const idf = Math.log(1 + (docs.length - (df.get(t) || 0) + 0.5) / ((df.get(t) || 0) + 0.5));
           score += idf * ((tf * 2.5) / (tf + 1.5 * (0.25 + 0.75 * (ts.length / avg))));
         });
-        return { text, score };
-      }).filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, topK);
+        return { text, score, overlap };
+      }).filter(x => x.overlap > 0 && x.score > 0).sort((a, b) => b.score - a.score).slice(0, topK);
     }
 
-    // --- Math & Linear Equation Solver ---
     function solveMath(prompt) {
       const clean = prompt.replace(/solve|calculate|what is|find|value of|\?/gi, "").trim();
-      // Linear equation like 2x + 10 = 26
-      const eqMatch = clean.match(/^([+-]?\d*\.?\d*)x\s*([+-]\s*\d+\.?\d*)?\s*=\s*([+-]?\d+\.?\d*)$/i);
-      if (eqMatch) {
-        const aStr = eqMatch[1];
-        const a = aStr === "" || aStr === "+" ? 1 : aStr === "-" ? -1 : parseFloat(aStr);
-        const b = eqMatch[2] ? parseFloat(eqMatch[2].replace(/\s+/g, "")) : 0;
-        const c = parseFloat(eqMatch[3]);
-        if (a !== 0 && Number.isFinite(a) && Number.isFinite(b) && Number.isFinite(c)) {
-          const x = (c - b) / a;
-          return `Step-by-step solution:\n1. ${clean}\n2. ${a}x = ${c} - (${b}) = ${c - b}\n3. x = ${(c - b)} / ${a} = ${x}`;
+      const eq = clean.match(/^([+-]?\d*\.?\d*)x\s*([+-]\s*\d+\.?\d*)?\s*=\s*([+-]?\d+\.?\d*)$/i);
+      if (eq) {
+        const a = eq[1] === "" || eq[1] === "+" ? 1 : eq[1] === "-" ? -1 : parseFloat(eq[1]);
+        const b = eq[2] ? parseFloat(eq[2].replace(/\s+/g, "")) : 0;
+        const c = parseFloat(eq[3]);
+        if (a !== 0 && [a, b, c].every(Number.isFinite)) {
+          return `1. ${clean}\n2. ${a}x = ${c - b}\n3. x = ${(c - b) / a}`;
         }
       }
-      // Arithmetic expression
       if (/^[0-9+\-*/().%\s^]+$/.test(clean) && /[0-9]/.test(clean) && /[+\-*/%^]/.test(clean)) {
         try {
           const val = Function(`"use strict"; return (${clean.replace(/\^/g, "**")});`)();
-          if (Number.isFinite(val)) return `Answer: ${clean} = ${val}`;
+          if (Number.isFinite(val)) return `${clean} = ${val}`;
         } catch {}
       }
       return null;
     }
 
-    // --- Live Online Student Encyclopedia (Wikipedia REST + Search API with CORS) ---
-    async function fetchOnlineAnswer(prompt) {
-      if (!navigator.onLine) return null;
+    async function fetchWithTimeout(url, ms = 6000) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), ms);
+      try {
+        return await fetch(url, { signal: ctrl.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function fetchWikipediaAnswer(prompt) {
+      if (!navigator.onLine) return { text: null, reason: "Offline (no network detected)" };
       const topic = prompt
-        .replace(/^(what is|what are|who is|who was|explain|define|tell me about|meaning of|history of|write a note on)\s+/i, "")
-        .replace(/\b(in economics|in science|in history|in political science|in biology|in physics|in chemistry)\b/gi, "")
+        .replace(/^(what is|what are|who is|who was|explain|define|tell me about|meaning of|history of)\s+/i, "")
         .replace(/[?!.]+$/g, "")
         .trim();
-      if (!topic || topic.length < 2) return null;
+      if (!topic || topic.length < 2) return { text: null, reason: "Topic too short for lookup" };
 
-      // 1. Direct Wikipedia REST summary
       try {
-        const r1 = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`);
+        const r1 = await fetchWithTimeout(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`);
         if (r1.ok) {
           const d1 = await r1.json();
           if (d1?.extract && d1.type !== "disambiguation") {
-            return `${d1.title}:\n${d1.extract}`;
+            return { text: `${d1.title}: ${d1.extract}`, reason: "Wikipedia summary" };
           }
         }
-      } catch {}
-
-      // 2. Wikipedia OpenSearch fallback for natural student phrasing
-      try {
-        const r2 = await fetch(`https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(topic)}&limit=1&namespace=0&format=json&origin=*`);
+        const r2 = await fetchWithTimeout(`https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(topic)}&limit=1&namespace=0&format=json&origin=*`);
         if (r2.ok) {
           const [, titles] = await r2.json();
           if (titles?.[0]) {
-            const r3 = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(titles[0])}`);
+            const r3 = await fetchWithTimeout(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(titles[0])}`);
             if (r3.ok) {
               const d3 = await r3.json();
-              if (d3?.extract) return `${d3.title}:\n${d3.extract}`;
+              if (d3?.extract) return { text: `${d3.title}: ${d3.extract}`, reason: "Wikipedia search match" };
             }
           }
         }
-      } catch {}
-
-      return null;
+        return { text: null, reason: `No Wikipedia entry for "${topic}"` };
+      } catch (err) {
+        return { text: null, reason: `Fetch error: ${err?.name === "AbortError" ? "timeout" : (err?.message || "blocked")}` };
+      }
     }
 
-    // --- Student Brain Router ---
-    async function instantBrainReply(prompt, attachment) {
+    async function routeQuestion(prompt, attachment) {
       const q = prompt.trim();
 
       if (attachment?.type === "file" && attachment.text) {
-        const summaryLines = attachment.text.split(/\n+/).map(s => s.trim()).filter(Boolean).slice(0, 4).join("\n• ");
-        return `I read "${attachment.name}" and added it to your Study Notes:\n• ${summaryLines || "File saved."}\n\nAsk me any question about this file or tap Auto-Create Flashcards in Study Notes.`;
+        const lines = attachment.text.split(/\n+/).map(s => s.trim()).filter(Boolean).slice(0, 4);
+        return {
+          text: `Saved "${attachment.name}" to Study Notes.\n• ${lines.join("\n• ") || "Empty text file."}`,
+          source: "File Import",
+          warn: false
+        };
       }
 
-      if (/who (created|made|built|founded|owns) you|founder|creator|owner/i.test(q)) {
-        return `MARAK was created and founded by ${FOUNDER} as an independent student and venture AI workspace.`;
-      }
-      if (/what (are the things )?can you do|features|help me|who are you/i.test(q)) {
-        return [
-          "I am MARAK, your study and venture AI assistant. Here is how I can help:",
-          "• Answer any school or college question (Science, Arts, Economics, Political Science, History, English) using live online knowledge and your Study Notes.",
-          "• Solve math equations & arithmetic step-by-step.",
-          "• Read uploaded study files, capture camera/image notes (+ button), and take voice questions (🎤).",
-          "• Generate numbered Q&A, 1-hour study plans, and SM-2 spaced-repetition flashcards.",
-          "• Run full generative tutoring offline once you download the Neural Brain tab."
-        ].join("\n");
-      }
-      if (/price|pricing|plan|cost|subscription|pro/i.test(q)) {
-        return "MARAK offers Starter Free (₹0), MARAK Pro Monthly (₹100/month), and MARAK Pro Annual (₹1,200/year). Open the 'Pricing & Pay' tab to upgrade via UPI.";
+      if (/\b(founder|creator|who (made|built|created|owns) you)\b/i.test(q)) {
+        return { text: `MARAK was founded and built by ${FOUNDER}.`, source: "Identity", warn: false };
       }
 
-      const mathAns = solveMath(q);
-      if (mathAns) return mathAns;
+      if (/\b(what can you do|capabilities|features|help)\b/i.test(q)) {
+        return {
+          text: "1. Live Wikipedia lookup for general topics (when online)\n2. Math & linear equation solver\n3. Strict BM25 search over your Study Notes\n4. SM-2 flashcards, + attachments/camera/files, mic input, and JSON backup\n5. Optional on-device Neural Brain tab for freeform text",
+          source: "Capabilities",
+          warn: false
+        };
+      }
+
+      const math = solveMath(q);
+      if (math) return { text: math, source: "Math Solver", warn: false };
 
       const noteHits = searchNotes(q, state.corpus, 3);
-      if (/q\s*&\s*a|quiz|question|numbered/i.test(q)) {
-        const pool = noteHits.length ? noteHits.map(h => h.text) : state.corpus.split(/\n+/).filter(Boolean).slice(0, 3);
-        return pool.length
-          ? pool.map((line, i) => `${i + 1}. Q: Explain "${line.slice(0, 44)}..."\n   A: ${line}`).join("\n\n")
-          : "Add notes in Study Notes first so I can generate Q&A.";
-      }
-      if (/study plan|timetable|schedule/i.test(q)) {
-        return `1-Hour Study Plan:\n1. 00:00–00:25 — Read and understand: ${noteHits[0]?.text || "your main chapter topic"}\n2. 00:25–00:45 — Close notes and write 3 key points from memory\n3. 00:45–01:00 — Practice due SM-2 flashcards, then take a 15-minute break.`;
+
+      if (/\b(q\s*&\s*a|quiz|numbered)\b/i.test(q)) {
+        const pool = (noteHits.length ? noteHits.map(h => h.text) : state.corpus.split(/\n+/).filter(Boolean).slice(0, 3));
+        return {
+          text: pool.length
+            ? pool.map((line, i) => `${i + 1}. Q: ${line.slice(0, 48)}...\n   A: ${line}`).join("\n\n")
+            : "Add notes in Study Notes first.",
+          source: noteHits.length ? "Notes Q&A" : "Corpus Fallback",
+          warn: false
+        };
       }
 
-      // Check saved Study Notes first if strong match
-      if (noteHits.length && noteHits[0].score >= 1.2) {
-        return `From your Study Notes:\n${noteHits.map(h => h.text).join(" ")}`;
+      // General questions go to Wikipedia first so notes don't hijack unrelated prompts
+      const isDirectQuestion = /^(what|who|where|when|why|how|define|explain)\b/i.test(q);
+      if (isDirectQuestion) {
+        const wiki = await fetchWikipediaAnswer(q);
+        if (wiki.text) return { text: wiki.text, source: wiki.source || "Wikipedia", warn: false };
+        if (noteHits.length) return { text: noteHits.map(h => h.text).join(" "), source: "Study Notes", warn: false };
+        return {
+          text: `No direct answer found for "${q}" (${wiki.reason}). Try a shorter topic name, add notes in Study Notes, or boot the Neural Brain tab.`,
+          source: "Router Miss",
+          warn: true
+        };
       }
-
-      // Live online student encyclopedia lookup
-      const online = await fetchOnlineAnswer(q);
-      if (online) return online;
 
       if (noteHits.length) {
-        return `From your Study Notes:\n${noteHits.map(h => h.text).join(" ")}`;
+        return { text: noteHits.map(h => h.text).join(" "), source: "Study Notes", warn: false };
       }
+
+      const wiki = await fetchWikipediaAnswer(q);
+      if (wiki.text) return { text: wiki.text, source: "Wikipedia", warn: false };
 
       if (attachment?.type === "image") {
-        return `Image "${attachment.name}" attached. Tip: paste or type the question from the image, or activate the Neural Brain tab for deeper study explanations.`;
+        return {
+          text: `Attached "${attachment.name}". Browser vision/OCR is not enabled yet, so type the text from the image to solve or look it up.`,
+          source: "Image Attachment",
+          warn: true
+        };
       }
 
-      return `I couldn't find an exact entry for "${q}". Try phrasing it like "What is [topic]?" while online, paste your chapter into Study Notes, or download the Neural Brain for full open-ended answers.`;
+      return {
+        text: `No match for "${q}" (${wiki.reason}). Add relevant notes in Study Notes or activate Neural Brain.`,
+        source: "Router Miss",
+        warn: true
+      };
     }
 
-    // --- Optional On-Device Multilingual Neural LLM ---
     async function bootNeural() {
       const modelId = document.getElementById("neural-model").value;
       const status = document.getElementById("neural-status");
       const bar = document.getElementById("neural-bar");
       const badge = document.getElementById("engine-badge");
-      status.textContent = `Downloading & caching ${modelId}...`;
+      status.textContent = `Loading ${modelId}...`;
       bar.style.width = "10%";
       try {
-        const { pipeline, env } = await import(TRANSFORMERS_CDN);
+        const mod = await import(TRANSFORMERS_CDN);
+        const { pipeline, env } = mod;
         env.allowLocalModels = false;
         const device = navigator.gpu ? "webgpu" : "wasm";
         neuralPipe = await pipeline("text-generation", modelId, {
@@ -584,39 +571,37 @@
         });
         activeNeuralLabel = `${modelId.split("/")[1]} · ${device.toUpperCase()}`;
         bar.style.width = "100%";
-        status.textContent = `Active: ${activeNeuralLabel} (cached offline in browser).`;
+        status.textContent = `Active: ${activeNeuralLabel}`;
         badge.textContent = `Neural · ${device.toUpperCase()}`;
         badge.classList.add("neural");
       } catch (err) {
         neuralPipe = null; activeNeuralLabel = "";
-        status.textContent = `Neural load failed (${err?.message || "device memory/network limit"}). Instant Online + Notes Brain active.`;
-        badge.textContent = "Smart Brain · Ready";
+        status.textContent = `Neural error: ${err?.message || "Failed to load model"} (Smart Router stays active).`;
+        badge.textContent = "Router · Ready";
         badge.classList.remove("neural");
       }
     }
 
     async function generateReply(prompt, thread, attachment) {
-      const lang = state.replyLang === "auto" ? detectLanguage(prompt) : state.replyLang;
-      if (!neuralPipe) {
-        const text = await instantBrainReply(prompt, attachment);
-        return { text, engine: "MARAK Student Brain", lang, neural: false };
-      }
+      if (!neuralPipe) return routeQuestion(prompt, attachment);
       const notesCtx = searchNotes(prompt, state.corpus, 2).map(h => h.text).join(" ");
       const hist = thread.messages.slice(-4).map(m => ({ role: m.role === "u" ? "user" : "assistant", content: m.text }));
       try {
         const out = await neuralPipe([
-          { role: "system", content: `You are MARAK, a helpful, accurate student tutor created by ${FOUNDER}. Explain clearly in ${lang}. Study notes context: ${notesCtx}` },
+          { role: "system", content: `You are MARAK, a concise student tutor created by ${FOUNDER}. Notes: ${notesCtx}` },
           ...hist,
           { role: "user", content: prompt }
-        ], { max_new_tokens: 220, temperature: 0.6, do_sample: true });
+        ], { max_new_tokens: 200, temperature: 0.6, do_sample: true });
         const text = out?.[0]?.generated_text?.at(-1)?.content?.trim();
-        if (text) return { text, engine: activeNeuralLabel, lang, neural: true };
-      } catch {}
-      const fallback = await instantBrainReply(prompt, attachment);
-      return { text: fallback, engine: "MARAK Student Brain", lang, neural: false };
+        if (text) return { text, source: activeNeuralLabel, neural: true, warn: false };
+      } catch (err) {
+        const fb = await routeQuestion(prompt, attachment);
+        return { ...fb, source: `Router (Neural err: ${err?.message || "failed"})`, warn: true };
+      }
+      return routeQuestion(prompt, attachment);
     }
 
-    // --- UI Rendering ---
+    // UI
     const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const activeThread = () => state.threads.find(t => t.id === state.activeThreadId) || state.threads[0];
 
@@ -624,18 +609,15 @@
       const pill = document.getElementById("tier-pill");
       const status = document.getElementById("pay-status");
       if (state.pro) {
-        pill.textContent = "MARAK Pro ✓";
-        pill.classList.add("pro");
+        pill.textContent = "MARAK Pro ✓"; pill.classList.add("pro");
         status.textContent = state.proReceipt
-          ? `Active Receipt: ${state.proReceipt.plan.toUpperCase()} (₹${state.proReceipt.amount}) · UTR: ${state.proReceipt.utr} · Student: ${state.proReceipt.name}`
-          : "MARAK Pro is active.";
+          ? `Active: ${state.proReceipt.plan} (₹${state.proReceipt.amount}) · UTR ${state.proReceipt.utr}`
+          : "Pro active.";
       } else {
-        pill.textContent = "Free Plan";
-        pill.classList.remove("pro");
-        status.textContent = "Current Status: Free Plan (25 card limit).";
+        pill.textContent = "Free Plan"; pill.classList.remove("pro");
+        status.textContent = "Free Plan (25 card limit).";
       }
     }
-
     function renderThreads() {
       const bar = document.getElementById("thread-bar");
       bar.innerHTML = state.threads.map(t =>
@@ -646,28 +628,23 @@
       }));
       document.getElementById("new-thread").addEventListener("click", async () => {
         const id = "t" + Date.now();
-        state.threads.push({
-          id,
-          title: `Study Chat ${state.threads.length + 1}`,
-          messages: [{ role: "b", engine: "MARAK Student Brain", lang: "English", text: "New study session started. What subject are we working on?" }]
-        });
+        state.threads.push({ id, title: `Study Chat ${state.threads.length + 1}`, messages: [{ role: "b", source: "System", text: "New thread ready." }] });
         state.activeThreadId = id; await saveState(); renderThreads(); renderChat();
       });
     }
-
     function renderChat() {
       const t = activeThread(), el = document.getElementById("chat");
       el.innerHTML = t.messages.map(m => {
         if (m.role === "u") {
-          const imgHtml = m.image ? `<img src="${m.image}" alt="Uploaded" />` : "";
-          const fileTag = m.fileName ? `<div class="muted" style="margin-bottom:4px;">📄 ${esc(m.fileName)}</div>` : "";
-          return `<div class="msg-u">${imgHtml}${fileTag}${esc(m.text)}</div>`;
+          const img = m.image ? `<img src="${m.image}" alt="Uploaded" />` : "";
+          const fn = m.fileName ? `<div class="muted" style="margin-bottom:4px;">📄 ${esc(m.fileName)}</div>` : "";
+          return `<div class="msg-u">${img}${fn}${esc(m.text)}</div>`;
         }
-        return `<div class="msg-b ${m.neural ? "neural" : ""}">${esc(m.text)}<span class="meta">${esc(m.engine || "MARAK Student Brain")} · ${esc(m.lang || "Auto")}</span></div>`;
+        const cls = m.neural ? "neural" : (m.warn ? "warn" : "");
+        return `<div class="msg-b ${cls}">${esc(m.text)}<span class="meta">Source: ${esc(m.source || "Router")}</span></div>`;
       }).join("");
       el.scrollTop = el.scrollHeight;
     }
-
     function renderCards() {
       const now = Date.now(), el = document.getElementById("cards-list");
       el.innerHTML = state.cards.map((c, i) => `
@@ -686,25 +663,21 @@
         c.dueAt = Date.now() + c.interval * DAY; await saveState(); renderCards();
       }));
     }
-
     function renderPendingAttachment() {
       const box = document.getElementById("pending-attachment");
       if (!pendingAttachment) { box.innerHTML = ""; return; }
       const icon = pendingAttachment.type === "image" ? "🖼️" : "📄";
       box.innerHTML = `<span class="attach-chip">${icon} ${esc(pendingAttachment.name)} <button type="button" id="clear-att" style="padding:1px 6px;font-size:10px;">✕</button></span>`;
-      document.getElementById("clear-att").addEventListener("click", () => {
-        pendingAttachment = null; renderPendingAttachment();
-      });
+      document.getElementById("clear-att").addEventListener("click", () => { pendingAttachment = null; renderPendingAttachment(); });
     }
-
     function updateEcon() {
       const subM = +document.getElementById("ec-sub-m").value || 0;
       const subY = +document.getElementById("ec-sub-y").value || 0;
       const cost = +document.getElementById("ec-cost").value || 0;
       state.econ = { subM, subY, cost };
-      const mrr = subM * 100 + Math.round((subY * 1200) / 12) - cost;
-      document.getElementById("out-mrr").textContent = `₹${Math.max(0, mrr).toLocaleString("en-IN")}`;
-      document.getElementById("out-arr").textContent = `₹${Math.max(0, mrr * 12).toLocaleString("en-IN")}`;
+      const mrr = Math.max(0, subM * 100 + Math.round((subY * 1200) / 12) - cost);
+      document.getElementById("out-mrr").textContent = `₹${mrr.toLocaleString("en-IN")}`;
+      document.getElementById("out-arr").textContent = `₹${(mrr * 12).toLocaleString("en-IN")}`;
       saveState();
     }
 
@@ -712,190 +685,119 @@
       const inp = document.getElementById("prompt");
       const raw = (preset ?? inp.value).trim();
       if (!raw && !pendingAttachment) return;
-      const text = raw || (pendingAttachment.type === "image" ? "Analyze attached image" : `Summarize ${pendingAttachment.name}`);
+      const text = raw || (pendingAttachment.type === "image" ? "Attached image" : `Imported ${pendingAttachment.name}`);
       inp.value = "";
-
-      const att = pendingAttachment;
-      pendingAttachment = null;
-      renderPendingAttachment();
-
+      const att = pendingAttachment; pendingAttachment = null; renderPendingAttachment();
       const t = activeThread();
-      t.messages.push({
-        role: "u",
-        text,
-        image: att?.type === "image" ? att.dataUrl : undefined,
-        fileName: att?.type === "file" ? att.name : undefined
-      });
+      t.messages.push({ role: "u", text, image: att?.type === "image" ? att.dataUrl : undefined, fileName: att?.type === "file" ? att.name : undefined });
       renderChat();
-
       const res = await generateReply(text, t, att);
-      t.messages.push({ role: "b", text: res.text, engine: res.engine, lang: res.lang, neural: res.neural });
+      t.messages.push({ role: "b", text: res.text, source: res.source, neural: !!res.neural, warn: !!res.warn });
       t.messages = t.messages.slice(-80);
-      await saveState();
-      renderChat();
+      await saveState(); renderChat();
     }
 
-    // --- Boot & Event Wiring ---
-    const saved = await loadState();
-    if (saved && typeof saved === "object") state = { ...DEFAULT_STATE, ...saved };
-    document.getElementById("corpus").value = state.corpus;
-    document.getElementById("reply-lang").value = state.replyLang || "auto";
-    document.getElementById("ec-sub-m").value = state.econ.subM;
-    document.getElementById("ec-sub-y").value = state.econ.subY;
-    document.getElementById("ec-cost").value = state.econ.cost;
-
-    renderTierUI(); renderThreads(); renderChat(); renderCards(); updateEcon();
+    (async function boot() {
+      const saved = await loadState();
+      if (saved && typeof saved === "object") state = { ...DEFAULT_STATE, ...saved };
+      document.getElementById("corpus").value = state.corpus;
+      document.getElementById("reply-lang").value = state.replyLang || "auto";
+      document.getElementById("ec-sub-m").value = state.econ.subM;
+      document.getElementById("ec-sub-y").value = state.econ.subY;
+      document.getElementById("ec-cost").value = state.econ.cost;
+      renderTierUI(); renderThreads(); renderChat(); renderCards(); updateEcon();
+    })();
 
     document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
       document.querySelectorAll("[data-tab],.panel").forEach(x => x.classList.remove("active"));
       b.classList.add("active"); document.getElementById("tab-" + b.dataset.tab).classList.add("active");
     }));
-
     document.getElementById("send").addEventListener("click", () => send());
     document.getElementById("prompt").addEventListener("keydown", e => { if (e.key === "Enter") send(); });
     document.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", () => send(b.dataset.q)));
 
-    // Plus Menu (Image, Camera, File)
     const attachMenu = document.getElementById("attach-menu");
     document.getElementById("plus-btn").addEventListener("click", () => attachMenu.classList.toggle("open"));
     document.getElementById("pick-image").addEventListener("click", () => document.getElementById("input-image").click());
     document.getElementById("pick-camera").addEventListener("click", () => document.getElementById("input-camera").click());
     document.getElementById("pick-file").addEventListener("click", () => document.getElementById("input-doc").click());
 
-    async function handleImageSelected(file) {
-      if (!file) return;
-      attachMenu.classList.remove("open");
-      const reader = new FileReader();
-      reader.onload = () => {
-        pendingAttachment = { type: "image", name: file.name || "Camera Photo", dataUrl: reader.result };
-        renderPendingAttachment();
-      };
-      reader.readAsDataURL(file);
+    function handleImage(file) {
+      if (!file) return; attachMenu.classList.remove("open");
+      const r = new FileReader();
+      r.onload = () => { pendingAttachment = { type: "image", name: file.name || "Photo", dataUrl: r.result }; renderPendingAttachment(); };
+      r.readAsDataURL(file);
     }
-    document.getElementById("input-image").addEventListener("change", e => { handleImageSelected(e.target.files?.[0]); e.target.value = ""; });
-    document.getElementById("input-camera").addEventListener("change", e => { handleImageSelected(e.target.files?.[0]); e.target.value = ""; });
-
+    document.getElementById("input-image").addEventListener("change", e => { handleImage(e.target.files?.[0]); e.target.value = ""; });
+    document.getElementById("input-camera").addEventListener("change", e => { handleImage(e.target.files?.[0]); e.target.value = ""; });
     document.getElementById("input-doc").addEventListener("change", async e => {
-      const f = e.target.files?.[0]; if (!f) return;
-      attachMenu.classList.remove("open");
-      try {
-        const txt = await f.text();
-        state.corpus = `${state.corpus}\n\n[${f.name}]\n${txt.slice(0, 6000)}`.trim();
-        document.getElementById("corpus").value = state.corpus;
-        await saveState();
-        pendingAttachment = { type: "file", name: f.name, text: txt.slice(0, 6000) };
-      } catch {
-        pendingAttachment = { type: "file", name: f.name, text: "" };
-      }
-      renderPendingAttachment();
-      e.target.value = "";
+      const f = e.target.files?.[0]; if (!f) return; attachMenu.classList.remove("open");
+      const txt = await f.text().catch(() => "");
+      if (txt) { state.corpus = `${state.corpus}\n\n[${f.name}]\n${txt.slice(0, 6000)}`.trim(); document.getElementById("corpus").value = state.corpus; await saveState(); }
+      pendingAttachment = { type: "file", name: f.name, text: txt.slice(0, 6000) }; renderPendingAttachment(); e.target.value = "";
     });
 
-    // Voice Microphone
     const micBtn = document.getElementById("mic-btn");
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRec) {
       const rec = new SpeechRec();
-      rec.interimResults = false;
       rec.onstart = () => micBtn.classList.add("recording");
       rec.onend = () => micBtn.classList.remove("recording");
-      rec.onresult = ev => {
-        const transcript = ev.results?.[0]?.[0]?.transcript || "";
-        if (transcript) {
-          document.getElementById("prompt").value = transcript;
-          send(transcript);
-        }
-      };
-      micBtn.addEventListener("click", () => {
-        try { rec.start(); } catch { rec.stop(); }
-      });
+      rec.onresult = ev => { const t = ev.results?.[0]?.[0]?.transcript || ""; if (t) { document.getElementById("prompt").value = t; send(t); } };
+      micBtn.addEventListener("click", () => { try { rec.start(); } catch { rec.stop(); } });
     } else {
       micBtn.addEventListener("click", () => alert("Voice recognition is not supported in this browser."));
     }
 
-    // Neural Brain Controls
     document.getElementById("load-neural").addEventListener("click", bootNeural);
     document.getElementById("unload-neural").addEventListener("click", () => {
       neuralPipe = null; activeNeuralLabel = "";
-      document.getElementById("neural-status").textContent = "Status: Instant Online + Notes Brain active.";
-      const badge = document.getElementById("engine-badge"); badge.textContent = "Smart Brain · Ready"; badge.classList.remove("neural");
+      document.getElementById("neural-status").textContent = "Status: Smart Router active.";
+      const badge = document.getElementById("engine-badge"); badge.textContent = "Router · Ready"; badge.classList.remove("neural");
     });
     document.getElementById("reply-lang").addEventListener("change", async e => { state.replyLang = e.target.value; await saveState(); });
 
-    // Study Notes & Flashcards
-    document.getElementById("save-corpus").addEventListener("click", async () => {
-      state.corpus = document.getElementById("corpus").value; await saveState();
-    });
+    document.getElementById("save-corpus").addEventListener("click", async () => { state.corpus = document.getElementById("corpus").value; await saveState(); });
     document.getElementById("auto-cards").addEventListener("click", async () => {
-      if (!state.pro && state.cards.length >= 25) {
-        alert("Free Plan limit (25 cards) reached. Upgrade to MARAK Pro in Pricing & Pay for unlimited flashcards.");
-        return;
-      }
+      if (!state.pro && state.cards.length >= 25) return alert("Free Plan limit (25 cards). Upgrade in Pricing & Pay.");
       state.corpus.split(/(?<=[.!?।])\s+|\n+/).map(s => s.trim()).filter(s => s.length > 16).slice(0, 5)
         .forEach((line, i) => state.cards.unshift({ q: `Recall #${i + 1}: ${line.slice(0, 42)}...`, a: line, ease: 2.5, interval: 1, reps: 0, dueAt: 0 }));
       await saveState(); renderCards();
     });
     document.getElementById("add-card").addEventListener("click", async () => {
-      if (!state.pro && state.cards.length >= 25) {
-        alert("Free Plan limit (25 cards) reached. Upgrade to MARAK Pro in Pricing & Pay for unlimited flashcards.");
-        return;
-      }
+      if (!state.pro && state.cards.length >= 25) return alert("Free Plan limit (25 cards). Upgrade in Pricing & Pay.");
       const q = document.getElementById("cq").value.trim(), a = document.getElementById("ca").value.trim();
-      if (!q || !a) return;
-      state.cards.unshift({ q, a, ease: 2.5, interval: 1, reps: 0, dueAt: 0 });
-      document.getElementById("cq").value = ""; document.getElementById("ca").value = "";
-      await saveState(); renderCards();
+      if (!q || !a) return; state.cards.unshift({ q, a, ease: 2.5, interval: 1, reps: 0, dueAt: 0 });
+      document.getElementById("cq").value = ""; document.getElementById("ca").value = ""; await saveState(); renderCards();
     });
 
-    // Pricing, UPI Payment & Economics
-    function syncUpiLink() {
+    function syncUpi() {
       const upi = encodeURIComponent(document.getElementById("upi-id").value.trim() || "tengringmarak@okaxis");
       const amt = encodeURIComponent(document.getElementById("pay-amount").value || "100");
       document.getElementById("upi-deep-link").href = `upi://pay?pa=${upi}&pn=Tengring%20N%20Marak&am=${amt}&cu=INR`;
     }
-    document.querySelectorAll("[data-plan]").forEach(btn => btn.addEventListener("click", () => {
-      const amt = btn.dataset.amount;
-      if (!amt) return;
-      document.getElementById("pay-amount").value = amt;
-      syncUpiLink();
+    document.querySelectorAll("[data-plan]").forEach(b => b.addEventListener("click", () => {
+      if (!b.dataset.amount) return;
+      document.getElementById("pay-amount").value = b.dataset.amount; syncUpi();
       document.getElementById("checkout-box").scrollIntoView({ behavior: "smooth" });
     }));
-    document.getElementById("upi-id").addEventListener("input", syncUpiLink);
-    document.getElementById("pay-amount").addEventListener("input", syncUpiLink);
-
+    document.getElementById("upi-id").addEventListener("input", syncUpi);
+    document.getElementById("pay-amount").addEventListener("input", syncUpi);
     document.getElementById("activate-pro-btn").addEventListener("click", async () => {
       const name = document.getElementById("pay-name").value.trim() || "Student";
       const utr = document.getElementById("pay-utr").value.trim();
       const amount = Number(document.getElementById("pay-amount").value) || 100;
-      if (utr.length < 8) {
-        alert("Please enter a valid UPI Transaction / UTR reference ID (at least 8 characters).");
-        return;
-      }
-      state.pro = true;
-      state.proReceipt = {
-        name,
-        utr,
-        amount,
-        plan: amount >= 1200 ? "annual" : "monthly",
-        date: new Date().toISOString()
-      };
-      await saveState();
-      renderTierUI();
-    });
-
-    document.getElementById("deactivate-pro-btn").addEventListener("click", async () => {
-      state.pro = false; state.proReceipt = null;
+      if (utr.length < 8) return alert("Enter a valid UTR / reference ID (min 8 characters).");
+      state.pro = true; state.proReceipt = { name, utr, amount, plan: amount >= 1200 ? "annual" : "monthly", date: new Date().toISOString() };
       await saveState(); renderTierUI();
     });
+    document.getElementById("deactivate-pro-btn").addEventListener("click", async () => { state.pro = false; state.proReceipt = null; await saveState(); renderTierUI(); });
+    ["ec-sub-m","ec-sub-y","ec-cost"].forEach(id => document.getElementById(id).addEventListener("input", updateEcon));
 
-    ["ec-sub-m", "ec-sub-y", "ec-cost"].forEach(id => document.getElementById(id).addEventListener("input", updateEcon));
-
-    // Backup Export / Import
     document.getElementById("exp-json").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob), a = document.createElement("a");
-      a.href = url; a.download = "marak-v11-student-os.json"; a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      a.href = url; a.download = "marak-v12-backup.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
     const impFile = document.getElementById("imp-file");
     document.getElementById("imp-btn").addEventListener("click", () => impFile.click());
@@ -905,7 +807,7 @@
         state = { ...DEFAULT_STATE, ...JSON.parse(await f.text()) };
         document.getElementById("corpus").value = state.corpus;
         await saveState(); renderTierUI(); renderThreads(); renderChat(); renderCards(); updateEcon();
-      } catch {}
+      } catch (err) { alert("Invalid JSON: " + (err?.message || "parse error")); }
       impFile.value = "";
     });
   </script>
