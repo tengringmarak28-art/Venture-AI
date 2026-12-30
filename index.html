@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>MARAK v14 — Student &amp; Business AI OS</title>
+  <title>MARAK v17 — Student &amp; Business AI OS</title>
   <style>
     :root {
       --bg: #030711;
-      --panel: rgba(8, 17, 32, 0.88);
+      --panel: rgba(8, 17, 32, 0.9);
       --panel-2: #0f1d34;
       --line: rgba(34, 211, 238, 0.25);
       --line-strong: rgba(34, 211, 238, 0.6);
@@ -25,7 +25,6 @@
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     .app { display: flex; flex-direction: column; height: 100dvh; position: relative; }
-
     header {
       min-height: 54px; padding: 8px 14px; z-index: 3;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -40,7 +39,6 @@
     }
     .pill.biz { border-color: rgba(245, 158, 11, 0.6); color: #fde68a; background: rgba(245, 158, 11, 0.16); }
     .pill.neural { border-color: var(--line-strong); color: #a5f3fc; background: rgba(34, 211, 238, 0.16); }
-
     .tabs {
       display: flex; gap: 6px; padding: 8px 12px; z-index: 3;
       border-bottom: 1px solid var(--line); background: rgba(6, 12, 24, 0.95); overflow-x: auto;
@@ -54,21 +52,17 @@
     button.emerald { background: var(--emerald); color: #032116; border-color: var(--emerald); }
     button.amber { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.55); color: #fde68a; }
     .tabs button.active { border-color: var(--cyan); color: var(--cyan); background: rgba(34, 211, 238, 0.14); }
-
     main { flex: 1; overflow: hidden; display: flex; flex-direction: column; position: relative; }
     .panel { display: none; flex: 1; overflow-y: auto; padding: 14px; position: relative; z-index: 2; }
     .panel.active { display: flex; flex-direction: column; gap: 12px; }
-
     #hud-wallpaper {
       position: absolute; inset: 0; width: 100%; height: 100%;
-      z-index: 0; pointer-events: none; opacity: 0.4;
+      z-index: 0; pointer-events: none; opacity: 0.38;
     }
     #tab-chat > * { position: relative; z-index: 1; }
-
     .thread-bar { display: flex; gap: 6px; align-items: center; overflow-x: auto; padding-bottom: 4px; }
     .thread-chip { font-size: 11px; padding: 5px 10px; border-radius: 999px; background: var(--panel); }
     .thread-chip.active { border-color: var(--cyan); color: var(--cyan); }
-
     .chat { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 6px; }
     .msg-u {
       align-self: flex-end; max-width: 85%;
@@ -79,13 +73,12 @@
     .msg-b {
       align-self: flex-start; max-width: 94%; background: var(--panel);
       border: 1px solid rgba(255,255,255,0.08); border-left: 3px solid var(--emerald);
-      padding: 11px 14px; border-radius: 6px 16px 16px 16px; font-size: 14px; line-height: 1.62;
+      padding: 12px 15px; border-radius: 6px 16px 16px 16px; font-size: 14px; line-height: 1.65;
       white-space: pre-wrap; backdrop-filter: blur(8px);
     }
     .msg-b.neural { border-left-color: var(--cyan); }
     .msg-b.warn { border-left-color: var(--amber); }
-    .meta { display: block; font-size: 10px; color: var(--muted); margin-top: 6px; }
-
+    .meta { display: block; font-size: 10px; color: var(--muted); margin-top: 7px; }
     .attach-menu {
       display: none; gap: 8px; flex-wrap: wrap; padding: 10px 12px; z-index: 3;
       background: #091222; border-top: 1px solid var(--line);
@@ -110,7 +103,6 @@
       flex: 1; min-width: 0; background: var(--panel); color: var(--text);
       border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 14px; outline: none;
     }
-
     textarea, input.field, select.field {
       width: 100%; background: #060d1b; color: var(--text); border: 1px solid var(--line);
       border-radius: 11px; padding: 10px 12px; font-size: 13px; outline: none;
@@ -132,7 +124,7 @@
 <body>
   <div class="app">
     <header>
-      <div class="brand">MA<span>RAK</span> <small style="color:var(--muted);font-weight:600;">v14</small></div>
+      <div class="brand">MA<span>RAK</span> <small style="color:var(--muted);font-weight:600;">v17</small></div>
       <div class="row">
         <span id="tier-pill" class="pill">Student Free</span>
         <span id="engine-badge" class="pill">Router · Ready</span>
@@ -155,19 +147,19 @@
         <div class="thread-bar" id="thread-bar"></div>
         <div id="chat" class="chat"></div>
         <div class="row">
+          <button type="button" data-q="Hello">Hello</button>
           <button type="button" data-q="Tell me a funny joke">Funny Joke</button>
-          <button type="button" data-q="What is photosynthesis?">Photosynthesis</button>
-          <button type="button" data-q="Who is your founder?">Founder</button>
+          <button type="button" data-q="Explain inflation simply for a student">Inflation</button>
           <button type="button" data-q="Solve 2x + 10 = 26">Solve 2x+10=26</button>
-          <button type="button" data-q="Translate 'Good morning' to Hindi, Japanese, and Korean">Polyglot</button>
+          <button type="button" data-q="Give me a 1-hour study plan">Study Plan</button>
         </div>
       </section>
 
       <section id="tab-studio" class="panel">
         <div class="card">
-          <strong>Client-Side Image &amp; Motion-Clip Studio</strong>
+          <strong>Client-Side Graphic &amp; Motion Studio (Local Canvas Export)</strong>
           <p class="muted">
-            Exports PNG graphics and 4s WebM motion clips in your browser (local canvas synthesis, not cloud diffusion video).
+            Exports PNG cards and 4s WebM clips in your browser. Static GitHub Pages cannot run cloud diffusion photo/video models without a paid backend.
           </p>
           <div class="grid-2" style="margin-top:8px;">
             <div><label class="muted">Headline</label><input id="vid-title" class="field" value="MARAK Venture Launch" /></div>
@@ -185,11 +177,13 @@
 
       <section id="tab-neural" class="panel">
         <div class="card">
-          <strong>Optional On-Device Multilingual Neural Brain</strong>
-          <p class="muted">Lazy-loads <code>@huggingface/transformers@3.3.3</code> on WebGPU/WASM when tapped.</p>
+          <strong>Optional On-Device Neural Brain + Proxy Hook</strong>
+          <p class="muted">
+            Default mode needs zero API keys. You can download a small model via <code>@huggingface/transformers@3.3.3</code>, or optionally point to your own backend proxy URL (never put secret API keys in GitHub Pages).
+          </p>
           <div class="grid-2" style="margin-top:10px;">
             <div>
-              <label class="muted">Model</label>
+              <label class="muted">Local Model</label>
               <select id="neural-model" class="field">
                 <option value="HuggingFaceTB/SmolLM2-360M-Instruct">SmolLM2-360M (Lightest · Phones)</option>
                 <option value="onnx-community/Qwen2.5-0.5B-Instruct">Qwen2.5-0.5B (Multilingual)</option>
@@ -207,6 +201,10 @@
                 <option value="Spanish">Spanish (Español)</option>
               </select>
             </div>
+          </div>
+          <div style="margin-top:10px;">
+            <label class="muted">Optional Backend Proxy URL (POST JSON <code>{prompt}</code> → <code>{reply}</code>)</label>
+            <input id="proxy-url" class="field" placeholder="https://your-worker.example.com/chat (leave blank for local)" />
           </div>
           <div class="row" style="margin-top:10px;">
             <button id="load-neural" type="button" class="primary">Download &amp; Activate</button>
@@ -245,7 +243,7 @@
             <div>
               <strong>Student Free</strong>
               <div class="price-tag">₹0</div>
-              <p class="muted">• Jokes, greetings, math &amp; Wikipedia lookup<br>• Study notes + 25 SM-2 cards<br>• Local IndexedDB storage</p>
+              <p class="muted">• Structured tutor replies, jokes &amp; math<br>• Study notes + 25 SM-2 cards<br>• Local IndexedDB storage</p>
             </div>
             <button type="button" data-plan="free">Base Student Tier</button>
           </div>
@@ -253,7 +251,7 @@
             <div>
               <strong>Business Pro (Paid)</strong>
               <div class="price-tag">₹499 <small style="font-size:12px;color:var(--muted);">/ month</small></div>
-              <p class="muted">• Required for commercial client use<br>• Media Studio PNG &amp; WebM export<br>• Unlimited threads &amp; flashcards</p>
+              <p class="muted">• Commercial client use<br>• Media Studio PNG &amp; WebM export<br>• Unlimited threads &amp; flashcards</p>
             </div>
             <button type="button" class="primary" data-plan="business-monthly" data-amount="499">Pay Business Monthly (₹499)</button>
           </div>
@@ -268,7 +266,7 @@
         </div>
 
         <div class="card" id="checkout-box">
-          <strong>Business UPI Checkout (Client-Side UTR Preview — Wire Webhook for Production)</strong>
+          <strong>Business UPI Checkout (Manual UTR Preview — Add Backend Webhook for Real Verification)</strong>
           <div class="grid-2" style="margin-top:8px;">
             <div><label class="muted">UPI ID</label><input id="upi-id" class="field" value="tengringmarak@okaxis" /></div>
             <div><label class="muted">Amount (₹)</label><input id="pay-amount" type="number" class="field" value="499" /></div>
@@ -311,7 +309,7 @@
       <div id="pending-attachment" style="margin-bottom:6px;"></div>
       <div class="composer">
         <button id="plus-btn" type="button" class="icon-btn" title="Attach">+</button>
-        <input id="prompt" type="text" placeholder="Say hello, ask for a joke, math, or any question..." />
+        <input id="prompt" type="text" placeholder="Ask anything—study, math, jokes, or next steps..." />
         <button id="mic-btn" type="button" class="icon-btn" title="Voice input">🎤</button>
         <button id="send" type="button" class="primary">Send</button>
       </div>
@@ -320,7 +318,7 @@
 
   <script>
     const FOUNDER = "Tengring N Marak";
-    const DB_NAME = "marak_os_v14", STORE = "state", DAY = 86400000;
+    const DB_NAME = "marak_os_v17", STORE = "state", DAY = 86400000;
     const TRANSFORMERS_CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.3";
 
     const JOKES = [
@@ -333,6 +331,7 @@
       businessPaid: false,
       receipt: null,
       replyLang: "auto",
+      proxyUrl: "",
       activeThreadId: "t1",
       corpus: [
         "Photosynthesis converts light energy, water, and carbon dioxide into glucose and oxygen in chloroplasts.",
@@ -345,7 +344,7 @@
         messages: [{
           role: "b",
           source: "System",
-          text: "MARAK v14 online. Ask for a joke, greet me naturally, solve math, search Wikipedia, use + for files/camera/images, or open Media Studio & Business & Pay."
+          text: "Hey—MARAK v17 is ready. I'll keep answers direct, honest about offline limits, and structured for studying or business. What are we working on?"
         }]
       }],
       cards: [{ q: "What is photosynthesis?", a: "Converts light, water, and CO2 into glucose and oxygen.", ease: 2.5, interval: 1, reps: 0, dueAt: 0 }]
@@ -382,13 +381,13 @@
       });
     }
     async function saveState() {
-      try { localStorage.setItem("marak_v14_backup", JSON.stringify(state)); } catch {}
+      try { localStorage.setItem("marak_v17_backup", JSON.stringify(state)); } catch {}
       try {
         if (navigator.storage?.persist) await navigator.storage.persist();
         const db = await openDB();
         await new Promise((res, rej) => {
           const tx = db.transaction(STORE, "readwrite");
-          tx.objectStore(STORE).put(state, "v14");
+          tx.objectStore(STORE).put(state, "v17");
           tx.oncomplete = res; tx.onerror = () => rej(tx.error);
         });
       } catch {}
@@ -398,17 +397,21 @@
         const db = await openDB();
         const v = await new Promise((res, rej) => {
           const tx = db.transaction(STORE, "readonly");
-          const req = tx.objectStore(STORE).get("v14");
+          const req = tx.objectStore(STORE).get("v17");
           req.onsuccess = () => res(req.result || null); req.onerror = () => rej(req.error);
         });
         if (v) return v;
       } catch {}
-      try { return JSON.parse(localStorage.getItem("marak_v14_backup") || "null"); } catch { return null; }
+      try { return JSON.parse(localStorage.getItem("marak_v17_backup") || "null"); } catch { return null; }
     }
 
-    const PHRASEBOOK = {
-      "good morning": { Hindi: "सुप्रभात (Suprabhat)", Japanese: "おはようございます (Ohayou gozaimasu)", Korean: "좋은 아침이에요 (Joeun achim-ieyo)" }
-    };
+    function shapeReply(opener, bullets = [], followUp = "") {
+      const parts = [opener];
+      if (bullets.length) parts.push(bullets.map(b => `• ${b}`).join("\n"));
+      if (followUp) parts.push(followUp);
+      return parts.join("\n\n");
+    }
+
     const STOP = new Set(["what","is","are","the","of","and","in","to","a","an","for","how","why","who","explain","define","tell","me","about","can","you","do","your","my"]);
     const tok = s => (String(s).toLowerCase().match(/[\p{L}\p{N}·]{2,}/gu) || []).filter(w => !STOP.has(w));
     function searchNotes(query, corpus, topK = 3) {
@@ -429,33 +432,41 @@
         return { text, score };
       }).filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, topK);
     }
+
     function solveMath(prompt) {
       const clean = prompt.replace(/solve|calculate|what is|find|value of|\?/gi, "").trim();
       const eq = clean.match(/^([+-]?\d*\.?\d*)x\s*([+-]\s*\d+\.?\d*)?\s*=\s*([+-]?\d+\.?\d*)$/i);
       if (eq) {
         const a = eq[1] === "" || eq[1] === "+" ? 1 : eq[1] === "-" ? -1 : parseFloat(eq[1]);
         const b = eq[2] ? parseFloat(eq[2].replace(/\s+/g, "")) : 0, c = parseFloat(eq[3]);
-        if (a !== 0 && [a, b, c].every(Number.isFinite)) return `1. ${clean}\n2. ${a}x = ${c - b}\n3. x = ${(c - b) / a}`;
+        if (a !== 0 && [a, b, c].every(Number.isFinite)) {
+          const x = (c - b) / a;
+          return shapeReply(`x = ${x}`, [`Start: ${clean}`, `Isolate x: ${a}x = ${c - b}`, `Divide by ${a}: x = ${x}`], "Want to check a second equation or turn this into a flashcard?");
+        }
       }
       if (/^[0-9+\-*/().%\s^]+$/.test(clean) && /[0-9]/.test(clean) && /[+\-*/%^]/.test(clean)) {
-        try { const v = Function(`"use strict"; return (${clean.replace(/\^/g, "**")});`)(); if (Number.isFinite(v)) return `${clean} = ${v}`; } catch {}
+        try {
+          const v = Function(`"use strict"; return (${clean.replace(/\^/g, "**")});`)();
+          if (Number.isFinite(v)) return shapeReply(`${clean} = ${v}`, [], "Need the steps broken down?");
+        } catch {}
       }
       return null;
     }
+
     async function fetchWikipedia(prompt) {
       if (!navigator.onLine) return { text: null, reason: "Offline" };
-      const topic = prompt.replace(/^(what is|what are|who is|who was|explain|define|tell me about)\s+/i, "").replace(/[?!.]+$/g, "").trim();
+      const topic = prompt.replace(/^(what is|what are|who is|who was|explain|define|tell me about)\s+/i, "").replace(/\b(simply|for a student|in short)\b/gi, "").replace(/[?!.]+$/g, "").trim();
       if (topic.length < 2) return { text: null, reason: "Topic too short" };
       const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 10000);
       try {
         const r = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`, { signal: ctrl.signal });
-        if (r.ok) { const d = await r.json(); if (d?.extract && d.type !== "disambiguation") return { text: `${d.title}: ${d.extract}`, reason: "Wikipedia" }; }
+        if (r.ok) { const d = await r.json(); if (d?.extract && d.type !== "disambiguation") return { text: d.extract, title: d.title, reason: "Wikipedia" }; }
         const r2 = await fetch(`https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(topic)}&limit=1&namespace=0&format=json&origin=*`, { signal: ctrl.signal });
         if (r2.ok) {
           const [, titles] = await r2.json();
           if (titles?.[0]) {
             const r3 = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(titles[0])}`, { signal: ctrl.signal });
-            if (r3.ok) { const d3 = await r3.json(); if (d3?.extract) return { text: `${d3.title}: ${d3.extract}`, reason: "Wikipedia search" }; }
+            if (r3.ok) { const d3 = await r3.json(); if (d3?.extract) return { text: d3.extract, title: d3.title, reason: "Wikipedia search" }; }
           }
         }
         return { text: null, reason: `No article for "${topic}"` };
@@ -464,30 +475,48 @@
       } finally { clearTimeout(timer); }
     }
 
-    async function routeQuestion(prompt, att) {
+    async function callProxy(prompt, thread) {
+      const url = (state.proxyUrl || "").trim();
+      if (!url) return null;
+      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 12000);
+      try {
+        const r = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt, history: thread.messages.slice(-6) }),
+          signal: ctrl.signal
+        });
+        if (!r.ok) return null;
+        const data = await r.json();
+        if (data?.reply) return { text: String(data.reply), source: "Backend Proxy", neural: true };
+      } catch {} finally { clearTimeout(timer); }
+      return null;
+    }
+
+    async function routeQuestion(prompt, att, thread) {
       const q = prompt.trim();
       if (/\b(joke|funny|laugh|pun)\b/i.test(q)) {
-        const joke = JOKES[jokeIndex % JOKES.length];
-        jokeIndex += 1;
-        return { text: joke, source: "Humor Core" };
+        const joke = JOKES[jokeIndex % JOKES.length]; jokeIndex += 1;
+        return { text: shapeReply(joke, [], "Want another one or ready to jump back into study notes?"), source: "Humor Core" };
       }
       if (/^(hi|hello|hey|yo|namaste|good (morning|afternoon|evening))\b/i.test(q)) {
-        return { text: "Hello! Ready for study questions, jokes, math, translations, media studio drafts, or business tasks.", source: "Conversational Core" };
+        return {
+          text: shapeReply("Hey! Good to see you.", ["Ask a study question, solve math, or test a quick joke", "Attach notes or photos with +, or use 🎤 for voice", "Open Media Studio or Business & Pay when you need exports"], "What would you like to tackle first?"),
+          source: "Conversational Core"
+        };
       }
-      const trMatch = q.match(/translate\s+['"]?([^'"]+?)['"]?\s+to\s+(.+)/i);
-      if (trMatch) {
-        const phrase = trMatch[1].toLowerCase().trim();
-        if (PHRASEBOOK[phrase]) {
-          const lines = Object.entries(PHRASEBOOK[phrase]).map(([l, v]) => `• ${l}: ${v}`);
-          return { text: `Translations for "${trMatch[1]}":\n${lines.join("\n")}`, source: "Phrasebook" };
-        }
+      if (/study plan|timetable|schedule/i.test(q)) {
+        return {
+          text: shapeReply("Here is a clean 1-hour study block:", ["00–25 min: Read one core concept and underline definitions", "25–45 min: Close your notes and write 3 points from memory", "45–60 min: Review due SM-2 flashcards, then take a 15-minute break"], "Which subject are you covering in your next block?"),
+          source: "Study Coach"
+        };
       }
       if (/\b(founder|creator|who (made|built|created|owns) you)\b/i.test(q)) {
-        return { text: `MARAK was founded and built by ${FOUNDER}.`, source: "Identity" };
+        return { text: shapeReply(`MARAK was founded and built by ${FOUNDER}.`, ["Focused on student workflows, local backups, and paid business tiers"], "Need help drafting your launch pitch?"), source: "Identity" };
       }
       if (att?.type === "file" && att.text) {
         const lines = att.text.split(/\n+/).map(s => s.trim()).filter(Boolean).slice(0, 4);
-        return { text: `Added "${att.name}" to Study Notes:\n• ${lines.join("\n• ")}`, source: "File Import" };
+        return { text: shapeReply(`Saved "${att.name}" into Study Notes.`, lines, "Want me to generate flashcards from this file?"), source: "File Import" };
       }
       const math = solveMath(q);
       if (math) return { text: math, source: "Math Solver" };
@@ -495,14 +524,16 @@
       const notes = searchNotes(q, state.corpus, 3);
       if (/^(what|who|where|when|why|how|define|explain)\b/i.test(q)) {
         const wiki = await fetchWikipedia(q);
-        if (wiki.text) return { text: wiki.text, source: wiki.reason };
-        if (notes.length) return { text: notes.map(n => n.text).join(" "), source: "Study Notes" };
-        return { text: `Could not answer "${q}" (${wiki.reason}). Try a shorter topic, add notes, or activate Neural Brain.`, source: "Router Miss", warn: true };
+        if (wiki.text) {
+          return { text: shapeReply(`${wiki.title}: ${wiki.text}`, notes.slice(0, 2).map(n => `Note match: ${n.text}`), "Want a shorter exam summary or 2 practice questions?"), source: wiki.reason };
+        }
+        if (notes.length) return { text: shapeReply("From your Study Notes:", notes.map(n => n.text), "Want to expand this with the Neural Brain tab?"), source: "Study Notes" };
+        return { text: shapeReply(`I couldn't verify "${q}" (${wiki.reason}).`, ["Try a shorter topic name", "Paste your chapter into Study Notes", "Activate Neural Brain or a backend proxy for open-ended reasoning"], "What topic should we try instead?"), source: "Router Miss", warn: true };
       }
-      if (notes.length) return { text: notes.map(n => n.text).join(" "), source: "Study Notes" };
+      if (notes.length) return { text: shapeReply("From your Study Notes:", notes.map(n => n.text), "Want to turn these into flashcards?"), source: "Study Notes" };
       const wiki = await fetchWikipedia(q);
-      if (wiki.text) return { text: wiki.text, source: wiki.reason };
-      return { text: `No match for "${q}" (${wiki.reason}).`, source: "Router Miss", warn: true };
+      if (wiki.text) return { text: shapeReply(`${wiki.title}: ${wiki.text}`, [], "Want to dig deeper into any part of this?"), source: wiki.reason };
+      return { text: shapeReply(`No direct match for "${q}" (${wiki.reason}).`, ["Check your connection or add relevant notes in Study Notes"], "Try rephrasing the question?"), source: "Router Miss", warn: true };
     }
 
     async function bootNeural() {
@@ -528,19 +559,21 @@
     }
 
     async function generateReply(prompt, thread, att) {
-      if (!neuralPipe) return routeQuestion(prompt, att);
+      const proxyRes = await callProxy(prompt, thread);
+      if (proxyRes) return proxyRes;
+      if (!neuralPipe) return routeQuestion(prompt, att, thread);
       const lang = state.replyLang === "auto" ? "matching language" : state.replyLang;
       const ctx = searchNotes(prompt, state.corpus, 2).map(n => n.text).join(" ");
       const hist = thread.messages.slice(-4).map(m => ({ role: m.role === "u" ? "user" : "assistant", content: m.text }));
       try {
         const out = await neuralPipe([
-          { role: "system", content: `You are MARAK, built by ${FOUNDER}. Reply in ${lang}. Notes: ${ctx}` },
+          { role: "system", content: `You are MARAK, built by ${FOUNDER}. Be warm, concise, honest about limits, and reply in ${lang}. Notes: ${ctx}` },
           ...hist, { role: "user", content: prompt }
-        ], { max_new_tokens: 200, temperature: 0.6, do_sample: true });
+        ], { max_new_tokens: 220, temperature: 0.6, do_sample: true });
         const text = out?.[0]?.generated_text?.at(-1)?.content?.trim();
         if (text) return { text, source: activeNeuralLabel, neural: true };
       } catch {}
-      return routeQuestion(prompt, att);
+      return routeQuestion(prompt, att, thread);
     }
 
     function drawStudioFrame(phase = 0) {
@@ -635,20 +668,47 @@
       box.innerHTML = `<span class="attach-chip">${pendingAttachment.type === "image" ? "🖼️" : "📄"} ${esc(pendingAttachment.name)} <button type="button" id="clear-att" style="padding:1px 6px;font-size:10px;">✕</button></span>`;
       document.getElementById("clear-att").addEventListener("click", () => { pendingAttachment = null; renderPendingAttachment(); });
     }
+
     async function send(preset) {
       const inp = document.getElementById("prompt"), raw = (preset ?? inp.value).trim();
       if (!raw && !pendingAttachment) return;
       const text = raw || (pendingAttachment.type === "image" ? "Attached image" : `Imported ${pendingAttachment.name}`);
-      inp.value = ""; const att = pendingAttachment; pendingAttachment = null; renderPendingAttachment();
-      const t = activeThread(); t.messages.push({ role: "u", text, image: att?.type === "image" ? att.dataUrl : undefined, fileName: att?.type === "file" ? att.name : undefined }); renderChat();
-      const res = await generateReply(text, t, att);
-      t.messages.push({ role: "b", text: res.text, source: res.source, neural: !!res.neural, warn: !!res.warn });
-      t.messages = t.messages.slice(-80); await saveState(); renderChat();
+      inp.value = "";
+      const att = pendingAttachment; pendingAttachment = null; renderPendingAttachment();
+      const t = activeThread();
+      t.messages.push({ role: "u", text, image: att?.type === "image" ? att.dataUrl : undefined, fileName: att?.type === "file" ? att.name : undefined });
+      renderChat();
+
+      let res;
+      try {
+        res = await Promise.race([
+          generateReply(text, t, att),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("Response timeout")), 12000))
+        ]);
+      } catch (err) {
+        res = {
+          text: shapeReply(`Hit a snag answering "${text}" (${err?.message || "timeout"}).`, ["Local fallback stayed active so your thread didn't stall"], "Try a math problem, a saved note, or check your connection."),
+          source: "Error Guard",
+          warn: true
+        };
+      }
+      t.messages.push({
+        role: "b",
+        text: res?.text || "No text returned.",
+        source: res?.source || "Router",
+        neural: !!res?.neural,
+        warn: !!res?.warn
+      });
+      t.messages = t.messages.slice(-80);
+      try { await saveState(); } catch {}
+      renderChat();
     }
 
     (async function boot() {
       const saved = await loadState(); if (saved && typeof saved === "object") state = { ...DEFAULT_STATE, ...saved };
-      document.getElementById("corpus").value = state.corpus; document.getElementById("reply-lang").value = state.replyLang || "auto";
+      document.getElementById("corpus").value = state.corpus;
+      document.getElementById("reply-lang").value = state.replyLang || "auto";
+      document.getElementById("proxy-url").value = state.proxyUrl || "";
       renderTierUI(); renderThreads(); renderChat(); renderCards();
     })();
 
@@ -689,6 +749,7 @@
       const badge = document.getElementById("engine-badge"); badge.textContent = "Router · Ready"; badge.classList.remove("neural");
     });
     document.getElementById("reply-lang").addEventListener("change", async e => { state.replyLang = e.target.value; await saveState(); });
+    document.getElementById("proxy-url").addEventListener("change", async e => { state.proxyUrl = e.target.value.trim(); await saveState(); });
     document.getElementById("save-corpus").addEventListener("click", async () => { state.corpus = document.getElementById("corpus").value; await saveState(); });
     document.getElementById("auto-cards").addEventListener("click", async () => {
       if (!state.businessPaid && state.cards.length >= 25) return alert("Free limit (25 cards). Upgrade in Business & Pay.");
@@ -724,7 +785,7 @@
 
     document.getElementById("exp-json").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = "marak-v14.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = "marak-v17.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
     const impFile = document.getElementById("imp-file");
     document.getElementById("imp-btn").addEventListener("click", () => impFile.click());
