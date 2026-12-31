@@ -1,172 +1,101 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Happy New Year 2027 — Skyshot Fireworks</title>
+  <title>2027 Skyshot Fireworks — Pure Vector Particles</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #02040c;
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #081226 0%, #02040a 100%);
       color: #f8fafc;
-      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       user-select: none;
-      -webkit-tap-highlight-color: transparent;
     }
-
-    canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      z-index: 0;
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+    .ui {
+      position: fixed; inset: 0; z-index: 2; pointer-events: none;
+      display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+      padding: 24px 16px; text-align: center;
     }
-
-    .hud {
-      position: fixed;
-      inset: 0;
-      z-index: 2;
-      pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      padding: clamp(18px, 4vw, 34px) 20px;
-      text-align: center;
+    .title {
+      font-size: 12px; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase;
+      color: #7dd3fc; padding: 6px 14px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(125, 211, 252, 0.3);
     }
-
-    .top-bar {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      animation: fadeDown 1.2s ease both;
-    }
-
-    .badge {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.32em;
-      text-transform: uppercase;
-      color: #7dd3fc;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(125, 211, 252, 0.28);
-      backdrop-filter: blur(8px);
-    }
-
-    .subtitle {
-      font-size: clamp(13px, 2.2vw, 16px);
-      color: rgba(226, 232, 240, 0.78);
-      letter-spacing: 0.04em;
-      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8);
-    }
-
-    .bottom-bar {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      pointer-events: auto;
-    }
-
-    .controls {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
+    .controls { display: flex; gap: 10px; pointer-events: auto; }
     button {
-      cursor: pointer;
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      background: rgba(8, 15, 32, 0.68);
-      color: #f1f5f9;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 600;
-      letter-spacing: 0.03em;
-      backdrop-filter: blur(10px);
-      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer; border: 1px solid rgba(251, 191, 36, 0.55);
+      background: rgba(15, 23, 42, 0.78); color: #fef3c7;
+      padding: 10px 18px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
     }
-
-    button:hover {
-      transform: translateY(-1px);
-      border-color: #38bdf8;
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.25);
-    }
-
-    button.gold {
-      border-color: rgba(251, 191, 36, 0.55);
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(56, 189, 248, 0.16));
-      color: #fef3c7;
-    }
-
-    .hint {
-      font-size: 11.5px;
-      color: rgba(148, 163, 184, 0.72);
-      letter-spacing: 0.03em;
-    }
-
-    @keyframes fadeDown {
-      from { opacity: 0; transform: translateY(-10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    button:hover { border-color: #38bdf8; color: #e0f2fe; }
   </style>
 </head>
 <body>
   <canvas id="sky"></canvas>
-
-  <div class="hud">
-    <div class="top-bar">
-      <div class="badge">Happy New Year · 2027</div>
-      <div class="subtitle">May every spark in 2027 light up bold dreams and bright beginnings</div>
-    </div>
-
-    <div class="bottom-bar">
-      <div class="controls">
-        <button type="button" class="gold" id="launch-2027">Launch 2027 Skyshot</button>
-        <button type="button" id="grand-finale">Grand Finale</button>
-        <button type="button" id="toggle-auto">Auto Show: On</button>
-      </div>
-      <div class="hint">Tap anywhere in the sky to fire a custom firework</div>
+  <div class="ui">
+    <div class="title">Happy New Year · 2027</div>
+    <div class="controls">
+      <button type="button" id="fire2027">Fire 2027 Skyshot</button>
+      <button type="button" id="salvo">Firework Salvo</button>
     </div>
   </div>
 
   <script>
     const canvas = document.getElementById("sky");
     const ctx = canvas.getContext("2d");
+    let W = 0, H = 0, dpr = 1, tick = 0;
 
-    let W = 0;
-    let H = 0;
-    let dpr = 1;
-    let autoShow = true;
-    let frameCount = 0;
-
-    const stars = [];
     const rockets = [];
     const particles = [];
-    const shockwaves = [];
 
-    const PALETTES = [
-      ["#fde047", "#f59e0b", "#fef9c3"], // Warm Champagne Gold
-      ["#38bdf8", "#22d3ee", "#e0f2fe"], // Electric Cyan Ice
-      ["#fb7185", "#f43f5e", "#ffe4e6"], // Rose Crimson
-      ["#34d399", "#10b981", "#d1fae5"], // Emerald Aurora
-      ["#c084fc", "#a855f7", "#f3e8ff"]  // Royal Violet
-    ];
+    // Pure vector strokes for "2", "0", "2", "7" in normalized [0..1] digit boxes
+    const DIGIT_STROKES = {
+      "2": [
+        [[0.12, 0.22], [0.32, 0.05], [0.68, 0.05], [0.88, 0.22], [0.85, 0.44], [0.12, 0.95], [0.90, 0.95]]
+      ],
+      "0": [
+        [[0.50, 0.04], [0.82, 0.14], [0.90, 0.50], [0.82, 0.86], [0.50, 0.96], [0.18, 0.86], [0.10, 0.50], [0.18, 0.14], [0.50, 0.04]]
+      ],
+      "7": [
+        [[0.12, 0.06], [0.90, 0.06], [0.42, 0.96]]
+      ]
+    };
+
+    function build2027Targets(cx, cy) {
+      const digits = ["2", "0", "2", "7"];
+      const digitW = Math.min(W * 0.15, 92);
+      const digitH = digitW * 1.55;
+      const gap = digitW * 0.34;
+      const totalW = digits.length * digitW + (digits.length - 1) * gap;
+      const startX = cx - totalW / 2;
+      const startY = cy - digitH / 2;
+      const targets = [];
+
+      digits.forEach((d, idx) => {
+        const ox = startX + idx * (digitW + gap);
+        const polylines = DIGIT_STROKES[d];
+        polylines.forEach(line => {
+          for (let s = 0; s < line.length - 1; s++) {
+            const [x1, y1] = line[s];
+            const [x2, y2] = line[s + 1];
+            const segLen = Math.hypot((x2 - x1) * digitW, (y2 - y1) * digitH);
+            const steps = Math.max(8, Math.floor(segLen / 5));
+            for (let k = 0; k <= steps; k++) {
+              const t = k / steps;
+              targets.push({
+                tx: ox + (x1 + (x2 - x1) * t) * digitW,
+                ty: startY + (y1 + (y2 - y1) * t) * digitH,
+                color: idx === 3 ? "#38bdf8" : "#fde047"
+              });
+            }
+          }
+        });
+      });
+      return targets;
+    }
 
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -175,352 +104,119 @@
       canvas.width = W * dpr;
       canvas.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      buildStars();
     }
 
-    function buildStars() {
-      stars.length = 0;
-      const count = Math.min(180, Math.floor((W * H) / 7500));
-      for (let i = 0; i < count; i++) {
-        stars.push({
-          x: Math.random() * W,
-          y: Math.random() * H * 0.82,
-          r: 0.5 + Math.random() * 1.4,
-          phase: Math.random() * Math.PI * 2,
-          speed: 0.015 + Math.random() * 0.03
-        });
-      }
-    }
-
-    // Sample crisp coordinates from an offscreen "2027" canvas
-    function sampleTextPoints(text, centerX, centerY) {
-      const off = document.createElement("canvas");
-      const octx = off.getContext("2d");
-      const fontSize = Math.round(Math.min(W * 0.23, Math.max(76, 175)));
-      off.width = Math.min(W * 0.92, fontSize * 3.4);
-      off.height = Math.round(fontSize * 1.35);
-
-      octx.clearRect(0, 0, off.width, off.height);
-      octx.fillStyle = "#ffffff";
-      octx.font = `900 ${fontSize}px "Inter", system-ui, -apple-system, sans-serif`;
-      octx.textAlign = "center";
-      octx.textBaseline = "middle";
-      octx.fillText(text, off.width / 2, off.height / 2);
-
-      const img = octx.getImageData(0, 0, off.width, off.height).data;
-      const step = W < 540 ? 4 : 5;
-      const pts = [];
-
-      for (let y = 0; y < off.height; y += step) {
-        for (let x = 0; x < off.width; x += step) {
-          const alpha = img[(y * off.width + x) * 4 + 3];
-          if (alpha > 150) {
-            pts.push({
-              tx: centerX + (x - off.width / 2),
-              ty: centerY + (y - off.height / 2)
-            });
-          }
-        }
-      }
-      return pts;
-    }
-
-    function addShockwave(x, y, color, maxR = 130) {
-      shockwaves.push({ x, y, r: 6, maxR, alpha: 0.65, color });
-    }
-
-    function explode2027(x, y) {
-      const pts = sampleTextPoints("2027", x, y);
-      addShockwave(x, y, "#fde047", Math.min(W * 0.34, 240));
-      addShockwave(x, y, "#38bdf8", Math.min(W * 0.24, 170));
-
-      // Outer celebratory ring sparks
-      for (let i = 0; i < 70; i++) {
-        const a = (Math.PI * 2 * i) / 70 + (Math.random() - 0.5) * 0.1;
-        const spd = 2.4 + Math.random() * 4.2;
-        particles.push({
-          type: "spark",
-          x,
-          y,
-          vx: Math.cos(a) * spd,
-          vy: Math.sin(a) * spd,
-          alpha: 1,
-          decay: 0.013 + Math.random() * 0.01,
-          size: 1.8 + Math.random() * 1.8,
-          color: i % 2 === 0 ? "#fde047" : "#38bdf8",
-          gravity: 0.035,
-          drag: 0.982,
-          twinkle: true
-        });
-      }
-
-      // Morphing particles that lock into the "2027" sky formation
-      const total = pts.length;
-      pts.forEach((p, idx) => {
-        const ratio = idx / Math.max(1, total);
-        const color = ratio < 0.5 ? "#fde047" : (ratio < 0.75 ? "#fef9c3" : "#38bdf8");
-        const scatterAngle = Math.random() * Math.PI * 2;
-        const scatterSpeed = 2 + Math.random() * 4;
-
-        particles.push({
-          type: "text2027",
-          x: x + (Math.random() - 0.5) * 14,
-          y: y + (Math.random() - 0.5) * 14,
-          tx: p.tx,
-          ty: p.ty,
-          vx: Math.cos(scatterAngle) * scatterSpeed,
-          vy: Math.sin(scatterAngle) * scatterSpeed,
-          age: 0,
-          holdDuration: 155 + Math.floor(Math.random() * 35),
-          alpha: 1,
-          decay: 0.011 + Math.random() * 0.008,
-          size: W < 540 ? 2.0 : 2.35,
-          color,
-          twinkle: true
-        });
-      });
-    }
-
-    function explodeStandard(x, y) {
-      const palette = PALETTES[Math.floor(Math.random() * PALETTES.length)];
-      const style = Math.random();
-      const count = style > 0.55 ? 110 : 85;
-      addShockwave(x, y, palette[0], 115);
-
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
-        // Double-ring chrysanthemum vs. soft willow
-        const ringBoost = style > 0.55 && i % 3 === 0 ? 0.58 : 1;
-        const speed = (1.6 + Math.random() * 4.5) * ringBoost;
-        particles.push({
-          type: "spark",
-          x,
-          y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          alpha: 1,
-          decay: style < 0.3 ? 0.0085 + Math.random() * 0.007 : 0.012 + Math.random() * 0.012,
-          size: 1.6 + Math.random() * 2.1,
-          color: palette[i % palette.length],
-          gravity: style < 0.3 ? 0.055 : 0.038,
-          drag: 0.982,
-          twinkle: Math.random() > 0.35
-        });
-      }
-    }
-
-    function launchRocket(targetX, targetY, is2027 = false) {
-      const startX = targetX + (Math.random() - 0.5) * Math.min(180, W * 0.25);
-      const startY = H + 12;
-      const flightFrames = is2027 ? 56 : 44 + Math.floor(Math.random() * 14);
-      const gravity = 0.06;
-      const vx = (targetX - startX) / flightFrames;
-      const vy = (targetY - startY - 0.5 * gravity * flightFrames * flightFrames) / flightFrames;
-
+    function launch(tx, ty, make2027 = false) {
+      const sx = tx + (Math.random() - 0.5) * 140;
+      const sy = H + 10;
+      const frames = make2027 ? 54 : 44;
+      const g = 0.06;
       rockets.push({
-        x: startX,
-        y: startY,
-        vx,
-        vy,
-        gravity,
-        framesLeft: flightFrames,
-        is2027,
-        color: is2027 ? "#fde047" : PALETTES[Math.floor(Math.random() * PALETTES.length)][0],
+        x: sx, y: sy,
+        vx: (tx - sx) / frames,
+        vy: (ty - sy - 0.5 * g * frames * frames) / frames,
+        g, frames, make2027,
+        color: make2027 ? "#fde047" : ["#38bdf8", "#fb7185", "#34d399", "#c084fc", "#fde047"][Math.floor(Math.random() * 5)],
         trail: []
       });
     }
 
-    function drawBackground() {
-      // Soft motion-blur veil for luminous trails
-      ctx.fillStyle = "rgba(2, 4, 12, 0.22)";
-      ctx.fillRect(0, 0, W, H);
-
-      // Subtle horizon glow
-      const horizonY = H * 0.88;
-      const grad = ctx.createLinearGradient(0, horizonY - 90, 0, H);
-      grad.addColorStop(0, "rgba(14, 116, 144, 0)");
-      grad.addColorStop(0.65, "rgba(14, 116, 144, 0.05)");
-      grad.addColorStop(1, "rgba(2, 6, 23, 0.45)");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, horizonY - 90, W, H - (horizonY - 90));
-
-      // Twinkling starfield
-      for (const s of stars) {
-        s.phase += s.speed;
-        const a = 0.22 + (Math.sin(s.phase) + 1) * 0.34;
-        ctx.fillStyle = `rgba(226, 232, 240, ${a.toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fill();
+    function burstStandard(x, y, color) {
+      for (let i = 0; i < 85; i++) {
+        const a = (Math.PI * 2 * i) / 85 + (Math.random() - 0.5) * 0.12;
+        const spd = 1.6 + Math.random() * 4.4;
+        particles.push({
+          mode: "spark", x, y,
+          vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+          alpha: 1, decay: 0.013 + Math.random() * 0.01,
+          size: 1.8 + Math.random() * 1.8, color
+        });
       }
     }
 
-    function updateAndDraw() {
-      frameCount += 1;
-      drawBackground();
+    function burst2027(x, y) {
+      burstStandard(x, y, "#38bdf8");
+      const targets = build2027Targets(x, y);
+      targets.forEach((pt, i) => {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 2 + Math.random() * 3.8;
+        particles.push({
+          mode: "2027", x, y, tx: pt.tx, ty: pt.ty,
+          vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+          age: 0, hold: 160 + (i % 25),
+          alpha: 1, decay: 0.012, size: 2.3, color: pt.color
+        });
+      });
+    }
 
-      ctx.save();
+    function frame() {
+      tick += 1;
+      ctx.fillStyle = "rgba(2, 4, 10, 0.22)";
+      ctx.fillRect(0, 0, W, H);
       ctx.globalCompositeOperation = "lighter";
 
-      // Shockwaves
-      for (let i = shockwaves.length - 1; i >= 0; i--) {
-        const sw = shockwaves[i];
-        sw.r += (sw.maxR - sw.r) * 0.09 + 1.5;
-        sw.alpha *= 0.92;
-        if (sw.alpha <= 0.015) {
-          shockwaves.splice(i, 1);
-          continue;
-        }
-        ctx.strokeStyle = sw.color;
-        ctx.globalAlpha = sw.alpha;
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      // Rising skyshot rockets
       for (let i = rockets.length - 1; i >= 0; i--) {
         const r = rockets[i];
         r.trail.push({ x: r.x, y: r.y });
-        if (r.trail.length > 12) r.trail.shift();
+        if (r.trail.length > 10) r.trail.shift();
+        r.x += r.vx; r.y += r.vy; r.vy += r.g; r.frames -= 1;
 
-        r.x += r.vx;
-        r.y += r.vy;
-        r.vy += r.gravity;
-        r.framesLeft -= 1;
-
-        // Glowing rocket tail
-        for (let t = 0; t < r.trail.length; t++) {
-          const pt = r.trail[t];
-          const ratio = (t + 1) / r.trail.length;
-          ctx.globalAlpha = ratio * 0.75;
+        r.trail.forEach((p, idx) => {
+          ctx.globalAlpha = ((idx + 1) / r.trail.length) * 0.7;
           ctx.fillStyle = r.color;
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, (r.is2027 ? 2.6 : 1.9) * ratio, 0, Math.PI * 2);
-          ctx.fill();
-        }
+          ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2); ctx.fill();
+        });
 
-        // Rocket head spark
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.arc(r.x, r.y, r.is2027 ? 3.2 : 2.3, 0, Math.PI * 2);
-        ctx.fill();
-
-        if (r.framesLeft <= 0) {
+        if (r.frames <= 0) {
           rockets.splice(i, 1);
-          if (r.is2027) {
-            explode2027(r.x, r.y);
-          } else {
-            explodeStandard(r.x, r.y);
-          }
+          r.make2027 ? burst2027(r.x, r.y) : burstStandard(r.x, r.y, r.color);
         }
       }
 
-      // Firework particles
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
-
-        if (p.type === "text2027") {
+        if (p.mode === "2027") {
           p.age += 1;
-          if (p.age < 26) {
-            // Initial explosive bloom outward before snapping into "2027"
-            p.x += p.vx;
-            p.y += p.vy;
-            p.vx *= 0.91;
-            p.vy *= 0.91;
-          } else if (p.age < p.holdDuration) {
-            // Spring smoothly into exact 2027 letter coordinates with subtle shimmer
-            p.x += (p.tx - p.x) * 0.14;
-            p.y += (p.ty - p.y) * 0.14;
-            p.x += Math.sin(p.age * 0.18 + i) * 0.16;
-            p.y += Math.cos(p.age * 0.15 + i) * 0.16;
+          if (p.age < 24) {
+            p.x += p.vx; p.y += p.vy; p.vx *= 0.9; p.vy *= 0.9;
+          } else if (p.age < p.hold) {
+            p.x += (p.tx - p.x) * 0.15;
+            p.y += (p.ty - p.y) * 0.15;
           } else {
-            // Gentle downward sparkle drift after holding 2027 in the sky
-            p.y += 0.35 + (i % 5) * 0.08;
-            p.x += Math.sin(p.age * 0.08 + i) * 0.25;
-            p.alpha -= p.decay;
+            p.y += 0.45; p.alpha -= p.decay;
           }
         } else {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += p.gravity;
-          p.vx *= p.drag;
-          p.vy *= p.drag;
-          p.alpha -= p.decay;
+          p.x += p.vx; p.y += p.vy; p.vy += 0.04; p.vx *= 0.982; p.alpha -= p.decay;
         }
 
-        if (p.alpha <= 0.01) {
-          particles.splice(i, 1);
-          continue;
-        }
-
-        const flicker = p.twinkle ? (0.72 + Math.random() * 0.38) : 1;
-        ctx.globalAlpha = Math.max(0, Math.min(1, p.alpha * flicker));
+        if (p.alpha <= 0.01) { particles.splice(i, 1); continue; }
+        ctx.globalAlpha = p.alpha * (0.75 + Math.random() * 0.25);
         ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
       }
 
-      ctx.restore();
+      ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = 1;
 
-      // Automated choreography
-      if (autoShow) {
-        if (frameCount % 68 === 0) {
-          launchRocket(
-            W * (0.16 + Math.random() * 0.68),
-            H * (0.18 + Math.random() * 0.34),
-            false
-          );
-        }
-        if (frameCount % 330 === 0) {
-          launchRocket(W * 0.5, H * 0.34, true);
-        }
-      }
+      if (tick % 75 === 0) launch(W * (0.18 + Math.random() * 0.64), H * (0.2 + Math.random() * 0.3), false);
+      if (tick % 320 === 0) launch(W * 0.5, H * 0.35, true);
 
-      requestAnimationFrame(updateAndDraw);
-    }
-
-    function triggerGrandFinale() {
-      const spots = [0.2, 0.35, 0.65, 0.8];
-      spots.forEach((sx, idx) => {
-        setTimeout(() => {
-          launchRocket(W * sx, H * (0.22 + (idx % 2) * 0.1), false);
-        }, idx * 180);
-      });
-      setTimeout(() => {
-        launchRocket(W * 0.5, H * 0.34, true);
-      }, 650);
+      requestAnimationFrame(frame);
     }
 
     window.addEventListener("resize", resize);
-
     window.addEventListener("pointerdown", e => {
-      if (e.target.closest("button")) return;
-      launchRocket(e.clientX, Math.min(e.clientY, H * 0.68), false);
+      if (!e.target.closest("button")) launch(e.clientX, Math.min(e.clientY, H * 0.65), false);
     });
-
-    document.getElementById("launch-2027").addEventListener("click", () => {
-      launchRocket(W * 0.5, H * 0.34, true);
-    });
-
-    document.getElementById("grand-finale").addEventListener("click", triggerGrandFinale);
-
-    const toggleBtn = document.getElementById("toggle-auto");
-    toggleBtn.addEventListener("click", () => {
-      autoShow = !autoShow;
-      toggleBtn.textContent = `Auto Show: ${autoShow ? "On" : "Off"}`;
+    document.getElementById("fire2027").addEventListener("click", () => launch(W * 0.5, H * 0.35, true));
+    document.getElementById("salvo").addEventListener("click", () => {
+      [0.22, 0.38, 0.62, 0.78].forEach((x, idx) => setTimeout(() => launch(W * x, H * 0.26, false), idx * 160));
+      setTimeout(() => launch(W * 0.5, H * 0.35, true), 620);
     });
 
     resize();
-    // Opening skyshot sequence: flanking bursts followed by the 2027 centerpiece rocket
-    setTimeout(() => launchRocket(W * 0.28, H * 0.3, false), 220);
-    setTimeout(() => launchRocket(W * 0.72, H * 0.28, false), 460);
-    setTimeout(() => launchRocket(W * 0.5, H * 0.34, true), 900);
-    updateAndDraw();
+    setTimeout(() => launch(W * 0.5, H * 0.35, true), 500);
+    frame();
   </script>
 </body>
 </html>
