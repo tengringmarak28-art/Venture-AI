@@ -1,22 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2026 → 2027 — Letter Assembly Transition</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy New Year 2027 — Skyshot Fireworks</title>
   <style>
-    :root {
-      --bg-deep: #040914;
-      --bg-mid: #0b172a;
-      --surface: rgba(15, 23, 42, 0.72);
-      --border: rgba(148, 163, 184, 0.24);
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.16);
-      --gold: #f59e0b;
-    }
-
     * {
       box-sizing: border-box;
       margin: 0;
@@ -27,9 +16,11 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 35%, var(--bg-mid) 0%, var(--bg-deep) 72%);
-      color: var(--text-main);
+      background: #02040c;
+      color: #f8fafc;
       font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     canvas {
@@ -41,399 +32,495 @@
       z-index: 0;
     }
 
-    .layout {
-      position: relative;
-      z-index: 1;
-      height: 100%;
+    .hud {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: clamp(18px, 4vw, 34px) 20px;
+      text-align: center;
+    }
+
+    .top-bar {
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 28px;
-      text-align: center;
-      pointer-events: none;
+      gap: 8px;
+      animation: fadeDown 1.2s ease both;
     }
 
-    .eyebrow {
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.28em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 18px;
-    }
-
-    .phrase-stage {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 10px 26px;
-      max-width: 1060px;
-      padding: 18px 24px;
-    }
-
-    .word {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .word-gap {
-      width: 18px;
-    }
-
-    .letter-slot {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: clamp(26px, 4.4vw, 54px);
-      height: clamp(46px, 7.6vw, 88px);
-      font-size: clamp(28px, 5vw, 60px);
+    .badge {
+      font-size: 11px;
       font-weight: 700;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: #7dd3fc;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      backdrop-filter: blur(8px);
+    }
+
+    .subtitle {
+      font-size: clamp(13px, 2.2vw, 16px);
+      color: rgba(226, 232, 240, 0.78);
       letter-spacing: 0.04em;
-      color: var(--text-main);
-      text-shadow: 0 10px 30px rgba(2, 6, 23, 0.75);
-      transform: translate3d(var(--sx, 0px), var(--sy, 0px), 0) rotate(var(--sr, 0deg)) scale(0.82);
-      opacity: 0;
-      filter: blur(8px);
-      transition:
-        transform 1.15s cubic-bezier(0.19, 1, 0.22, 1) var(--delay, 0ms),
-        opacity 0.75s ease var(--delay, 0ms),
-        filter 0.85s ease var(--delay, 0ms),
-        color 0.6s ease var(--delay, 0ms),
-        text-shadow 0.8s ease var(--delay, 0ms);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8);
     }
 
-    .letter-slot.assembled {
-      transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
-      opacity: 1;
-      filter: blur(0);
-    }
-
-    .letter-slot.accent-final {
-      color: #e0f2fe;
-      text-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
-    }
-
-    .letter-slot.scatter {
-      transform: translate3d(var(--ex, 0px), var(--ey, 0px), 0) rotate(var(--er, 0deg)) scale(0.88);
-      opacity: 0;
-      filter: blur(10px);
-      transition:
-        transform 0.65s cubic-bezier(0.55, 0.06, 0.68, 0.53) var(--exit-delay, 0ms),
-        opacity 0.45s ease var(--exit-delay, 0ms),
-        filter 0.5s ease var(--exit-delay, 0ms);
-    }
-
-    .divider {
-      width: 64px;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.55), transparent);
-      margin: 22px 0 18px;
-    }
-
-    .caption {
-      max-width: 560px;
-      font-size: clamp(14px, 2vw, 17px);
-      line-height: 1.65;
-      color: var(--text-muted);
-      opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.8s ease, transform 0.8s ease;
-    }
-
-    .caption.visible {
-      opacity: 1;
-      transform: translateY(0);
+    .bottom-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      pointer-events: auto;
     }
 
     .controls {
-      margin-top: 28px;
       display: flex;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
       justify-content: center;
-      pointer-events: auto;
     }
 
     button {
       cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-main);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(8, 15, 32, 0.68);
+      color: #f1f5f9;
       padding: 10px 18px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.03em;
       backdrop-filter: blur(10px);
-      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     button:hover {
-      border-color: var(--accent);
       transform: translateY(-1px);
+      border-color: #38bdf8;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.25);
     }
 
-    button.primary {
-      background: var(--accent-soft);
-      border-color: rgba(56, 189, 248, 0.55);
-      color: #e0f2fe;
+    button.gold {
+      border-color: rgba(251, 191, 36, 0.55);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(56, 189, 248, 0.16));
+      color: #fef3c7;
+    }
+
+    .hint {
+      font-size: 11.5px;
+      color: rgba(148, 163, 184, 0.72);
+      letter-spacing: 0.03em;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
 <body>
-  <canvas id="field"></canvas>
+  <canvas id="sky"></canvas>
 
-  <main class="layout">
-    <div class="eyebrow" id="eyebrow">Annual Transition · 2026 to 2027</div>
-
-    <section class="phrase-stage" id="phrase-stage" aria-live="polite"></section>
-
-    <div class="divider"></div>
-
-    <p class="caption" id="caption">
-      Fragments of 2026 settling into the clarity of 2027. Click anywhere to send a quiet pulse across the field.
-    </p>
-
-    <div class="controls">
-      <button type="button" class="primary" id="replay-btn">Replay Sequence</button>
-      <button type="button" id="toggle-loop-btn">Auto-Cycle: On</button>
+  <div class="hud">
+    <div class="top-bar">
+      <div class="badge">Happy New Year · 2027</div>
+      <div class="subtitle">May every spark in 2027 light up bold dreams and bright beginnings</div>
     </div>
-  </main>
+
+    <div class="bottom-bar">
+      <div class="controls">
+        <button type="button" class="gold" id="launch-2027">Launch 2027 Skyshot</button>
+        <button type="button" id="grand-finale">Grand Finale</button>
+        <button type="button" id="toggle-auto">Auto Show: On</button>
+      </div>
+      <div class="hint">Tap anywhere in the sky to fire a custom firework</div>
+    </div>
+  </div>
 
   <script>
-    const canvas = document.getElementById("field");
+    const canvas = document.getElementById("sky");
     const ctx = canvas.getContext("2d");
-    const stage = document.getElementById("phrase-stage");
-    const eyebrow = document.getElementById("eyebrow");
-    const caption = document.getElementById("caption");
-    const replayBtn = document.getElementById("replay-btn");
-    const loopBtn = document.getElementById("toggle-loop-btn");
 
-    const PHRASES = [
-      {
-        eyebrow: "Closing Chapter · Words Assembling",
-        words: ["TWO", "ZERO", "TWO", "SIX"],
-        caption: "Completed milestones, lessons learned, and foundations set in 2026.",
-        accent: false
-      },
-      {
-        eyebrow: "Opening Chapter · 2027",
-        words: ["TWO", "ZERO", "TWO", "SEVEN"],
-        caption: "A new year of deliberate execution, steady craft, and forward momentum.",
-        accent: true
-      }
-    ];
-
-    let width = 0;
-    let height = 0;
+    let W = 0;
+    let H = 0;
     let dpr = 1;
-    let autoCycle = true;
-    let timers = [];
-    let slots = [];
-    const pulses = [];
-    const motes = [];
+    let autoShow = true;
+    let frameCount = 0;
+
+    const stars = [];
+    const rockets = [];
+    const particles = [];
+    const shockwaves = [];
+
+    const PALETTES = [
+      ["#fde047", "#f59e0b", "#fef9c3"], // Warm Champagne Gold
+      ["#38bdf8", "#22d3ee", "#e0f2fe"], // Electric Cyan Ice
+      ["#fb7185", "#f43f5e", "#ffe4e6"], // Rose Crimson
+      ["#34d399", "#10b981", "#d1fae5"], // Emerald Aurora
+      ["#c084fc", "#a855f7", "#f3e8ff"]  // Royal Violet
+    ];
 
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      buildStars();
     }
 
-    function initMotes() {
-      motes.length = 0;
-      const count = Math.min(72, Math.floor((width * height) / 18000));
+    function buildStars() {
+      stars.length = 0;
+      const count = Math.min(180, Math.floor((W * H) / 7500));
       for (let i = 0; i < count; i++) {
-        motes.push({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          r: 0.7 + Math.random() * 1.6,
-          vx: (Math.random() - 0.5) * 0.22,
-          vy: (Math.random() - 0.5) * 0.22,
-          alpha: 0.14 + Math.random() * 0.32
+        stars.push({
+          x: Math.random() * W,
+          y: Math.random() * H * 0.82,
+          r: 0.5 + Math.random() * 1.4,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.015 + Math.random() * 0.03
         });
       }
     }
 
-    function spawnPulse(x, y) {
-      pulses.push({
-        x,
-        y,
-        radius: 6,
-        maxRadius: Math.max(width, height) * 0.28,
-        alpha: 0.55
-      });
-    }
+    // Sample crisp coordinates from an offscreen "2027" canvas
+    function sampleTextPoints(text, centerX, centerY) {
+      const off = document.createElement("canvas");
+      const octx = off.getContext("2d");
+      const fontSize = Math.round(Math.min(W * 0.23, Math.max(76, 175)));
+      off.width = Math.min(W * 0.92, fontSize * 3.4);
+      off.height = Math.round(fontSize * 1.35);
 
-    function buildPhrase(phrase) {
-      stage.innerHTML = "";
-      slots = [];
-      let index = 0;
+      octx.clearRect(0, 0, off.width, off.height);
+      octx.fillStyle = "#ffffff";
+      octx.font = `900 ${fontSize}px "Inter", system-ui, -apple-system, sans-serif`;
+      octx.textAlign = "center";
+      octx.textBaseline = "middle";
+      octx.fillText(text, off.width / 2, off.height / 2);
 
-      phrase.words.forEach((word, wIdx) => {
-        const wordEl = document.createElement("div");
-        wordEl.className = "word";
+      const img = octx.getImageData(0, 0, off.width, off.height).data;
+      const step = W < 540 ? 4 : 5;
+      const pts = [];
 
-        for (const ch of word) {
-          const el = document.createElement("span");
-          el.className = "letter-slot" + (phrase.accent ? " accent-final" : "");
-          el.textContent = ch;
-
-          const angle = Math.random() * Math.PI * 2;
-          const dist = 90 + Math.random() * 170;
-          const sx = Math.cos(angle) * dist;
-          const sy = Math.sin(angle) * dist;
-          const sr = (Math.random() - 0.5) * 56;
-
-          const eAngle = Math.random() * Math.PI * 2;
-          const eDist = 110 + Math.random() * 180;
-          const ex = Math.cos(eAngle) * eDist;
-          const ey = Math.sin(eAngle) * eDist;
-          const er = (Math.random() - 0.5) * 64;
-
-          el.style.setProperty("--sx", `${sx.toFixed(1)}px`);
-          el.style.setProperty("--sy", `${sy.toFixed(1)}px`);
-          el.style.setProperty("--sr", `${sr.toFixed(1)}deg`);
-          el.style.setProperty("--ex", `${ex.toFixed(1)}px`);
-          el.style.setProperty("--ey", `${ey.toFixed(1)}px`);
-          el.style.setProperty("--er", `${er.toFixed(1)}deg`);
-          el.style.setProperty("--delay", `${index * 55}ms`);
-          el.style.setProperty("--exit-delay", `${index * 28}ms`);
-
-          wordEl.appendChild(el);
-          slots.push(el);
-          index += 1;
+      for (let y = 0; y < off.height; y += step) {
+        for (let x = 0; x < off.width; x += step) {
+          const alpha = img[(y * off.width + x) * 4 + 3];
+          if (alpha > 150) {
+            pts.push({
+              tx: centerX + (x - off.width / 2),
+              ty: centerY + (y - off.height / 2)
+            });
+          }
         }
-
-        stage.appendChild(wordEl);
-        if (wIdx < phrase.words.length - 1) {
-          const sep = document.createElement("span");
-          sep.className = "word-gap";
-          sep.textContent = "·";
-          sep.style.color = "rgba(148, 163, 184, 0.35)";
-          stage.appendChild(sep);
-        }
-      });
+      }
+      return pts;
     }
 
-    function clearTimers() {
-      timers.forEach(clearTimeout);
-      timers = [];
+    function addShockwave(x, y, color, maxR = 130) {
+      shockwaves.push({ x, y, r: 6, maxR, alpha: 0.65, color });
     }
 
-    function showPhrase(phraseIndex, isFinalStep) {
-      const phrase = PHRASES[phraseIndex];
-      eyebrow.textContent = phrase.eyebrow;
-      caption.classList.remove("visible");
-      buildPhrase(phrase);
+    function explode2027(x, y) {
+      const pts = sampleTextPoints("2027", x, y);
+      addShockwave(x, y, "#fde047", Math.min(W * 0.34, 240));
+      addShockwave(x, y, "#38bdf8", Math.min(W * 0.24, 170));
 
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          slots.forEach(el => el.classList.add("assembled"));
+      // Outer celebratory ring sparks
+      for (let i = 0; i < 70; i++) {
+        const a = (Math.PI * 2 * i) / 70 + (Math.random() - 0.5) * 0.1;
+        const spd = 2.4 + Math.random() * 4.2;
+        particles.push({
+          type: "spark",
+          x,
+          y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          alpha: 1,
+          decay: 0.013 + Math.random() * 0.01,
+          size: 1.8 + Math.random() * 1.8,
+          color: i % 2 === 0 ? "#fde047" : "#38bdf8",
+          gravity: 0.035,
+          drag: 0.982,
+          twinkle: true
+        });
+      }
+
+      // Morphing particles that lock into the "2027" sky formation
+      const total = pts.length;
+      pts.forEach((p, idx) => {
+        const ratio = idx / Math.max(1, total);
+        const color = ratio < 0.5 ? "#fde047" : (ratio < 0.75 ? "#fef9c3" : "#38bdf8");
+        const scatterAngle = Math.random() * Math.PI * 2;
+        const scatterSpeed = 2 + Math.random() * 4;
+
+        particles.push({
+          type: "text2027",
+          x: x + (Math.random() - 0.5) * 14,
+          y: y + (Math.random() - 0.5) * 14,
+          tx: p.tx,
+          ty: p.ty,
+          vx: Math.cos(scatterAngle) * scatterSpeed,
+          vy: Math.sin(scatterAngle) * scatterSpeed,
+          age: 0,
+          holdDuration: 155 + Math.floor(Math.random() * 35),
+          alpha: 1,
+          decay: 0.011 + Math.random() * 0.008,
+          size: W < 540 ? 2.0 : 2.35,
+          color,
+          twinkle: true
         });
       });
+    }
 
-      timers.push(setTimeout(() => {
-        caption.textContent = phrase.caption;
-        caption.classList.add("visible");
-        spawnPulse(width * 0.5, height * 0.46);
-      }, 950));
+    function explodeStandard(x, y) {
+      const palette = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+      const style = Math.random();
+      const count = style > 0.55 ? 110 : 85;
+      addShockwave(x, y, palette[0], 115);
 
-      if (phraseIndex === 0) {
-        timers.push(setTimeout(() => {
-          slots.forEach(el => {
-            el.classList.remove("assembled");
-            el.classList.add("scatter");
-          });
-          caption.classList.remove("visible");
-        }, 3100));
-
-        timers.push(setTimeout(() => {
-          showPhrase(1, true);
-        }, 3950));
-      } else if (autoCycle && isFinalStep) {
-        timers.push(setTimeout(() => {
-          slots.forEach(el => {
-            el.classList.remove("assembled");
-            el.classList.add("scatter");
-          });
-          caption.classList.remove("visible");
-        }, 5600));
-
-        timers.push(setTimeout(() => {
-          runSequence();
-        }, 6450));
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
+        // Double-ring chrysanthemum vs. soft willow
+        const ringBoost = style > 0.55 && i % 3 === 0 ? 0.58 : 1;
+        const speed = (1.6 + Math.random() * 4.5) * ringBoost;
+        particles.push({
+          type: "spark",
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: style < 0.3 ? 0.0085 + Math.random() * 0.007 : 0.012 + Math.random() * 0.012,
+          size: 1.6 + Math.random() * 2.1,
+          color: palette[i % palette.length],
+          gravity: style < 0.3 ? 0.055 : 0.038,
+          drag: 0.982,
+          twinkle: Math.random() > 0.35
+        });
       }
     }
 
-    function runSequence() {
-      clearTimers();
-      showPhrase(0, false);
+    function launchRocket(targetX, targetY, is2027 = false) {
+      const startX = targetX + (Math.random() - 0.5) * Math.min(180, W * 0.25);
+      const startY = H + 12;
+      const flightFrames = is2027 ? 56 : 44 + Math.floor(Math.random() * 14);
+      const gravity = 0.06;
+      const vx = (targetX - startX) / flightFrames;
+      const vy = (targetY - startY - 0.5 * gravity * flightFrames * flightFrames) / flightFrames;
+
+      rockets.push({
+        x: startX,
+        y: startY,
+        vx,
+        vy,
+        gravity,
+        framesLeft: flightFrames,
+        is2027,
+        color: is2027 ? "#fde047" : PALETTES[Math.floor(Math.random() * PALETTES.length)][0],
+        trail: []
+      });
     }
 
-    function renderField() {
-      ctx.clearRect(0, 0, width, height);
+    function drawBackground() {
+      // Soft motion-blur veil for luminous trails
+      ctx.fillStyle = "rgba(2, 4, 12, 0.22)";
+      ctx.fillRect(0, 0, W, H);
 
-      for (const m of motes) {
-        m.x += m.vx;
-        m.y += m.vy;
-        if (m.x < 0) m.x = width;
-        if (m.x > width) m.x = 0;
-        if (m.y < 0) m.y = height;
-        if (m.y > height) m.y = 0;
+      // Subtle horizon glow
+      const horizonY = H * 0.88;
+      const grad = ctx.createLinearGradient(0, horizonY - 90, 0, H);
+      grad.addColorStop(0, "rgba(14, 116, 144, 0)");
+      grad.addColorStop(0.65, "rgba(14, 116, 144, 0.05)");
+      grad.addColorStop(1, "rgba(2, 6, 23, 0.45)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, horizonY - 90, W, H - (horizonY - 90));
 
+      // Twinkling starfield
+      for (const s of stars) {
+        s.phase += s.speed;
+        const a = 0.22 + (Math.sin(s.phase) + 1) * 0.34;
+        ctx.fillStyle = `rgba(226, 232, 240, ${a.toFixed(3)})`;
         ctx.beginPath();
-        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(148, 163, 184, ${m.alpha})`;
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         ctx.fill();
       }
+    }
 
-      for (let i = pulses.length - 1; i >= 0; i--) {
-        const p = pulses[i];
-        p.radius += 3.2;
-        p.alpha *= 0.965;
-        if (p.alpha <= 0.02 || p.radius >= p.maxRadius) {
-          pulses.splice(i, 1);
+    function updateAndDraw() {
+      frameCount += 1;
+      drawBackground();
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+
+      // Shockwaves
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.r += (sw.maxR - sw.r) * 0.09 + 1.5;
+        sw.alpha *= 0.92;
+        if (sw.alpha <= 0.015) {
+          shockwaves.splice(i, 1);
           continue;
         }
+        ctx.strokeStyle = sw.color;
+        ctx.globalAlpha = sw.alpha;
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(56, 189, 248, ${p.alpha * 0.45})`;
-        ctx.lineWidth = 1.5;
+        ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
         ctx.stroke();
       }
 
-      requestAnimationFrame(renderField);
+      // Rising skyshot rockets
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.trail.push({ x: r.x, y: r.y });
+        if (r.trail.length > 12) r.trail.shift();
+
+        r.x += r.vx;
+        r.y += r.vy;
+        r.vy += r.gravity;
+        r.framesLeft -= 1;
+
+        // Glowing rocket tail
+        for (let t = 0; t < r.trail.length; t++) {
+          const pt = r.trail[t];
+          const ratio = (t + 1) / r.trail.length;
+          ctx.globalAlpha = ratio * 0.75;
+          ctx.fillStyle = r.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, (r.is2027 ? 2.6 : 1.9) * ratio, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Rocket head spark
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, r.is2027 ? 3.2 : 2.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (r.framesLeft <= 0) {
+          rockets.splice(i, 1);
+          if (r.is2027) {
+            explode2027(r.x, r.y);
+          } else {
+            explodeStandard(r.x, r.y);
+          }
+        }
+      }
+
+      // Firework particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+
+        if (p.type === "text2027") {
+          p.age += 1;
+          if (p.age < 26) {
+            // Initial explosive bloom outward before snapping into "2027"
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vx *= 0.91;
+            p.vy *= 0.91;
+          } else if (p.age < p.holdDuration) {
+            // Spring smoothly into exact 2027 letter coordinates with subtle shimmer
+            p.x += (p.tx - p.x) * 0.14;
+            p.y += (p.ty - p.y) * 0.14;
+            p.x += Math.sin(p.age * 0.18 + i) * 0.16;
+            p.y += Math.cos(p.age * 0.15 + i) * 0.16;
+          } else {
+            // Gentle downward sparkle drift after holding 2027 in the sky
+            p.y += 0.35 + (i % 5) * 0.08;
+            p.x += Math.sin(p.age * 0.08 + i) * 0.25;
+            p.alpha -= p.decay;
+          }
+        } else {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.gravity;
+          p.vx *= p.drag;
+          p.vy *= p.drag;
+          p.alpha -= p.decay;
+        }
+
+        if (p.alpha <= 0.01) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        const flicker = p.twinkle ? (0.72 + Math.random() * 0.38) : 1;
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.alpha * flicker));
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+      ctx.globalAlpha = 1;
+
+      // Automated choreography
+      if (autoShow) {
+        if (frameCount % 68 === 0) {
+          launchRocket(
+            W * (0.16 + Math.random() * 0.68),
+            H * (0.18 + Math.random() * 0.34),
+            false
+          );
+        }
+        if (frameCount % 330 === 0) {
+          launchRocket(W * 0.5, H * 0.34, true);
+        }
+      }
+
+      requestAnimationFrame(updateAndDraw);
     }
 
-    window.addEventListener("resize", () => {
-      resize();
-      initMotes();
-    });
+    function triggerGrandFinale() {
+      const spots = [0.2, 0.35, 0.65, 0.8];
+      spots.forEach((sx, idx) => {
+        setTimeout(() => {
+          launchRocket(W * sx, H * (0.22 + (idx % 2) * 0.1), false);
+        }, idx * 180);
+      });
+      setTimeout(() => {
+        launchRocket(W * 0.5, H * 0.34, true);
+      }, 650);
+    }
+
+    window.addEventListener("resize", resize);
 
     window.addEventListener("pointerdown", e => {
       if (e.target.closest("button")) return;
-      spawnPulse(e.clientX, e.clientY);
+      launchRocket(e.clientX, Math.min(e.clientY, H * 0.68), false);
     });
 
-    replayBtn.addEventListener("click", runSequence);
-    loopBtn.addEventListener("click", () => {
-      autoCycle = !autoCycle;
-      loopBtn.textContent = `Auto-Cycle: ${autoCycle ? "On" : "Off"}`;
-      if (autoCycle) runSequence();
-      else clearTimers();
+    document.getElementById("launch-2027").addEventListener("click", () => {
+      launchRocket(W * 0.5, H * 0.34, true);
+    });
+
+    document.getElementById("grand-finale").addEventListener("click", triggerGrandFinale);
+
+    const toggleBtn = document.getElementById("toggle-auto");
+    toggleBtn.addEventListener("click", () => {
+      autoShow = !autoShow;
+      toggleBtn.textContent = `Auto Show: ${autoShow ? "On" : "Off"}`;
     });
 
     resize();
-    initMotes();
-    renderField();
-    runSequence();
+    // Opening skyshot sequence: flanking bursts followed by the 2027 centerpiece rocket
+    setTimeout(() => launchRocket(W * 0.28, H * 0.3, false), 220);
+    setTimeout(() => launchRocket(W * 0.72, H * 0.28, false), 460);
+    setTimeout(() => launchRocket(W * 0.5, H * 0.34, true), 900);
+    updateAndDraw();
   </script>
 </body>
 </html>
