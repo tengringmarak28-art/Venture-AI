@@ -2,221 +2,696 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>2027 Skyshot Fireworks — Pure Vector Particles</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Pring — Autonomous Own-Brain AI</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #070510;
+      --panel: rgba(18, 12, 30, 0.92);
+      --panel-2: #1f1433;
+      --line: rgba(251, 113, 133, 0.28);
+      --line-strong: rgba(251, 113, 133, 0.72);
+      --text: #fdf2f8;
+      --muted: #c4b5fd;
+      --rose: #fb7185;
+      --blush: #fda4af;
+      --gold: #fbbf24;
+      --emerald: #34d399;
+    }
+    * { box-sizing: border-box; }
     html, body {
-      width: 100%; height: 100%; overflow: hidden;
-      background: radial-gradient(circle at 50% 35%, #081226 0%, #02040a 100%);
-      color: #f8fafc;
+      margin: 0; height: 100dvh; overflow: hidden;
+      background: radial-gradient(circle at 50% 10%, #1d0e2b 0%, var(--bg) 72%);
+      color: var(--text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      user-select: none;
     }
-    canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-    .ui {
-      position: fixed; inset: 0; z-index: 2; pointer-events: none;
-      display: flex; flex-direction: column; justify-content: space-between; align-items: center;
-      padding: 24px 16px; text-align: center;
+    .app { display: flex; flex-direction: column; height: 100dvh; min-height: 0; position: relative; }
+    header {
+      flex: 0 0 auto; padding: 10px 14px; border-bottom: 1px solid var(--line);
+      background: rgba(10, 6, 20, 0.96); backdrop-filter: blur(12px);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; z-index: 3;
     }
-    .title {
-      font-size: 12px; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase;
-      color: #7dd3fc; padding: 6px 14px; border-radius: 999px;
-      background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(125, 211, 252, 0.3);
+    .brand { font-weight: 900; letter-spacing: 0.08em; font-size: 16px; display: flex; align-items: center; gap: 6px; }
+    .brand span { color: var(--rose); text-shadow: 0 0 16px rgba(251, 113, 133, 0.55); }
+    .brand small { color: var(--gold); font-weight: 700; font-size: 11px; }
+    .pill {
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid rgba(52, 211, 153, 0.45); color: #a7f3d0; background: rgba(16, 185, 129, 0.14);
+      white-space: nowrap;
     }
-    .controls { display: flex; gap: 10px; pointer-events: auto; }
+    .pill.pro { border-color: rgba(251, 191, 36, 0.7); color: #fef3c7; background: rgba(251, 191, 36, 0.18); }
+    .pill.neural { border-color: var(--line-strong); color: #fecdd3; background: rgba(251, 113, 133, 0.18); }
+    .tabs {
+      flex: 0 0 auto; display: flex; gap: 6px; padding: 8px 12px; overflow-x: auto; z-index: 3;
+      border-bottom: 1px solid var(--line); background: rgba(13, 8, 26, 0.96);
+    }
+    button, input, select, textarea { font-family: inherit; }
     button {
-      cursor: pointer; border: 1px solid rgba(251, 191, 36, 0.55);
-      background: rgba(15, 23, 42, 0.78); color: #fef3c7;
-      padding: 10px 18px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
+      border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 700; white-space: nowrap;
     }
-    button:hover { border-color: #38bdf8; color: #e0f2fe; }
+    button.primary { background: linear-gradient(135deg, var(--rose), #e11d48); color: #fff; border-color: var(--rose); }
+    button.gold { background: var(--gold); color: #1f1403; border-color: var(--gold); }
+    button.emerald { background: var(--emerald); color: #042118; border-color: var(--emerald); }
+    button.amber { background: rgba(251, 191, 36, 0.18); border-color: rgba(251, 191, 36, 0.55); color: #fde68a; }
+    .tabs button.active { border-color: var(--rose); color: var(--blush); background: rgba(251, 113, 133, 0.16); }
+    main { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+    .panel { display: none; flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 14px; gap: 10px; position: relative; z-index: 2; }
+    .panel.active { display: flex; flex-direction: column; }
+    #tab-chat.active { overflow: hidden; }
+    #romance-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      z-index: 0; pointer-events: none; opacity: 0.42;
+    }
+    #tab-chat > :not(#romance-canvas) { position: relative; z-index: 1; }
+    .thread-bar { flex: 0 0 auto; display: flex; gap: 6px; overflow-x: auto; align-items: center; }
+    .thread-chip { font-size: 11px; padding: 5px 10px; border-radius: 999px; background: var(--panel); }
+    .thread-chip.active { border-color: var(--rose); color: var(--blush); }
+    .chat { flex: 1 1 auto; min-height: 140px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-bottom: 8px; }
+    .msg-u {
+      align-self: flex-end; max-width: 85%; padding: 10px 13px; border-radius: 16px 16px 4px 16px;
+      background: linear-gradient(135deg, rgba(251, 113, 133, 0.28), rgba(168, 85, 247, 0.22));
+      border: 1px solid var(--line-strong); font-size: 14px; line-height: 1.55; white-space: pre-wrap;
+    }
+    .msg-u img { max-width: 100%; max-height: 220px; border-radius: 10px; display: block; margin-bottom: 6px; }
+    .msg-b {
+      align-self: flex-start; max-width: 94%; padding: 12px 14px; border-radius: 6px 16px 16px 16px;
+      background: var(--panel); border: 1px solid rgba(255,255,255,0.08); border-left: 3px solid var(--rose);
+      font-size: 14px; line-height: 1.65; white-space: pre-wrap; backdrop-filter: blur(8px);
+    }
+    .msg-b.warn { border-left-color: var(--gold); }
+    .meta { display: block; margin-top: 6px; font-size: 10.5px; color: var(--muted); }
+    .attach-menu {
+      flex: 0 0 auto; display: none; gap: 8px; flex-wrap: wrap; padding: 10px 12px; z-index: 3;
+      background: #140b24; border-top: 1px solid var(--line);
+    }
+    .attach-menu.open { display: flex; }
+    .attach-chip {
+      font-size: 11px; color: var(--blush); background: rgba(251, 113, 133, 0.16);
+      border: 1px solid var(--line); padding: 4px 10px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .composer-wrap {
+      flex: 0 0 auto; border-top: 1px solid var(--line); background: #090514; z-index: 3;
+      padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+    }
+    .composer { display: flex; gap: 7px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px; padding: 0; border-radius: 12px;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+    }
+    .icon-btn.recording { background: rgba(251, 113, 133, 0.35); border-color: var(--rose); }
+    .composer input {
+      flex: 1; min-width: 0; background: var(--panel); color: var(--text);
+      border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 14px; outline: none;
+    }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 13px; padding: 13px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .field {
+      width: 100%; background: #0c0719; color: var(--text); border: 1px solid var(--line);
+      border-radius: 10px; padding: 9px 11px; font-size: 13px; outline: none;
+    }
+    .muted { color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .price-tag { font-size: 24px; font-weight: 900; color: var(--gold); margin: 4px 0; }
+    .list-item { padding: 9px 11px; border-radius: 10px; background: #120b22; border: 1px solid rgba(251,113,133,0.18); margin-top: 8px; font-size: 13px; }
+    .progress { width: 100%; height: 8px; border-radius: 999px; background: #0c0719; overflow: hidden; margin-top: 8px; }
+    .progress > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--rose), var(--gold)); transition: width 0.2s; }
+    #studio-canvas { width: 100%; max-width: 640px; border-radius: 12px; border: 1px solid var(--line); background: #0b0718; }
   </style>
 </head>
 <body>
-  <canvas id="sky"></canvas>
-  <div class="ui">
-    <div class="title">Happy New Year · 2027</div>
-    <div class="controls">
-      <button type="button" id="fire2027">Fire 2027 Skyshot</button>
-      <button type="button" id="salvo">Firework Salvo</button>
+  <div class="app">
+    <header>
+      <div class="brand">PR<span>ING</span> <small>&#9829; 2027</small></div>
+      <div class="row">
+        <span id="plan-pill" class="pill">Student Free</span>
+        <span id="brain-pill" class="pill">Own Brain · Ready</span>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button type="button" class="active" data-tab="chat">Chat</button>
+      <button type="button" data-tab="brain">Own Brain</button>
+      <button type="button" data-tab="tools">Alarms &amp; Tasks</button>
+      <button type="button" data-tab="meters">Meters</button>
+      <button type="button" data-tab="health">Health</button>
+      <button type="button" data-tab="weather">Weather</button>
+      <button type="button" data-tab="study">Study &amp; Flashcards</button>
+      <button type="button" data-tab="studio">Media Studio</button>
+      <button type="button" data-tab="business">Business (&#8377;100/&#8377;1000)</button>
+      <button type="button" data-tab="backup">Backup</button>
+    </div>
+
+    <main>
+      <section id="tab-chat" class="panel active">
+        <canvas id="romance-canvas"></canvas>
+        <div class="thread-bar" id="thread-bar"></div>
+        <div id="chat" class="chat"></div>
+        <div class="row">
+          <button type="button" data-q="Who created you?">Creator</button>
+          <button type="button" data-q="Solve 2x + 14 = 40">Math</button>
+          <button type="button" data-q="Explain photosynthesis and Newton's second law">Science</button>
+          <button type="button" data-q="Check weather in Williamnagar">Weather</button>
+          <button type="button" data-q="Give me a 1-hour study plan">Study Plan</button>
+        </div>
+      </section>
+
+      <section id="tab-brain" class="panel">
+        <div class="card">
+          <strong>Pring's Own On-Device Brain (No API Key · No Dictionary)</strong>
+          <p class="muted">
+            Loads your own Hugging Face ONNX weights directly into the browser cache (WebGPU first, WASM fallback).
+          </p>
+          <div class="grid-2" style="margin-top:8px;">
+            <div>
+              <label class="muted">Model Repository</label>
+              <select id="model-select" class="field">
+                <option value="onnx-community/Qwen2.5-0.5B-Instruct">Qwen2.5-0.5B-Instruct</option>
+                <option value="HuggingFaceTB/SmolLM2-360M-Instruct">SmolLM2-360M-Instruct</option>
+              </select>
+            </div>
+            <div>
+              <label class="muted">Preferred Language</label>
+              <select id="lang-select" class="field">
+                <option value="auto">Auto-Detect</option>
+                <option value="English">English</option>
+                <option value="Hindi">Hindi</option>
+                <option value="Garo">Garo</option>
+                <option value="Japanese">Japanese</option>
+                <option value="Korean">Korean</option>
+              </select>
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <button type="button" id="load-brain" class="primary">Download &amp; Load Own Brain</button>
+            <button type="button" id="unload-brain" class="amber">Unload Brain</button>
+            <button type="button" id="auto-boot-toggle">Auto-Load on Chat: On</button>
+          </div>
+          <div class="progress"><div id="brain-bar"></div></div>
+          <div id="brain-status" class="muted" style="margin-top:6px;">Status: Ready to download once on Wi-Fi.</div>
+        </div>
+      </section>
+
+      <section id="tab-tools" class="panel">
+        <div class="card">
+          <strong>Alarms</strong>
+          <div class="row" style="margin-top:8px;">
+            <input id="alarm-time" type="time" class="field" style="width:auto;" value="05:30" />
+            <input id="alarm-label" class="field" style="flex:1;min-width:140px;" placeholder="Alarm label (e.g. Study Block)" />
+            <button type="button" id="add-alarm" class="primary">Set Alarm</button>
+          </div>
+          <div id="alarm-list"></div>
+        </div>
+        <div class="card">
+          <strong>Tasks</strong>
+          <div class="row" style="margin-top:8px;">
+            <input id="task-input" class="field" style="flex:1;min-width:180px;" placeholder="Add task..." />
+            <button type="button" id="add-task" class="emerald">Add Task</button>
+          </div>
+          <div id="task-list"></div>
+        </div>
+      </section>
+
+      <section id="tab-meters" class="panel">
+        <div class="card">
+          <strong>Meter Tracker (Electricity / Water / Usage)</strong>
+          <div class="grid-2" style="margin-top:8px;">
+            <input id="meter-name" class="field" placeholder="Meter name (e.g. Home Electricity)" />
+            <input id="meter-reading" type="number" step="0.01" class="field" placeholder="Current reading (kWh / units)" />
+            <input id="meter-rate" type="number" step="0.01" class="field" placeholder="Rate per unit (&#8377;, optional)" />
+            <button type="button" id="add-meter" class="primary">Log Reading</button>
+          </div>
+          <div id="meter-list"></div>
+        </div>
+      </section>
+
+      <section id="tab-health" class="panel">
+        <div class="card">
+          <strong>Health &amp; Habits Tracker</strong>
+          <div class="grid-2" style="margin-top:8px;">
+            <input id="h-sleep" type="number" step="0.5" class="field" placeholder="Sleep hours (e.g. 7.5)" />
+            <input id="h-water" type="number" class="field" placeholder="Water glasses (e.g. 8)" />
+            <input id="h-steps" type="number" class="field" placeholder="Steps / walk minutes" />
+            <input id="h-note" class="field" placeholder="Energy / mood note" />
+          </div>
+          <button type="button" id="save-health" class="emerald" style="margin-top:8px;">Save Health Log</button>
+          <div id="health-list"></div>
+        </div>
+      </section>
+
+      <section id="tab-weather" class="panel">
+        <div class="card">
+          <strong>Live Weather (Open-Meteo &middot; No Key Required)</strong>
+          <div class="row" style="margin-top:8px;">
+            <input id="weather-city" class="field" style="flex:1;min-width:160px;" value="Williamnagar" />
+            <button type="button" id="fetch-weather" class="primary">Check Weather</button>
+          </div>
+          <div id="weather-out" class="list-item">Ready to fetch live weather.</div>
+        </div>
+      </section>
+
+      <section id="tab-study" class="panel">
+        <div class="card">
+          <strong>Student Study Notes &amp; Science Reference</strong>
+          <textarea id="study-notes" rows="6" class="field" style="margin-top:8px;"></textarea>
+          <div class="row" style="margin-top:8px;">
+            <button type="button" id="save-notes" class="primary">Save Notes</button>
+            <button type="button" id="auto-cards" class="emerald">Auto-Create Flashcards</button>
+          </div>
+        </div>
+        <div class="card">
+          <strong>Flashcards</strong>
+          <div class="row" style="margin-top:8px;">
+            <input id="cq" class="field" style="flex:1;min-width:140px;" placeholder="Question" />
+            <input id="ca" class="field" style="flex:1;min-width:140px;" placeholder="Answer" />
+            <button type="button" id="add-card" class="gold">Add Card</button>
+          </div>
+          <div id="cards-list"></div>
+        </div>
+      </section>
+
+      <section id="tab-studio" class="panel">
+        <div class="card">
+          <strong>Romantic Media Studio (Local PNG &amp; 4s WebM)</strong>
+          <div class="grid-2" style="margin-top:8px;">
+            <input id="vid-title" class="field" value="For Pringnamchi &middot; 2027" />
+            <input id="vid-sub" class="field" value="Tengring N Marak, an official boyfriend of Pringnamchi" />
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <button type="button" id="render-png" class="primary">Export PNG</button>
+            <button type="button" id="record-webm" class="emerald">Record 4s WebM</button>
+            <button type="button" id="send-to-chat" class="gold">Attach to Chat</button>
+          </div>
+          <div id="studio-status" class="muted" style="margin-top:8px;">Ready.</div>
+          <canvas id="studio-canvas" width="640" height="360" style="margin-top:10px;"></canvas>
+        </div>
+      </section>
+
+      <section id="tab-business" class="panel">
+        <div class="grid-3">
+          <div class="card">
+            <strong>Student Free</strong>
+            <div class="price-tag">&#8377;0</div>
+            <p class="muted">Study help, math/science, alarms, tasks, meters, health, weather.</p>
+            <button type="button" id="set-free">Activate Free</button>
+          </div>
+          <div class="card">
+            <strong>Business Monthly</strong>
+            <div class="price-tag">&#8377;100 <small class="muted">/ month</small></div>
+            <p class="muted">Business workflows, unlimited logs, commercial usage.</p>
+            <button type="button" class="primary" data-amt="100" data-plan="business-monthly">Select &#8377;100 / mo</button>
+          </div>
+          <div class="card">
+            <strong>Business Annual</strong>
+            <div class="price-tag">&#8377;1,000 <small class="muted">/ year</small></div>
+            <p class="muted">Full-year business license (saves 2 months).</p>
+            <button type="button" class="emerald" data-amt="1000" data-plan="business-annual">Select &#8377;1,000 / yr</button>
+          </div>
+        </div>
+        <div class="card">
+          <strong>UPI / UTR Activation (Client Preview)</strong>
+          <div class="grid-2" style="margin-top:8px;">
+            <input id="pay-upi" class="field" value="tengringmarak@okaxis" />
+            <input id="pay-amt" type="number" class="field" value="100" />
+            <input id="pay-utr" class="field" placeholder="UTR / Reference ID (min 8 chars)" />
+            <button type="button" id="unlock-pro" class="gold">Verify UTR &amp; Unlock</button>
+          </div>
+          <div id="pay-msg" class="muted" style="margin-top:8px;"></div>
+        </div>
+      </section>
+
+      <section id="tab-backup" class="panel">
+        <div class="card">
+          <strong>JSON Backup &amp; Restore</strong>
+          <div class="row" style="margin-top:8px;">
+            <button type="button" id="exp-json" class="primary">Export JSON</button>
+            <button type="button" id="imp-btn" class="emerald">Import JSON</button>
+            <input id="imp-file" type="file" accept=".json,application/json" hidden />
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="attach-menu" class="attach-menu">
+      <button type="button" id="pick-image">Image</button>
+      <button type="button" id="pick-camera">Camera</button>
+      <button type="button" id="pick-file">Study File</button>
+      <input id="input-image" type="file" accept="image/*" hidden />
+      <input id="input-camera" type="file" accept="image/*" capture="environment" hidden />
+      <input id="input-doc" type="file" accept=".txt,.md,.csv,.json,.js,.html,.py,*/*" hidden />
+    </div>
+
+    <div class="composer-wrap">
+      <div id="pending-attachment" style="margin-bottom:6px;"></div>
+      <div class="composer">
+        <button type="button" id="plus-btn" class="icon-btn" title="Attach">+</button>
+        <input id="prompt" type="text" placeholder="Ask Pring anything—math, science, alarms, weather, or sweet talk..." />
+        <button type="button" id="mic-btn" class="icon-btn" title="Voice input">&#127908;</button>
+        <button type="button" id="send" class="primary">Send</button>
+      </div>
     </div>
   </div>
 
-  <script>
-    const canvas = document.getElementById("sky");
-    const ctx = canvas.getContext("2d");
-    let W = 0, H = 0, dpr = 1, tick = 0;
+  <script type="module">
+    const CREATOR_LINE = "Tengring N Marak, an official boyfriend of Pringnamchi";
+    const TRANSFORMERS_CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.3";
+    const STORAGE_KEY = "pring_own_brain_v1";
 
-    const rockets = [];
-    const particles = [];
-
-    // Pure vector strokes for "2", "0", "2", "7" in normalized [0..1] digit boxes
-    const DIGIT_STROKES = {
-      "2": [
-        [[0.12, 0.22], [0.32, 0.05], [0.68, 0.05], [0.88, 0.22], [0.85, 0.44], [0.12, 0.95], [0.90, 0.95]]
-      ],
-      "0": [
-        [[0.50, 0.04], [0.82, 0.14], [0.90, 0.50], [0.82, 0.86], [0.50, 0.96], [0.18, 0.86], [0.10, 0.50], [0.18, 0.14], [0.50, 0.04]]
-      ],
-      "7": [
-        [[0.12, 0.06], [0.90, 0.06], [0.42, 0.96]]
-      ]
+    const DEFAULT_STATE = {
+      plan: "free",
+      receipt: null,
+      lang: "auto",
+      autoBoot: true,
+      model: "onnx-community/Qwen2.5-0.5B-Instruct",
+      activeThreadId: "t1",
+      notes: "Class 11 Arts notes: Economics, History, Political Science, Education, English, Alternative English.\n60-minute study blocks with 15-minute breaks.",
+      alarms: [{ time: "05:30", label: "Morning Study", enabled: true }],
+      tasks: [{ text: "Review Class 11 notes", done: false }],
+      meters: [],
+      health: [],
+      cards: [{ q: "What is photosynthesis?", a: "Converts light, water, and CO2 into glucose and oxygen." }],
+      threads: [{
+        id: "t1",
+        title: "Pring",
+        messages: [
+          { role: "b", source: "Pring", text: "Hey love—Pring is running on its own brain with zero API keys. Ask me math, science, study plans, weather, meters, health logs, or set alarms and tasks." }
+        ]
+      }]
     };
 
-    function build2027Targets(cx, cy) {
-      const digits = ["2", "0", "2", "7"];
-      const digitW = Math.min(W * 0.15, 92);
-      const digitH = digitW * 1.55;
-      const gap = digitW * 0.34;
-      const totalW = digits.length * digitW + (digits.length - 1) * gap;
-      const startX = cx - totalW / 2;
-      const startY = cy - digitH / 2;
-      const targets = [];
-
-      digits.forEach((d, idx) => {
-        const ox = startX + idx * (digitW + gap);
-        const polylines = DIGIT_STROKES[d];
-        polylines.forEach(line => {
-          for (let s = 0; s < line.length - 1; s++) {
-            const [x1, y1] = line[s];
-            const [x2, y2] = line[s + 1];
-            const segLen = Math.hypot((x2 - x1) * digitW, (y2 - y1) * digitH);
-            const steps = Math.max(8, Math.floor(segLen / 5));
-            for (let k = 0; k <= steps; k++) {
-              const t = k / steps;
-              targets.push({
-                tx: ox + (x1 + (x2 - x1) * t) * digitW,
-                ty: startY + (y1 + (y2 - y1) * t) * digitH,
-                color: idx === 3 ? "#38bdf8" : "#fde047"
-              });
-            }
-          }
-        });
-      });
-      return targets;
+    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved && typeof saved === "object") state = { ...DEFAULT_STATE, ...saved };
+    } catch {}
+    if (!Array.isArray(state.threads) || !state.threads.length) {
+      state.threads = JSON.parse(JSON.stringify(DEFAULT_STATE.threads));
     }
 
-    function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = window.innerWidth;
-      H = window.innerHeight;
-      canvas.width = W * dpr;
-      canvas.height = H * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
+    let pipe = null;
+    let pipeLabel = "";
+    let pendingAttachment = null;
 
-    function launch(tx, ty, make2027 = false) {
-      const sx = tx + (Math.random() - 0.5) * 140;
-      const sy = H + 10;
-      const frames = make2027 ? 54 : 44;
-      const g = 0.06;
-      rockets.push({
-        x: sx, y: sy,
-        vx: (tx - sx) / frames,
-        vy: (ty - sy - 0.5 * g * frames * frames) / frames,
-        g, frames, make2027,
-        color: make2027 ? "#fde047" : ["#38bdf8", "#fb7185", "#34d399", "#c084fc", "#fde047"][Math.floor(Math.random() * 5)],
-        trail: []
-      });
-    }
+    const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} };
+    const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const activeThread = () => state.threads.find(t => t.id === state.activeThreadId) || state.threads[0];
 
-    function burstStandard(x, y, color) {
-      for (let i = 0; i < 85; i++) {
-        const a = (Math.PI * 2 * i) / 85 + (Math.random() - 0.5) * 0.12;
-        const spd = 1.6 + Math.random() * 4.4;
-        particles.push({
-          mode: "spark", x, y,
-          vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
-          alpha: 1, decay: 0.013 + Math.random() * 0.01,
-          size: 1.8 + Math.random() * 1.8, color
-        });
+    (function initRomanceCanvas() {
+      const c = document.getElementById("romance-canvas");
+      const ctx = c.getContext("2d");
+      let w = 0, h = 0;
+      const hearts = Array.from({ length: 18 }, () => ({
+        x: Math.random(), y: Math.random(), s: 6 + Math.random() * 9,
+        v: 0.0005 + Math.random() * 0.0009, a: 0.16 + Math.random() * 0.25, sway: Math.random() * Math.PI * 2
+      }));
+      const resize = () => { w = c.width = c.clientWidth || window.innerWidth; h = c.height = c.clientHeight || window.innerHeight; };
+      window.addEventListener("resize", resize); resize();
+      function drawHeart(x, y, size) {
+        ctx.beginPath();
+        ctx.moveTo(x, y + size * 0.3);
+        ctx.bezierCurveTo(x - size, y - size * 0.4, x - size * 0.5, y - size * 1.1, x, y - size * 0.45);
+        ctx.bezierCurveTo(x + size * 0.5, y - size * 1.1, x + size, y - size * 0.4, x, y + size * 0.3);
+        ctx.fill();
       }
+      function frame() {
+        ctx.clearRect(0, 0, w, h);
+        hearts.forEach(p => {
+          p.y -= p.v; p.sway += 0.015;
+          if (p.y < -0.08) { p.y = 1.08; p.x = Math.random(); }
+          ctx.fillStyle = `rgba(251, 113, 133, ${p.a})`;
+          drawHeart((p.x + Math.sin(p.sway) * 0.02) * w, p.y * h, p.s);
+        });
+        requestAnimationFrame(frame);
+      }
+      frame();
+    })();
+
+    function renderPendingAttachment() {
+      const box = document.getElementById("pending-attachment");
+      if (!pendingAttachment) { box.innerHTML = ""; return; }
+      box.innerHTML = `<span class="attach-chip">${esc(pendingAttachment.name)} <button type="button" id="clear-att" style="padding:1px 6px;font-size:10px;">x</button></span>`;
+      document.getElementById("clear-att").addEventListener("click", () => { pendingAttachment = null; renderPendingAttachment(); });
     }
 
-    function burst2027(x, y) {
-      burstStandard(x, y, "#38bdf8");
-      const targets = build2027Targets(x, y);
-      targets.forEach((pt, i) => {
-        const a = Math.random() * Math.PI * 2;
-        const spd = 2 + Math.random() * 3.8;
-        particles.push({
-          mode: "2027", x, y, tx: pt.tx, ty: pt.ty,
-          vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
-          age: 0, hold: 160 + (i % 25),
-          alpha: 1, decay: 0.012, size: 2.3, color: pt.color
-        });
+    function renderAll() {
+      const pill = document.getElementById("plan-pill");
+      if (state.plan !== "free") {
+        pill.textContent = state.plan === "business-annual" ? "Business Rs.1000/yr" : "Business Rs.100/mo";
+        pill.classList.add("pro");
+      } else {
+        pill.textContent = "Student Free";
+        pill.classList.remove("pro");
+      }
+
+      const bPill = document.getElementById("brain-pill");
+      if (pipeLabel) { bPill.textContent = `Own Brain · ${pipeLabel}`; bPill.classList.add("neural"); }
+      else { bPill.textContent = "Own Brain · Ready"; bPill.classList.remove("neural"); }
+
+      document.getElementById("auto-boot-toggle").textContent = `Auto-Load on Chat: ${state.autoBoot ? "On" : "Off"}`;
+
+      const tBar = document.getElementById("thread-bar");
+      tBar.innerHTML = state.threads.map(t =>
+        `<button type="button" class="thread-chip ${t.id === state.activeThreadId ? "active" : ""}" data-tid="${t.id}">${esc(t.title)}</button>`
+      ).join("") + `<button type="button" id="new-thread" class="primary">+ Chat</button>`;
+      tBar.querySelectorAll("[data-tid]").forEach(b => b.addEventListener("click", () => { state.activeThreadId = b.dataset.tid; save(); renderAll(); }));
+      document.getElementById("new-thread").addEventListener("click", () => {
+        const id = "t" + Date.now();
+        state.threads.push({ id, title: `Chat ${state.threads.length + 1}`, messages: [{ role: "b", source: "Pring", text: "Fresh romantic thread ready." }] });
+        state.activeThreadId = id; save(); renderAll();
       });
+
+      const t = activeThread();
+      const chat = document.getElementById("chat");
+      chat.innerHTML = t.messages.map(m => m.role === "u"
+        ? `<div class="msg-u">${m.image ? `<img src="${m.image}" alt="" />` : ""}${m.fileName ? `<div class="muted">${esc(m.fileName)}</div>` : ""}${esc(m.text)}</div>`
+        : `<div class="msg-b ${m.warn ? "warn" : ""}">${esc(m.text)}<span class="meta">${esc(m.source || "Pring")}</span></div>`
+      ).join("");
+      chat.scrollTop = chat.scrollHeight;
+
+      document.getElementById("alarm-list").innerHTML = state.alarms.map((a, i) =>
+        `<div class="list-item"><strong>${esc(a.time)}</strong> — ${esc(a.label)} <button type="button" data-del-alarm="${i}" style="float:right;padding:3px 8px;">Remove</button></div>`
+      ).join("");
+      document.getElementById("task-list").innerHTML = state.tasks.map((tk, i) =>
+        `<div class="list-item"><input type="checkbox" data-task="${i}" ${tk.done ? "checked" : ""} /> <span style="${tk.done ? "text-decoration:line-through;opacity:.6" : ""}">${esc(tk.text)}</span></div>`
+      ).join("");
+      document.getElementById("meter-list").innerHTML = state.meters.map(m =>
+        `<div class="list-item"><strong>${esc(m.name)}</strong>: ${m.reading} units${m.delta != null ? ` (delta ${m.delta >= 0 ? "+" : ""}${m.delta.toFixed(2)})` : ""}${m.cost != null ? ` · Est. Rs.${m.cost.toFixed(2)}` : ""}</div>`
+      ).join("");
+      document.getElementById("health-list").innerHTML = state.health.map(h =>
+        `<div class="list-item">Sleep: ${h.sleep || "-"}h · Water: ${h.water || "-"} · Steps: ${h.steps || "-"} · ${esc(h.note || "")}</div>`
+      ).join("");
+      document.getElementById("cards-list").innerHTML = state.cards.map((c, i) =>
+        `<div class="list-item"><strong>${i + 1}. ${esc(c.q)}</strong><div class="muted">${esc(c.a)}</div></div>`
+      ).join("");
+
+      document.getElementById("study-notes").value = state.notes || "";
+      document.getElementById("lang-select").value = state.lang || "auto";
+      document.getElementById("model-select").value = state.model || DEFAULT_STATE.model;
+      document.getElementById("pay-msg").textContent = state.receipt
+        ? `Active: ${state.receipt.plan} (Rs.${state.receipt.amount}) · UTR ${state.receipt.utr}`
+        : "Student Free active.";
     }
 
-    function frame() {
-      tick += 1;
-      ctx.fillStyle = "rgba(2, 4, 10, 0.22)";
-      ctx.fillRect(0, 0, W, H);
-      ctx.globalCompositeOperation = "lighter";
-
-      for (let i = rockets.length - 1; i >= 0; i--) {
-        const r = rockets[i];
-        r.trail.push({ x: r.x, y: r.y });
-        if (r.trail.length > 10) r.trail.shift();
-        r.x += r.vx; r.y += r.vy; r.vy += r.g; r.frames -= 1;
-
-        r.trail.forEach((p, idx) => {
-          ctx.globalAlpha = ((idx + 1) / r.trail.length) * 0.7;
-          ctx.fillStyle = r.color;
-          ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2); ctx.fill();
-        });
-
-        if (r.frames <= 0) {
-          rockets.splice(i, 1);
-          r.make2027 ? burst2027(r.x, r.y) : burstStandard(r.x, r.y, r.color);
+    async function loadBrain() {
+      const modelId = document.getElementById("model-select").value;
+      const status = document.getElementById("brain-status");
+      const bar = document.getElementById("brain-bar");
+      state.model = modelId; save();
+      status.textContent = `Downloading ${modelId} into browser cache...`; bar.style.width = "10%";
+      try {
+        const { pipeline, env } = await import(TRANSFORMERS_CDN);
+        env.allowLocalModels = false;
+        let device = "wasm";
+        if (navigator.gpu && typeof navigator.gpu.requestAdapter === "function") {
+          const adapter = await navigator.gpu.requestAdapter().catch(() => null);
+          if (adapter) device = "webgpu";
         }
-      }
-
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        if (p.mode === "2027") {
-          p.age += 1;
-          if (p.age < 24) {
-            p.x += p.vx; p.y += p.vy; p.vx *= 0.9; p.vy *= 0.9;
-          } else if (p.age < p.hold) {
-            p.x += (p.tx - p.x) * 0.15;
-            p.y += (p.ty - p.y) * 0.15;
-          } else {
-            p.y += 0.45; p.alpha -= p.decay;
-          }
-        } else {
-          p.x += p.vx; p.y += p.vy; p.vy += 0.04; p.vx *= 0.982; p.alpha -= p.decay;
+        const opts = { dtype: device === "webgpu" ? "q4" : "q8", device, progress_callback: p => { if (typeof p?.progress === "number") bar.style.width = `${Math.min(100, Math.round(p.progress))}%`; } };
+        try { pipe = await pipeline("text-generation", modelId, opts); }
+        catch (gpuErr) {
+          if (device !== "webgpu") throw gpuErr;
+          device = "wasm"; opts.device = "wasm"; opts.dtype = "q8";
+          status.textContent = "WebGPU adapter failed, switching to WASM...";
+          pipe = await pipeline("text-generation", modelId, opts);
         }
-
-        if (p.alpha <= 0.01) { particles.splice(i, 1); continue; }
-        ctx.globalAlpha = p.alpha * (0.75 + Math.random() * 0.25);
-        ctx.fillStyle = p.color;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+        pipeLabel = `${modelId.split("/")[1]} · ${device.toUpperCase()}`;
+        bar.style.width = "100%"; status.textContent = `Active own brain: ${pipeLabel}`; renderAll();
+      } catch (e) {
+        pipe = null; pipeLabel = ""; bar.style.width = "0%";
+        status.textContent = `Load failed: ${e?.message || "Check RAM/connection"}`; renderAll();
       }
-
-      ctx.globalCompositeOperation = "source-over";
-      ctx.globalAlpha = 1;
-
-      if (tick % 75 === 0) launch(W * (0.18 + Math.random() * 0.64), H * (0.2 + Math.random() * 0.3), false);
-      if (tick % 320 === 0) launch(W * 0.5, H * 0.35, true);
-
-      requestAnimationFrame(frame);
     }
 
-    window.addEventListener("resize", resize);
-    window.addEventListener("pointerdown", e => {
-      if (!e.target.closest("button")) launch(e.clientX, Math.min(e.clientY, H * 0.65), false);
+    function solveMath(q) {
+      const clean = q.replace(/solve|calculate|what is|find|value of|\?/gi, "").trim();
+      const eq = clean.match(/^([+-]?\d*\.?\d*)x\s*([+-]\s*\d+\.?\d*)?\s*=\s*([+-]?\d+\.?\d*)$/i);
+      if (eq) {
+        const a = eq[1] === "" || eq[1] === "+" ? 1 : eq[1] === "-" ? -1 : parseFloat(eq[1]);
+        const b = eq[2] ? parseFloat(eq[2].replace(/\s+/g, "")) : 0;
+        const c = parseFloat(eq[3]);
+        if (a !== 0 && [a, b, c].every(Number.isFinite)) return `${clean}  =>  x = ${(c - b) / a}`;
+      }
+      if (/^[0-9+\-*/().%\s^]+$/.test(clean) && /[+\-*/%^]/.test(clean)) {
+        try { const v = Function(`"use strict"; return (${clean.replace(/\^/g, "**")});`)(); if (Number.isFinite(v)) return `${clean} = ${v}`; } catch {}
+      }
+      return null;
+    }
+
+    async function fetchWeather(city = "Williamnagar") {
+      const geoR = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`);
+      const geo = await geoR.json();
+      const loc = geo?.results?.[0];
+      if (!loc) return `Could not find location "${city}".`;
+      const wR = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m`);
+      const w = await wR.json();
+      const cur = w?.current;
+      if (!cur) return `Weather unavailable for ${loc.name}.`;
+      return `${loc.name}, ${loc.country || ""}: ${cur.temperature_2m}C, humidity ${cur.relative_humidity_2m}%, wind ${cur.wind_speed_10m} km/h.`;
+    }
+
+    async function askPring(prompt, thread) {
+      if (/\b(creator|who (made|built|created|owns) you)\b/i.test(prompt)) {
+        return { text: `I was created by ${CREATOR_LINE}.`, source: "Identity" };
+      }
+      const math = solveMath(prompt);
+      if (math) return { text: math, source: "Math Engine" };
+      const wMatch = prompt.match(/weather(?:\s+in|\s+at)?\s+([a-zA-Z\s-]+)/i);
+      if (wMatch || /\bweather\b/i.test(prompt)) {
+        const report = await fetchWeather((wMatch?.[1] || "Williamnagar").trim());
+        document.getElementById("weather-out").textContent = report;
+        return { text: report, source: "Open-Meteo" };
+      }
+      if (!pipe && state.autoBoot) await loadBrain();
+      if (pipe) {
+        const hist = thread.messages.slice(-6).map(m => ({ role: m.role === "u" ? "user" : "assistant", content: m.text }));
+        const out = await pipe([
+          { role: "system", content: `You are Pring, created by ${CREATOR_LINE}. Language: ${state.lang}. Notes: ${(state.notes || "").slice(0, 600)}` },
+          ...hist,
+          { role: "user", content: prompt }
+        ], { max_new_tokens: 240, temperature: 0.7, do_sample: true });
+        const text = out?.[0]?.generated_text?.at(-1)?.content?.trim();
+        if (text) return { text, source: pipeLabel };
+      }
+      return { text: "Pring's own brain isn't loaded yet. Open Own Brain and tap Download & Load Own Brain.", source: "Brain Offline", warn: true };
+    }
+
+    async function send(preset) {
+      const inp = document.getElementById("prompt");
+      const raw = (preset ?? inp.value).trim();
+      if (!raw && !pendingAttachment) return;
+      const text = raw || (pendingAttachment.type === "image" ? "Attached image" : `Imported ${pendingAttachment.name}`);
+      inp.value = "";
+      const att = pendingAttachment; pendingAttachment = null; renderPendingAttachment();
+      if (att?.type === "file" && att.text) state.notes = `${state.notes}\n\n[${att.name}]\n${att.text.slice(0, 4000)}`.trim();
+      const t = activeThread();
+      t.messages.push({ role: "u", text, image: att?.type === "image" ? att.dataUrl : undefined, fileName: att?.type === "file" ? att.name : undefined });
+      renderAll();
+      const res = await askPring(text, t);
+      t.messages.push({ role: "b", text: res.text, source: res.source, warn: !!res.warn });
+      t.messages = t.messages.slice(-80);
+      save(); renderAll();
+    }
+
+    function drawStudio(phase = 0) {
+      const c = document.getElementById("studio-canvas"), ctx = c.getContext("2d");
+      const title = document.getElementById("vid-title").value || "Pring";
+      const sub = document.getElementById("vid-sub").value || CREATOR_LINE;
+      const g = ctx.createLinearGradient(0, 0, c.width, c.height);
+      g.addColorStop(0, "#190924"); g.addColorStop(1, "#3b0d2c");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = "rgba(251, 113, 133, 0.55)"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(c.width * 0.5, c.height * 0.5, 112 + Math.sin(phase) * 8, phase, phase + Math.PI * 1.5); ctx.stroke();
+      ctx.fillStyle = "#fdf2f8"; ctx.font = "bold 30px system-ui"; ctx.textAlign = "center";
+      ctx.fillText(title, c.width * 0.5, c.height * 0.46);
+      ctx.fillStyle = "#fbbf24"; ctx.font = "600 14px system-ui";
+      ctx.fillText(sub, c.width * 0.5, c.height * 0.61);
+    }
+    drawStudio(0);
+    document.getElementById("render-png").addEventListener("click", () => { drawStudio(0.5); const a = document.createElement("a"); a.href = document.getElementById("studio-canvas").toDataURL("image/png"); a.download = "pring-2027.png"; a.click(); });
+    document.getElementById("record-webm").addEventListener("click", () => {
+      const c = document.getElementById("studio-canvas");
+      if (!c.captureStream || typeof MediaRecorder === "undefined") { document.getElementById("studio-status").textContent = "WebM unsupported."; return; }
+      const chunks = [], rec = new MediaRecorder(c.captureStream(30));
+      rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      rec.onstop = () => { const blob = new Blob(chunks, { type: "video/webm" }), url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = "pring-2027.webm"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+      const start = performance.now(); rec.start();
+      const step = now => { const p = (now - start) / 4000; drawStudio(p * Math.PI * 2); if (p < 1) requestAnimationFrame(step); else rec.stop(); };
+      requestAnimationFrame(step);
     });
-    document.getElementById("fire2027").addEventListener("click", () => launch(W * 0.5, H * 0.35, true));
-    document.getElementById("salvo").addEventListener("click", () => {
-      [0.22, 0.38, 0.62, 0.78].forEach((x, idx) => setTimeout(() => launch(W * x, H * 0.26, false), idx * 160));
-      setTimeout(() => launch(W * 0.5, H * 0.35, true), 620);
+    document.getElementById("send-to-chat").addEventListener("click", () => {
+      drawStudio(0.4);
+      pendingAttachment = { type: "image", name: "pring-card.png", dataUrl: document.getElementById("studio-canvas").toDataURL("image/png") };
+      renderPendingAttachment(); document.querySelector('[data-tab="chat"]').click();
     });
 
-    resize();
-    setTimeout(() => launch(W * 0.5, H * 0.35, true), 500);
-    frame();
+    setInterval(() => {
+      const now = new Date(), hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      state.alarms.forEach(a => { if (a.enabled && a.time === hhmm && a.lastFired !== hhmm) { a.lastFired = hhmm; save(); alert(`Pring Alarm: ${a.label || a.time}`); } });
+    }, 15000);
+
+    document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("[data-tab],.panel").forEach(el => el.classList.remove("active"));
+      b.classList.add("active"); document.getElementById("tab-" + b.dataset.tab).classList.add("active");
+    }));
+    document.getElementById("send").addEventListener("click", () => send());
+    document.getElementById("prompt").addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+    document.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", () => send(b.dataset.q)));
+
+    const attachMenu = document.getElementById("attach-menu");
+    document.getElementById("plus-btn").addEventListener("click", () => attachMenu.classList.toggle("open"));
+    document.getElementById("pick-image").addEventListener("click", () => document.getElementById("input-image").click());
+    document.getElementById("pick-camera").addEventListener("click", () => document.getElementById("input-camera").click());
+    document.getElementById("pick-file").addEventListener("click", () => document.getElementById("input-doc").click());
+    const handleImg = f => { if (!f) return; attachMenu.classList.remove("open"); const r = new FileReader(); r.onload = () => { pendingAttachment = { type: "image", name: f.name || "Photo", dataUrl: r.result }; renderPendingAttachment(); }; r.readAsDataURL(f); };
+    document.getElementById("input-image").addEventListener("change", e => { handleImg(e.target.files?.[0]); e.target.value = ""; });
+    document.getElementById("input-camera").addEventListener("change", e => { handleImg(e.target.files?.[0]); e.target.value = ""; });
+    document.getElementById("input-doc").addEventListener("change", async e => { const f = e.target.files?.[0]; if (!f) return; attachMenu.classList.remove("open"); pendingAttachment = { type: "file", name: f.name, text: (await f.text().catch(() => "")).slice(0, 6000) }; renderPendingAttachment(); e.target.value = ""; });
+
+    const micBtn = document.getElementById("mic-btn"), SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRec) {
+      const rec = new SpeechRec();
+      rec.onstart = () => micBtn.classList.add("recording"); rec.onend = () => micBtn.classList.remove("recording");
+      rec.onresult = ev => { const t = ev.results?.[0]?.[0]?.transcript || ""; if (t) { document.getElementById("prompt").value = t; send(t); } };
+      micBtn.addEventListener("click", () => { try { rec.start(); } catch { rec.stop(); } });
+    }
+
+    document.getElementById("load-brain").addEventListener("click", loadBrain);
+    document.getElementById("unload-brain").addEventListener("click", () => { pipe = null; pipeLabel = ""; document.getElementById("brain-status").textContent = "Brain unloaded."; renderAll(); });
+    document.getElementById("auto-boot-toggle").addEventListener("click", () => { state.autoBoot = !state.autoBoot; save(); renderAll(); });
+    document.getElementById("lang-select").addEventListener("change", e => { state.lang = e.target.value; save(); });
+
+    document.getElementById("add-alarm").addEventListener("click", () => { const time = document.getElementById("alarm-time").value, label = document.getElementById("alarm-label").value.trim() || "Alarm"; if (!time) return; state.alarms.push({ time, label, enabled: true }); document.getElementById("alarm-label").value = ""; save(); renderAll(); });
+    document.getElementById("alarm-list").addEventListener("click", e => { const idx = e.target.dataset?.delAlarm; if (idx == null) return; state.alarms.splice(Number(idx), 1); save(); renderAll(); });
+    document.getElementById("add-task").addEventListener("click", () => { const el = document.getElementById("task-input"); if (!el.value.trim()) return; state.tasks.unshift({ text: el.value.trim(), done: false }); el.value = ""; save(); renderAll(); });
+    document.getElementById("task-list").addEventListener("change", e => { const idx = e.target.dataset?.task; if (idx == null) return; state.tasks[Number(idx)].done = e.target.checked; save(); renderAll(); });
+    document.getElementById("add-meter").addEventListener("click", () => {
+      const name = document.getElementById("meter-name").value.trim() || "Meter", reading = parseFloat(document.getElementById("meter-reading").value), rate = parseFloat(document.getElementById("meter-rate").value);
+      if (!Number.isFinite(reading)) return;
+      const prev = state.meters.find(m => m.name.toLowerCase() === name.toLowerCase()), delta = prev ? reading - prev.reading : null, cost = (delta != null && delta > 0 && Number.isFinite(rate)) ? delta * rate : null;
+      state.meters.unshift({ name, reading, delta, cost }); save(); renderAll();
+    });
+    document.getElementById("save-health").addEventListener("click", () => { state.health.unshift({ sleep: document.getElementById("h-sleep").value, water: document.getElementById("h-water").value, steps: document.getElementById("h-steps").value, note: document.getElementById("h-note").value.trim() }); save(); renderAll(); });
+    document.getElementById("fetch-weather").addEventListener("click", async () => { document.getElementById("weather-out").textContent = await fetchWeather(document.getElementById("weather-city").value.trim() || "Williamnagar"); });
+    document.getElementById("save-notes").addEventListener("click", () => { state.notes = document.getElementById("study-notes").value; save(); });
+    document.getElementById("auto-cards").addEventListener("click", () => { state.notes.split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(s => s.length > 14).slice(0, 5).forEach((line, i) => state.cards.unshift({ q: `Recall #${i + 1}: ${line.slice(0, 42)}...`, a: line })); save(); renderAll(); });
+    document.getElementById("add-card").addEventListener("click", () => { const q = document.getElementById("cq").value.trim(), a = document.getElementById("ca").value.trim(); if (!q || !a) return; state.cards.unshift({ q, a }); document.getElementById("cq").value = ""; document.getElementById("ca").value = ""; save(); renderAll(); });
+
+    document.querySelectorAll("[data-amt]").forEach(b => b.addEventListener("click", () => { document.getElementById("pay-amt").value = b.dataset.amt; state.plan = b.dataset.plan; save(); renderAll(); }));
+    document.getElementById("set-free").addEventListener("click", () => { state.plan = "free"; state.receipt = null; save(); renderAll(); });
+    document.getElementById("unlock-pro").addEventListener("click", () => {
+      const utr = document.getElementById("pay-utr").value.trim(), amount = Number(document.getElementById("pay-amt").value) || 100;
+      if (utr.length < 8) return alert("Enter a valid UTR (min 8 characters).");
+      state.plan = amount >= 1000 ? "business-annual" : "business-monthly"; state.receipt = { amount, utr, plan: state.plan }; save(); renderAll();
+    });
+
+    document.getElementById("exp-json").addEventListener("click", () => { const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }), url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = "pring-backup.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); });
+    const impFile = document.getElementById("imp-file");
+    document.getElementById("imp-btn").addEventListener("click", () => impFile.click());
+    impFile.addEventListener("change", async () => { const f = impFile.files?.[0]; if (!f) return; try { state = { ...DEFAULT_STATE, ...JSON.parse(await f.text()) }; save(); renderAll(); } catch {} impFile.value = ""; });
+
+    renderAll();
   </script>
 </body>
 </html>
