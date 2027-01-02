@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Pring — Autonomous Own-Brain AI</title>
+  <title>Pring — Romantic Personal, Study &amp; Business AI</title>
   <style>
     :root {
       --bg: #070510;
@@ -116,8 +116,6 @@
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .price-tag { font-size: 24px; font-weight: 900; color: var(--gold); margin: 4px 0; }
     .list-item { padding: 9px 11px; border-radius: 10px; background: #120b22; border: 1px solid rgba(251,113,133,0.18); margin-top: 8px; font-size: 13px; }
-    .progress { width: 100%; height: 8px; border-radius: 999px; background: #0c0719; overflow: hidden; margin-top: 8px; }
-    .progress > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--rose), var(--gold)); transition: width 0.2s; }
     #studio-canvas { width: 100%; max-width: 640px; border-radius: 12px; border: 1px solid var(--line); background: #0b0718; }
   </style>
 </head>
@@ -127,13 +125,13 @@
       <div class="brand">PR<span>ING</span> <small>&#9829; 2027</small></div>
       <div class="row">
         <span id="plan-pill" class="pill">Student Free</span>
-        <span id="brain-pill" class="pill">Own Brain · Ready</span>
+        <span id="brain-pill" class="pill neural">Cloud Brain</span>
       </div>
     </header>
 
     <div class="tabs">
       <button type="button" class="active" data-tab="chat">Chat</button>
-      <button type="button" data-tab="brain">Own Brain</button>
+      <button type="button" data-tab="brain">Brain &amp; Sync</button>
       <button type="button" data-tab="tools">Alarms &amp; Tasks</button>
       <button type="button" data-tab="meters">Meters</button>
       <button type="button" data-tab="health">Health</button>
@@ -160,17 +158,18 @@
 
       <section id="tab-brain" class="panel">
         <div class="card">
-          <strong>Pring's Own On-Device Brain (No API Key · No Dictionary)</strong>
+          <strong>Sign-In / Room Memory Sync (Survives Phone Reset)</strong>
           <p class="muted">
-            Loads your own Hugging Face ONNX weights directly into the browser cache (WebGPU first, WASM fallback).
+            Visitors do not need an API key file. Use the same Sign-In Room ID after resetting your phone to restore KV chat history.
           </p>
           <div class="grid-2" style="margin-top:8px;">
             <div>
-              <label class="muted">Model Repository</label>
-              <select id="model-select" class="field">
-                <option value="onnx-community/Qwen2.5-0.5B-Instruct">Qwen2.5-0.5B-Instruct</option>
-                <option value="HuggingFaceTB/SmolLM2-360M-Instruct">SmolLM2-360M-Instruct</option>
-              </select>
+              <label class="muted">Worker Endpoint</label>
+              <input id="worker-display" class="field" readonly />
+            </div>
+            <div>
+              <label class="muted">Sign-In Room ID</label>
+              <input id="room-id" class="field" placeholder="e.g. pringnamchi-private" />
             </div>
             <div>
               <label class="muted">Preferred Language</label>
@@ -185,12 +184,9 @@
             </div>
           </div>
           <div class="row" style="margin-top:10px;">
-            <button type="button" id="load-brain" class="primary">Download &amp; Load Own Brain</button>
-            <button type="button" id="unload-brain" class="amber">Unload Brain</button>
-            <button type="button" id="auto-boot-toggle">Auto-Load on Chat: On</button>
+            <button type="button" id="sync-cloud" class="gold">Restore Memory</button>
           </div>
-          <div class="progress"><div id="brain-bar"></div></div>
-          <div id="brain-status" class="muted" style="margin-top:6px;">Status: Ready to download once on Wi-Fi.</div>
+          <div id="brain-status" class="muted" style="margin-top:6px;">Ready.</div>
         </div>
       </section>
 
@@ -355,16 +351,16 @@
   </div>
 
   <script type="module">
+    const WORKER_URL = "https://pring-brain.YOUR-SUBDOMAIN.workers.dev";
     const CREATOR_LINE = "Tengring N Marak, an official boyfriend of Pringnamchi";
-    const TRANSFORMERS_CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.3";
-    const STORAGE_KEY = "pring_own_brain_v1";
+    const STORAGE_KEY = "pring_cloud_state_v1";
 
     const DEFAULT_STATE = {
       plan: "free",
       receipt: null,
       lang: "auto",
-      autoBoot: true,
-      model: "onnx-community/Qwen2.5-0.5B-Instruct",
+      roomId: "pring-main",
+      userId: "u_" + Math.random().toString(36).slice(2, 10),
       activeThreadId: "t1",
       notes: "Class 11 Arts notes: Economics, History, Political Science, Education, English, Alternative English.\n60-minute study blocks with 15-minute breaks.",
       alarms: [{ time: "05:30", label: "Morning Study", enabled: true }],
@@ -376,7 +372,7 @@
         id: "t1",
         title: "Pring",
         messages: [
-          { role: "b", source: "Pring", text: "Hey love—Pring is running on its own brain with zero API keys. Ask me math, science, study plans, weather, meters, health logs, or set alarms and tasks." }
+          { role: "b", source: "Pring", text: "Hey love—Pring is connected to its cloud brain. No visitor API key needed, and your KV room memory survives phone resets." }
         ]
       }]
     };
@@ -390,13 +386,11 @@
       state.threads = JSON.parse(JSON.stringify(DEFAULT_STATE.threads));
     }
 
-    let pipe = null;
-    let pipeLabel = "";
     let pendingAttachment = null;
-
     const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} };
     const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const activeThread = () => state.threads.find(t => t.id === state.activeThreadId) || state.threads[0];
+    const hasWorker = () => /^https?:\/\//i.test(WORKER_URL) && !WORKER_URL.includes("YOUR-SUBDOMAIN");
 
     (function initRomanceCanvas() {
       const c = document.getElementById("romance-canvas");
@@ -445,11 +439,8 @@
         pill.classList.remove("pro");
       }
 
-      const bPill = document.getElementById("brain-pill");
-      if (pipeLabel) { bPill.textContent = `Own Brain · ${pipeLabel}`; bPill.classList.add("neural"); }
-      else { bPill.textContent = "Own Brain · Ready"; bPill.classList.remove("neural"); }
-
-      document.getElementById("auto-boot-toggle").textContent = `Auto-Load on Chat: ${state.autoBoot ? "On" : "Off"}`;
+      document.getElementById("worker-display").value = WORKER_URL;
+      document.getElementById("room-id").value = state.roomId || "pring-main";
 
       const tBar = document.getElementById("thread-bar");
       tBar.innerHTML = state.threads.map(t =>
@@ -488,39 +479,29 @@
 
       document.getElementById("study-notes").value = state.notes || "";
       document.getElementById("lang-select").value = state.lang || "auto";
-      document.getElementById("model-select").value = state.model || DEFAULT_STATE.model;
       document.getElementById("pay-msg").textContent = state.receipt
         ? `Active: ${state.receipt.plan} (Rs.${state.receipt.amount}) · UTR ${state.receipt.utr}`
         : "Student Free active.";
     }
 
-    async function loadBrain() {
-      const modelId = document.getElementById("model-select").value;
-      const status = document.getElementById("brain-status");
-      const bar = document.getElementById("brain-bar");
-      state.model = modelId; save();
-      status.textContent = `Downloading ${modelId} into browser cache...`; bar.style.width = "10%";
+    async function syncCloudMemory(silent = false) {
+      if (!hasWorker()) {
+        if (!silent) document.getElementById("brain-status").textContent = "Set WORKER_URL first.";
+        return;
+      }
       try {
-        const { pipeline, env } = await import(TRANSFORMERS_CDN);
-        env.allowLocalModels = false;
-        let device = "wasm";
-        if (navigator.gpu && typeof navigator.gpu.requestAdapter === "function") {
-          const adapter = await navigator.gpu.requestAdapter().catch(() => null);
-          if (adapter) device = "webgpu";
+        const u = new URL(WORKER_URL);
+        u.searchParams.set("room", state.roomId || "pring-main");
+        const r = await fetch(u.toString());
+        if (!r.ok) return;
+        const data = await r.json();
+        if (Array.isArray(data?.messages) && data.messages.length) {
+          activeThread().messages = data.messages.slice(-80);
+          save(); renderAll();
+          if (!silent) document.getElementById("brain-status").textContent = `Restored ${data.messages.length} messages from KV.`;
         }
-        const opts = { dtype: device === "webgpu" ? "q4" : "q8", device, progress_callback: p => { if (typeof p?.progress === "number") bar.style.width = `${Math.min(100, Math.round(p.progress))}%`; } };
-        try { pipe = await pipeline("text-generation", modelId, opts); }
-        catch (gpuErr) {
-          if (device !== "webgpu") throw gpuErr;
-          device = "wasm"; opts.device = "wasm"; opts.dtype = "q8";
-          status.textContent = "WebGPU adapter failed, switching to WASM...";
-          pipe = await pipeline("text-generation", modelId, opts);
-        }
-        pipeLabel = `${modelId.split("/")[1]} · ${device.toUpperCase()}`;
-        bar.style.width = "100%"; status.textContent = `Active own brain: ${pipeLabel}`; renderAll();
       } catch (e) {
-        pipe = null; pipeLabel = ""; bar.style.width = "0%";
-        status.textContent = `Load failed: ${e?.message || "Check RAM/connection"}`; renderAll();
+        if (!silent) document.getElementById("brain-status").textContent = `Restore failed: ${e?.message || "network"}`;
       }
     }
 
@@ -563,18 +544,28 @@
         document.getElementById("weather-out").textContent = report;
         return { text: report, source: "Open-Meteo" };
       }
-      if (!pipe && state.autoBoot) await loadBrain();
-      if (pipe) {
-        const hist = thread.messages.slice(-6).map(m => ({ role: m.role === "u" ? "user" : "assistant", content: m.text }));
-        const out = await pipe([
-          { role: "system", content: `You are Pring, created by ${CREATOR_LINE}. Language: ${state.lang}. Notes: ${(state.notes || "").slice(0, 600)}` },
-          ...hist,
-          { role: "user", content: prompt }
-        ], { max_new_tokens: 240, temperature: 0.7, do_sample: true });
-        const text = out?.[0]?.generated_text?.at(-1)?.content?.trim();
-        if (text) return { text, source: pipeLabel };
+      if (!hasWorker()) {
+        return { text: "Set WORKER_URL in index.html and deploy the Cloudflare Worker with GEMINI_API_KEY.", source: "Config Needed", warn: true };
       }
-      return { text: "Pring's own brain isn't loaded yet. Open Own Brain and tap Download & Load Own Brain.", source: "Brain Offline", warn: true };
+      try {
+        const r = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            prompt,
+            room: state.roomId || "pring-main",
+            userId: state.userId,
+            lang: state.lang,
+            notesContext: (state.notes || "").slice(0, 1200),
+            history: thread.messages.slice(-10)
+          })
+        });
+        const data = await r.json();
+        if (data?.reply) return { text: data.reply, source: data.model || "Pring Cloud" };
+        return { text: data?.error || "Cloud brain returned no reply.", source: "Cloud Error", warn: true };
+      } catch (e) {
+        return { text: `Network error: ${e?.message || "check connection"}`, source: "Offline", warn: true };
+      }
     }
 
     async function send(preset) {
@@ -657,9 +648,8 @@
       micBtn.addEventListener("click", () => { try { rec.start(); } catch { rec.stop(); } });
     }
 
-    document.getElementById("load-brain").addEventListener("click", loadBrain);
-    document.getElementById("unload-brain").addEventListener("click", () => { pipe = null; pipeLabel = ""; document.getElementById("brain-status").textContent = "Brain unloaded."; renderAll(); });
-    document.getElementById("auto-boot-toggle").addEventListener("click", () => { state.autoBoot = !state.autoBoot; save(); renderAll(); });
+    document.getElementById("room-id").addEventListener("change", e => { state.roomId = (e.target.value || "pring-main").trim(); save(); });
+    document.getElementById("sync-cloud").addEventListener("click", () => syncCloudMemory(false));
     document.getElementById("lang-select").addEventListener("change", e => { state.lang = e.target.value; save(); });
 
     document.getElementById("add-alarm").addEventListener("click", () => { const time = document.getElementById("alarm-time").value, label = document.getElementById("alarm-label").value.trim() || "Alarm"; if (!time) return; state.alarms.push({ time, label, enabled: true }); document.getElementById("alarm-label").value = ""; save(); renderAll(); });
@@ -692,6 +682,7 @@
     impFile.addEventListener("change", async () => { const f = impFile.files?.[0]; if (!f) return; try { state = { ...DEFAULT_STATE, ...JSON.parse(await f.text()) }; save(); renderAll(); } catch {} impFile.value = ""; });
 
     renderAll();
+    syncCloudMemory(true);
   </script>
 </body>
 </html>
